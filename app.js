@@ -199,11 +199,14 @@ const MotionSystem = {
         }
         this.observer = new IntersectionObserver(
             (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        this.observer.unobserve(entry.target);
-                    }
+                // اللي داخل الشاشة في نفس اللحظة بيدخل بتتابع صغير من فوق لتحت
+                const incoming = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                incoming.forEach((entry, i) => {
+                    entry.target.style.transitionDelay = `${Math.min(i * 70, 280)}ms`;
+                    entry.target.classList.add("is-visible");
+                    this.observer.unobserve(entry.target);
                 });
             },
             { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
@@ -214,10 +217,10 @@ const MotionSystem = {
         const targets = document.querySelectorAll(
             ".sect-head, .sect-type, .sect-note, .statement-type, .product-card, .bundle-card, .track-box, .vault-box, .fit-grid, .hanger-item, .lookbook-card, .look-stage, .look-detail-card, .drop-card"
         );
-        targets.forEach((el, idx) => {
+        targets.forEach((el) => {
             if (!el.classList.contains("motion-reveal")) {
                 el.classList.add("motion-reveal");
-                el.style.transitionDelay = `${Math.min((idx % 4) * 55, 220)}ms`;
+                el.style.transitionDelay = "0ms";
             }
             if (el.classList.contains("is-visible")) return;
             if (this.observer) {
@@ -873,6 +876,62 @@ const HeroParallax = {
 };
 
 /* ============================================================
+   شريط تقدم السكرول — خط أصفر رفيع فوق
+   ============================================================ */
+const ScrollProgress = {
+    init() {
+        const bar = document.getElementById("scrollProgress");
+        if (!bar) return;
+        let raf = 0;
+        const apply = () => {
+            raf = 0;
+            const doc = document.documentElement;
+            const max = doc.scrollHeight - window.innerHeight;
+            const y = window.scrollY || doc.scrollTop || 0;
+            const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+            bar.style.transform = `scaleX(${p.toFixed(4)})`;
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(apply);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        apply();
+    }
+};
+
+/* ============================================================
+   ووترمارك اللوجو الكبير — بيتحرك ببطء مع السكرول (بارالاكس خفيف)
+   ============================================================ */
+const LogoWatermark = {
+    init() {
+        const layers = Array.prototype.slice.call(document.querySelectorAll(".sect-watermark"));
+        if (!layers.length) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let raf = 0;
+        const apply = () => {
+            raf = 0;
+            const vh = window.innerHeight;
+            layers.forEach((layer) => {
+                const img = layer.firstElementChild;
+                if (!img) return;
+                const rect = layer.getBoundingClientRect();
+                if (rect.bottom < -160 || rect.top > vh + 160) return;   // برّه الشاشة: مفيش شغل
+                const factor = parseFloat(layer.getAttribute("data-parallax")) || 0.07;
+                const mid = rect.top + rect.height / 2 - vh / 2;
+                img.style.transform = `translate3d(0, ${(-mid * factor).toFixed(1)}px, 0)`;
+            });
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(apply);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        apply();
+    }
+};
+
+/* ============================================================
    فيديو الهيرو — بيتحمّل بس لو HERO_VIDEO_SRC مليانة في أول index.html
    وفاضية = صورة الجاكيت + حركة Ken Burns، من غير أي تحميل زيادة
    ============================================================ */
@@ -1096,6 +1155,8 @@ document.addEventListener("DOMContentLoaded", () => {
     boot("herovideo", () => HeroVideo.init());
     boot("sticky", () => StickyCTA.init());
     boot("parallax", () => HeroParallax.init());
+    boot("progress", () => ScrollProgress.init());
+    boot("watermark", () => LogoWatermark.init());
     boot("zoom", () => bindImageZoom());
     boot("escape", () => bindEscape());
 
@@ -1103,14 +1164,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (regForm) regForm.addEventListener("submit", Auth.handleRegister);
 });
 
-/* شاشة التحميل تتشال بسرعة، ومش معتمدة على أي سكربت تاني */
+/* شاشة الدخول: بتقفل بنفسها بالـCSS، وهنا بس بنشيلها من الـDOM */
 function hidePreloader() {
     const preloader = document.getElementById("preloader");
     if (!preloader) return;
-    preloader.classList.add("hide-up");
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || document.documentElement.classList.contains("intro-skip")) {
+        if (preloader.parentNode) preloader.remove();
+        return;
+    }
+    // الانترو طوله ~١.٣ ثانية؛ ده مجرد تنظيف بعد ما يخلص
     setTimeout(() => {
         if (preloader.parentNode) preloader.remove();
-    }, 500);
+    }, 1300);
 }
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setTimeout(hidePreloader, 220));

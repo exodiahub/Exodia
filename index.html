@@ -17,6 +17,20 @@
     var HERO_VIDEO_SRC = "./hero.mp4";                          /* <== حط فيديو البراند هنا */
     var HERO_POSTER_SRC = "./jacket-front.png.png";   /* <== صورة الغلاف */
   </script>
+  <!-- الانترو: مرة واحدة في الجلسة، وبيتخطى خالص لو المستخدم طالب تقليل الحركة -->
+  <script>
+    (function () {
+      var reduce = false;
+      try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      var seen = false;
+      try { seen = sessionStorage.getItem("exodia_intro") === "1"; } catch (e) {}
+      if (reduce || seen) {
+        document.documentElement.classList.add("intro-skip");
+      } else {
+        try { sessionStorage.setItem("exodia_intro", "1"); } catch (e) {}
+      }
+    })();
+  </script>
   <link rel="icon" href="./logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,6 +41,9 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+
+  <!-- شريط تقدم السكرول (أصفر البراند) -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <!-- أيقونات SVG جوه الصفحة: مفيش أي CDN -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -55,14 +72,15 @@
   <canvas id="particle-canvas"></canvas>
   <div class="lightning-overlay" id="lightning"></div>
 
-  <!-- شاشة الدخول -->
-  <!-- شبكة أمان: لو أي سكربت وقع، الشاشة السودة مش هتفضل قافلة الموقع -->
-  <script>setTimeout(function(){var p=document.getElementById("preloader");if(p&&!p.classList.contains("hide-up")){p.classList.add("hide-up");setTimeout(function(){p.remove();},450);}},2600);</script>
-  <div id="preloader">
-    <div class="loader-mask"><div class="loader-logo">EXODIA <span>HUB</span></div></div>
-    <div class="loader-bar"></div>
-    <div class="loader-note">WEAR THE DIFFERENCE</div>
+  <!-- شاشة الدخول: اللوجو بيظهر ويكشف الهيرو في أقل من ١.٣ ثانية -->
+  <div id="preloader" aria-hidden="true">
+    <div class="intro-stage">
+      <img class="intro-logo" src="./logo.jpg" alt="" width="1254" height="1254" decoding="async" fetchpriority="high" />
+      <span class="intro-rule"></span>
+    </div>
   </div>
+  <!-- شبكة أمان: لو أي سكربت وقع، الشاشة السودة مش هتفضل قافلة الموقع -->
+  <script>setTimeout(function(){var p=document.getElementById("preloader");if(p&&p.parentNode){p.parentNode.removeChild(p);}},1700);</script>
 
   <!-- الهيدر -->
   <nav id="navbar">
@@ -160,6 +178,9 @@
 
     <!-- ============ البيان / المانيفستو ============ -->
     <section class="sect statement">
+      <div class="sect-watermark wm-a" data-parallax="0.07" aria-hidden="true">
+        <img src="./logo.jpg" alt="" loading="lazy" decoding="async" />
+      </div>
       <div class="wrap">
         <div class="sect-head">
           <span class="label label-y">01 / THE MANIFESTO</span>
@@ -260,6 +281,9 @@
 
     <!-- ============ القطع القادمة: التواريخ من UPCOMING_DROPS في app.js ============ -->
     <section id="drops" class="sect drops-sect">
+      <div class="sect-watermark wm-b" data-parallax="-0.07" aria-hidden="true">
+        <img src="./logo.jpg" alt="" loading="lazy" decoding="async" />
+      </div>
       <div class="wrap">
         <div class="sect-head">
           <span class="label label-y">04 / NEXT DROPS</span>

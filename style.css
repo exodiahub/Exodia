@@ -98,33 +98,53 @@ button { font-family: inherit; border: none; background: none; cursor: pointer; 
 }
 .cursor-outline.hover { width: 46px; height: 46px; border-color: var(--primary); background: rgba(250, 204, 21, 0.08); }
 
-/* ---------- شاشة الدخول ---------- */
+/* ---------- شاشة الدخول: انترو اللوجو (أقل من ١.٣ ثانية) ---------- */
 #preloader {
     position: fixed; inset: 0;
-    background: var(--bg-darker);
+    background: #000;
     z-index: 99999;
     display: flex; flex-direction: column;
-    justify-content: center; align-items: center; gap: 18px;
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    justify-content: center; align-items: center;
+    pointer-events: none;
+    animation: introLift 0.42s 0.86s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    will-change: transform, opacity;
+}
+html.intro-skip #preloader { display: none !important; }
+
+.intro-stage {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.intro-stage::before {
+    content: '';
+    position: absolute; left: 50%; top: 44%;
+    width: min(520px, 92vw); height: min(520px, 92vw);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.12) 0%, rgba(250, 204, 21, 0) 62%);
+    opacity: 0;
+    animation: introGlow 0.9s 0.08s ease forwards;
     pointer-events: none;
 }
-#preloader.hide-up { transform: translateY(-100%); opacity: 0; }
-.loader-mask { overflow: hidden; }
-.loader-logo {
-    font-family: var(--font-d);
-    font-size: clamp(2.6rem, 13vw, 6rem);
-    line-height: 0.9;
-    color: var(--white);
-    letter-spacing: -0.01em;
-    transform: translateY(105%);
-    animation: revealText 0.75s 0.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.intro-logo {
+    position: relative;
+    width: clamp(240px, 34vw, 380px); height: auto;
+    opacity: 0; transform: scale(0.94);
+    filter: blur(7px) grayscale(1);
+    mix-blend-mode: screen;          /* خلفية اللوجو السودة بتختفي، الفضي بس هو اللي بيبان */
+    animation: introLogo 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: opacity, transform, filter;
 }
-.loader-logo span { color: var(--primary); }
-@keyframes revealText { to { transform: translateY(0); } }
-.loader-bar { width: min(240px, 60vw); height: 2px; background: #1f1f23; overflow: hidden; }
-.loader-bar::after { content: ''; display: block; height: 100%; width: 0; background: var(--primary); animation: loadBar 1s 0.15s forwards; }
-@keyframes loadBar { 100% { width: 100%; } }
-.loader-note { font-size: 0.58rem; letter-spacing: 0.35em; color: #5f5f66; font-weight: 800; }
+.intro-rule {
+    width: 0; height: 2px;
+    --rule-w: clamp(110px, 16vw, 190px);
+    background: var(--primary);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    animation: introRule 0.5s 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes introLogo { to { opacity: 1; transform: scale(1); filter: blur(0) grayscale(1); } }
+@keyframes introRule { to { width: var(--rule-w); } }
+@keyframes introGlow { to { opacity: 1; } }
+@keyframes introLift { to { transform: translateY(-100%); opacity: 0.35; } }
 
 #particle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .lightning-overlay {
@@ -948,4 +968,136 @@ footer { position: relative; z-index: 2; border-top: 1px solid var(--border); ba
 @media (min-width: 1100px) {
     .drops-grid { grid-template-columns: repeat(4, 1fr); }
     .drop-card { padding: 18px; }
+}
+
+
+/* ============================================================
+   MOTION LAYER
+   ١) شريط تقدم السكرول  ٢) ووترمارك اللوجو  ٣) تتابع الظهور
+   ٤) مايكرو-إنترأكشن على الكروت والأزرار
+   ============================================================ */
+
+/* ---------- ١) شريط تقدم السكرول ---------- */
+.scroll-progress {
+    position: fixed; top: 0; right: 0; left: 0; height: 2px;
+    background: var(--primary);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+    transform: scaleX(0);
+    transform-origin: right center;
+    z-index: 1300;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* ---------- ٢) ووترمارك اللوجو الكبير خلف الأقسام ---------- */
+.sect-watermark {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.sect-watermark img {
+    position: absolute;
+    width: clamp(380px, 74vw, 940px); height: auto;
+    opacity: 0.055;
+    filter: grayscale(1) brightness(1.1) contrast(1.5);
+    mix-blend-mode: screen;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+}
+.sect-watermark.wm-a img { top: -8%; right: -20%; }
+.sect-watermark.wm-b img { bottom: -8%; left: -18%; }
+.statement .wrap,
+.drops-sect .wrap { position: relative; z-index: 1; }
+
+/* ---------- ٣) تتابع الظهور عند السكرول ---------- */
+.motion-reveal {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+.motion-reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* عناوين الأقسام: كل سطر بيدخل لوحده، إحساس مقصود مش حركة واحدة */
+.sect-type.motion-reveal .display,
+.statement-type.motion-reveal .display {
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sect-type.motion-reveal.is-visible .display,
+.statement-type.motion-reveal.is-visible .display { opacity: 1; transform: translateY(0); }
+.sect-type.motion-reveal .display:nth-child(2),
+.statement-type.motion-reveal .display:nth-child(2) { transition-delay: 0.09s; }
+.sect-type.motion-reveal .display:nth-child(3),
+.statement-type.motion-reveal .display:nth-child(3) { transition-delay: 0.18s; }
+
+/* ---------- ٤) مايكرو-إنترأكشن ---------- */
+.product-card {
+    transition: border-color 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s ease;
+}
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
+}
+.product-card:hover .product-image img { transform: scale(1.06); }
+
+.drop-card {
+    transition: border-color 0.35s ease, background-color 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s ease;
+}
+.drop-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+}
+
+.bundle-card {
+    transition: border-color 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s ease;
+}
+.bundle-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+}
+
+.lookbook-card {
+    transition: border-color 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lookbook-card:hover { transform: translateY(-4px); }
+
+.btn-primary:hover, .btn-checkout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(250, 204, 21, 0.22);
+}
+.btn-outline:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.product-card:active, .drop-card:active, .bundle-card:active, .lookbook-card:active { transform: scale(0.985); }
+
+/* على الموبايل مفيش hover: بنقفل الحركة دي عشان اللمسة ما تخلّيش الكارت عايم */
+@media (hover: none) {
+    .product-card:hover, .drop-card:hover, .bundle-card:hover, .lookbook-card:hover,
+    .btn-primary:hover, .btn-outline:hover, .btn-checkout:hover { transform: none; box-shadow: none; }
+    .product-card:hover .product-image img { transform: none; }
+}
+
+/* ---------- تقليل الحركة: كل حاجة ثابتة ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #preloader { display: none !important; }
+    .motion-reveal, .motion-reveal.is-visible { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .sect-type.motion-reveal .display,
+    .statement-type.motion-reveal .display,
+    .sect-type.motion-reveal.is-visible .display,
+    .statement-type.motion-reveal.is-visible .display { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .sect-watermark img { transform: none !important; }
+    .product-card:hover, .drop-card:hover, .bundle-card:hover, .lookbook-card:hover,
+    .btn-primary:hover, .btn-outline:hover, .btn-checkout:hover { transform: none !important; }
 }
