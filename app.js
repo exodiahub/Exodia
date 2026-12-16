@@ -4,6 +4,39 @@
 const BRAND_WHATSAPP = "201102240020";           // رقم واتساب البراند (دولي، بدون +)
 const FREE_SHIPPING_THRESHOLD = 1500;            // حد الشحن المجاني بالجنيه
 const DROP_DATE = "2027-01-15T20:00:00+02:00";   // <== تاريخ نزول الـ DROP. عدّل السطر ده وبس
+
+/* ============================================================
+   القطع القادمة — عدّل التواريخ من هنا وبس، مش محتاج تلمس الـ HTML
+   الشكل: "سنة-شهر-يوم T الساعة:الدقيقة" وبعدها +02:00 (توقيت مصر)
+   أي قطعة تاريخها يعدّي، الكارت بيتحول لوحده لـ «متاح الآن»
+   ============================================================ */
+const UPCOMING_DROPS = [
+    {
+        name: "هودي أوفرسايز — دفعة تانية",
+        drop: "DROP 002",
+        date: "2026-12-25T20:00:00+02:00",
+        note: "نفس الهودي الشتوي اللي نزل، بخامة تقيل ونفس القصة الواسعة."
+    },
+    {
+        name: "جاكيت تكتيكال — إصدار ليلي",
+        drop: "DROP 002",
+        date: "2027-01-15T20:00:00+02:00",
+        note: "الجاكيت التكتيكال بخامة سودا مطفية ورباط أصفر بدل الأسود."
+    },
+    {
+        name: "كارجو بجيوب جانبية",
+        drop: "DROP 003",
+        date: "2027-02-05T20:00:00+02:00",
+        note: "قصة واسعة وجيوب عملية، تلبس كل يوم وتستحمل."
+    },
+    {
+        name: "تيشيرت قطن ثقيل — أصفر",
+        drop: "DROP 003",
+        date: "2027-03-01T20:00:00+02:00",
+        note: "أصفر البراند على قطن تقيل، قطعة واحدة وسط طقم محايد."
+    }
+];
+
 const LOW_CORE_LIMIT = 4;                        // أقل من كده = جهاز ضعيف، التأثيرات بتقل أو تقف
 
 const SHIPPING_RATES = {
@@ -179,7 +212,7 @@ const MotionSystem = {
     },
     observeTargets() {
         const targets = document.querySelectorAll(
-            ".sect-head, .sect-type, .sect-note, .statement-type, .product-card, .bundle-card, .track-box, .vault-box, .fit-grid, .hanger-item, .lookbook-card, .look-stage, .look-detail-card"
+            ".sect-head, .sect-type, .sect-note, .statement-type, .product-card, .bundle-card, .track-box, .vault-box, .fit-grid, .hanger-item, .lookbook-card, .look-stage, .look-detail-card, .drop-card"
         );
         targets.forEach((el, idx) => {
             if (!el.classList.contains("motion-reveal")) {
@@ -840,6 +873,177 @@ const HeroParallax = {
 };
 
 /* ============================================================
+   فيديو الهيرو — بيتحمّل بس لو HERO_VIDEO_SRC مليانة في أول index.html
+   وفاضية = صورة الجاكيت + حركة Ken Burns، من غير أي تحميل زيادة
+   ============================================================ */
+const HeroVideo = {
+    init() {
+        const video = document.getElementById("heroVideo");
+        const hero = document.getElementById("top");
+        if (!video || !hero) return;
+
+        const src = typeof HERO_VIDEO_SRC === "string" ? HERO_VIDEO_SRC.trim() : "";
+        if (!src) return;                                                                    // مفيش فيديو: الصورة شغالة
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // تقليل الحركة = صورة ثابتة
+
+        const attach = () => {
+            video.muted = true;                 // مفيش صوت أوتوماتيك، أبدًا
+            video.setAttribute("muted", "");
+            video.playsInline = true;
+            video.loop = true;
+            if (typeof HERO_POSTER_SRC === "string" && HERO_POSTER_SRC.trim()) {
+                video.poster = HERO_POSTER_SRC.trim();
+            }
+
+            const reveal = () => {
+                hero.classList.add("has-video");
+                video.classList.add("is-on");
+            };
+            video.addEventListener("loadeddata", reveal, { once: true });
+            video.addEventListener("playing", reveal, { once: true });
+            video.addEventListener("error", () => {           // الفيديو مشتغلش: نرجع للصورة
+                hero.classList.remove("has-video");
+                video.classList.remove("is-on");
+                video.removeAttribute("src");
+            }, { once: true });
+
+            video.src = src;
+            const playing = video.play();
+            if (playing && typeof playing.catch === "function") {
+                playing.catch(() => {});                        // المتصفح رفض التشغيل التلقائي: الصورة تفضل ظاهرة
+            }
+        };
+
+        /* مش بنحمّل الفيديو قبل ما الصفحة تخلص رسم، عشان ما يزاحمش أول شكل */
+        if (document.readyState === "complete") {
+            setTimeout(attach, 350);
+        } else {
+            window.addEventListener("load", () => setTimeout(attach, 350), { once: true });
+        }
+    }
+};
+
+/* ============================================================
+   القطع القادمة — العدّاد وزرار «ذكّرني» (واتساب)
+   البيانات كلها من UPCOMING_DROPS فوق، والـ HTML بيتولد لوحده
+   ============================================================ */
+const Drops = {
+    AR_MONTHS: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+    timer: null,
+
+    formatDate(value) {
+        const d = new Date(value);
+        if (!value || isNaN(d.getTime())) return "التاريخ بيتحدد";
+        const hours = d.getHours();
+        const h12 = hours % 12 === 0 ? 12 : hours % 12;
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${d.getDate()} ${this.AR_MONTHS[d.getMonth()]} ${d.getFullYear()} · ${h12}:${mm} ${hours < 12 ? "ص" : "م"}`;
+    },
+
+    reminderUrl(item) {
+        const text = `عايز أفكرني بنزول: ${item.name}\nالتاريخ: ${this.formatDate(item.date)}\nمن موقع EXODIA HUB`;
+        return `https://wa.me/${BRAND_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    },
+
+    cardMarkup(item, index) {
+        const num = String(index + 1).padStart(2, "0");
+        return `
+      <article class="drop-card" data-drop="${index}">
+        <div class="drop-card-top">
+          <span class="label label-y">${item.drop || "قريبًا"}</span>
+          <span class="drop-card-num display" aria-hidden="true">${num}</span>
+        </div>
+        <h3 class="drop-card-title">${item.name}</h3>
+        <p class="drop-card-note">${item.note || ""}</p>
+        <p class="drop-card-date">${this.formatDate(item.date)}</p>
+        <div class="drop-cells" data-cells>
+          <div class="drop-cell"><strong data-cd="d">00</strong><span>يوم</span></div>
+          <div class="drop-cell"><strong data-cd="h">00</strong><span>ساعة</span></div>
+          <div class="drop-cell"><strong data-cd="m">00</strong><span>دقيقة</span></div>
+          <div class="drop-cell"><strong data-cd="s">00</strong><span>ثانية</span></div>
+        </div>
+        <span class="drop-live-badge" hidden>متاح الآن</span>
+        <a class="drop-remind" data-remind href="${this.reminderUrl(item)}" target="_blank" rel="noopener">
+          <svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          <span>ذكّرني</span>
+        </a>
+      </article>`;
+    },
+
+    render() {
+        const grid = document.getElementById("dropsGrid");
+        if (!grid) return;
+        if (!Array.isArray(UPCOMING_DROPS)) return;
+        grid.innerHTML = UPCOMING_DROPS.map((item, i) => this.cardMarkup(item, i)).join("");
+    },
+
+    /* التاريخ عدّى: الكارت بيتحول لـ «متاح الآن» وبيوّدي على المتجر */
+    markLive(card) {
+        if (card.dataset.live === "1") return;
+        card.dataset.live = "1";
+        card.classList.add("is-live");
+        const cells = card.querySelector("[data-cells]");
+        if (cells) cells.remove();
+        const badge = card.querySelector(".drop-live-badge");
+        if (badge) badge.hidden = false;
+        const btn = card.querySelector("[data-remind]");
+        if (btn) {
+            btn.setAttribute("href", "#shop");
+            btn.removeAttribute("target");
+            btn.removeAttribute("rel");
+            btn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>شوف القطعة</span>`;
+            btn.onclick = (e) => {
+                e.preventDefault();
+                Router.navigate("home");
+                scrollToSection("shop");
+            };
+        }
+    },
+
+    tick() {
+        const cards = document.querySelectorAll("#dropsGrid .drop-card");
+        if (!cards.length) return;
+        let allDone = true;
+        cards.forEach((card) => {
+            const item = UPCOMING_DROPS[Number(card.dataset.drop)];
+            if (!item) return;
+            const target = new Date(item.date).getTime();
+            const left = target - Date.now();
+            if (!isFinite(target) || left <= 0) {
+                this.markLive(card);
+                return;
+            }
+            allDone = false;
+            const total = Math.floor(left / 1000);
+            const parts = {
+                d: Math.floor(total / 86400),
+                h: Math.floor((total % 86400) / 3600),
+                m: Math.floor((total % 3600) / 60),
+                s: total % 60
+            };
+            card.querySelectorAll("[data-cd]").forEach((el) => {
+                const v = parts[el.getAttribute("data-cd")];
+                el.textContent = String(v === undefined ? 0 : v).padStart(2, "0");
+            });
+        });
+        if (allDone && this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+        }
+    },
+
+    start() {
+        if (!document.getElementById("dropsGrid")) return;
+        this.render();
+        this.tick();
+        this.timer = setInterval(() => {
+            if (document.hidden) return;
+            this.tick();
+        }, 1000);
+    }
+};
+
+/* ============================================================
    تكبير صورة المنتج باللمس + قفل النوافذ بزر Escape
    ============================================================ */
 function bindImageZoom() {
@@ -886,8 +1090,10 @@ document.addEventListener("DOMContentLoaded", () => {
     boot("dashboard", () => UI.updateDashboard());
     boot("prefill", () => UI.prefillCustomerInputs());
     boot("liveproof", () => LiveProof.start());
+    boot("drops", () => Drops.start());
     boot("motion", () => MotionSystem.init());
     boot("countdown", () => Countdown.start());
+    boot("herovideo", () => HeroVideo.init());
     boot("sticky", () => StickyCTA.init());
     boot("parallax", () => HeroParallax.init());
     boot("zoom", () => bindImageZoom());

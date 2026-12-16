@@ -6,7 +6,18 @@
   <title>EXODIA HUB | WEAR THE DIFFERENCE</title>
   <meta name="description" content="EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام والشحن لكل المحافظات." />
   <meta name="theme-color" content="#050505" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%2732%27 height=%2732%27 fill=%27%23050505%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2717%27 font-family=%27monospace%27 font-weight=%27bold%27 fill=%27%23facc15%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E" />
+
+  <!-- ============================================================
+       الهيرو: السطرين دول هما الوحيدين اللي بتعدّلهم
+       HERO_VIDEO_SRC  = ""            -> بيعرض صورة الجاكيت بحركة بطيئة (Ken Burns)
+       HERO_VIDEO_SRC  = "./hero.mp4"  -> الفيديو بيشتغل مكان الصورة لوحده، من غير صوت
+       HERO_POSTER_SRC = صورة الغلاف اللي بتظهر قبل الفيديو، ولو الفيديو مشتغلش
+       ============================================================ -->
+  <script>
+    var HERO_VIDEO_SRC = "./hero.mp4";                          /* <== حط فيديو البراند هنا */
+    var HERO_POSTER_SRC = "./jacket-front.png.png";   /* <== صورة الغلاف */
+  </script>
+  <link rel="icon" href="./logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- خطين بس: Cairo للعربي و Anton للعناوين اللاتينية الضخمة. التحميل مش بيوقف رسم الصفحة -->
@@ -94,8 +105,14 @@
       <div class="hero-bg">
         <img class="hero-img" src="./jacket-front.png.png" alt="" aria-hidden="true" fetchpriority="high"
              onerror="this.onerror=null;this.src=this.src.replace(/\.png\.png$/,'.png');" />
+        <!-- الفيديو مش بيتحمّل خالص طول ما HERO_VIDEO_SRC فاضية (شوف أول index.html) -->
+        <video class="hero-video" id="heroVideo" muted autoplay loop playsinline preload="none"
+               disablepictureinpicture aria-hidden="true" tabindex="-1"
+               poster="./jacket-front.png.png"></video>
       </div>
       <div class="hero-overlay"></div>
+      <!-- طبقة تعتيم بتظهر بس لما الفيديو يشتغل، عشان اسم EXODIA يفضل واضح -->
+      <div class="hero-vignette" aria-hidden="true"></div>
 
       <div class="hero-topline">
         <span class="label label-y">DROP 001</span>
@@ -241,11 +258,28 @@
       <p class="lookbook-hint label label-dim">اسحب بالجنب تشوف باقي اللوكات</p>
     </section>
 
+    <!-- ============ القطع القادمة: التواريخ من UPCOMING_DROPS في app.js ============ -->
+    <section id="drops" class="sect drops-sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">04 / NEXT DROPS</span>
+          <span class="label label-dim">COUNTDOWN</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">NEXT</span>
+          <span class="display outline" dir="ltr">DROPS</span>
+        </h2>
+        <p class="sect-note">القطع اللي جاية — كل قطعة ليها يوم وعدّاد بيعد لها. لو عايز نلحقك بيها، دوس «ذكّرني» وهنبعتلك رسالة واتساب.</p>
+
+        <div class="drops-grid" id="dropsGrid"></div>
+      </div>
+    </section>
+
     <!-- ============ المتجر ============ -->
     <section id="shop" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">04 / COLLECTION 01</span>
+          <span class="label label-y">05 / COLLECTION 01</span>
           <span class="label label-dim">DROP 001</span>
         </div>
         <h2 class="sect-type">
@@ -278,7 +312,7 @@
     <section id="rack" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">05 / THE RACK</span>
+          <span class="label label-y">06 / THE RACK</span>
           <span class="label label-dim">INTERACTIVE RACK</span>
         </div>
         <h2 class="sect-type">
@@ -298,7 +332,7 @@
     <section id="bundles" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">06 / SAVE MORE</span>
+          <span class="label label-y">07 / SAVE MORE</span>
           <span class="label label-dim">BUNDLES</span>
         </div>
         <h2 class="sect-type">
@@ -336,7 +370,7 @@
     <section id="track" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">07 / TRACKING</span>
+          <span class="label label-y">08 / TRACKING</span>
           <span class="label label-dim">LIVE ORDER TRACKING</span>
         </div>
         <h2 class="sect-type">
@@ -371,7 +405,7 @@
     <section id="vault" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">08 / RESTRICTED ACCESS</span>
+          <span class="label label-y">09 / RESTRICTED ACCESS</span>
           <span class="label label-dim">DROP 001 / CODE</span>
         </div>
         <h2 class="sect-type">
@@ -398,7 +432,7 @@
     <section id="fit" class="sect">
       <div class="wrap">
         <div class="sect-head">
-          <span class="label label-y">09 / THE FITTING</span>
+          <span class="label label-y">10 / THE FITTING</span>
           <span class="label label-dim">SMART SIZE CALCULATOR</span>
         </div>
         <h2 class="sect-type">

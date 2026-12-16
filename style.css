@@ -206,15 +206,42 @@ nav {
     background: #0b0b0d;
     z-index: -2;
     overflow: hidden;
-    animation: slowZoom 28s ease-in-out infinite alternate;
+    animation: kenBurns 26s ease-in-out infinite alternate;
 }
+/* لما الفيديو يشتغل، الحركة البطيئة بتقف والفيديو هو اللي بيحرّك المكان */
+.hero.has-video .hero-bg { animation: none; scale: 1.02; }
 /* صورتك إنت: لو حبيت تغيّر صورة الهيرو بدّل src في index.html */
 .hero-img {
     width: 100%; height: 100%;
     object-fit: cover; object-position: center 32%;
     filter: contrast(1.06) brightness(0.72) saturate(1.05);
 }
-@keyframes slowZoom { 0% { scale: 1; } 100% { scale: 1.07; } }
+/* حركة Ken Burns: زووم + بان بطيء على صورة الجاكيت (بتشتغل لوحدها لو مفيش فيديو) */
+@keyframes kenBurns {
+    0%   { scale: 1.04; translate: 0 0; }
+    55%  { scale: 1.10; translate: -1.4% -1.1%; }
+    100% { scale: 1.14; translate: 1.2% 0.9%; }
+}
+/* الفيديو: مخفي لحد ما يبقى جاهز، وبعدين بيفتح بهدوء فوق الصورة */
+.hero-video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 32%;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.9s ease;
+    filter: contrast(1.06) brightness(0.72) saturate(1.05);
+}
+.hero-video.is-on { opacity: 1; }
+/* تعتيم الحواف بيظهر بس مع الفيديو، عشان الكلام يفضل مقروء */
+.hero-vignette {
+    position: absolute; inset: 0; z-index: -1;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.9s ease;
+    background:
+        radial-gradient(115% 85% at 50% 42%, rgba(5, 5, 5, 0) 36%, rgba(5, 5, 5, 0.5) 76%, rgba(5, 5, 5, 0.9) 100%),
+        linear-gradient(180deg, rgba(5, 5, 5, 0.4) 0%, rgba(5, 5, 5, 0.12) 32%, rgba(5, 5, 5, 0.86) 86%, #050505 100%);
+}
+.hero.has-video .hero-vignette { opacity: 1; }
 .hero-overlay {
     position: absolute; inset: 0; z-index: -1;
     background:
@@ -865,4 +892,60 @@ footer { position: relative; z-index: 2; border-top: 1px solid var(--border); ba
 /* مساحة تحت الصفحة على الموبايل عشان شريط «تسوق الآن» ما يغطّيش آخر حاجة */
 @media (max-width: 767px) {
     body { padding-bottom: 74px; }
+}
+
+/* ============================================================
+   القطع القادمة (NEXT DROPS) — كروت + عدّاد + زرار «ذكّرني»
+   ============================================================ */
+.drops-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+.drop-card {
+    position: relative;
+    border: 1px solid var(--border);
+    background: linear-gradient(165deg, #131316 0%, #0a0a0b 62%, #050505 100%);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 9px;
+    transition: border-color 0.35s ease, background-color 0.35s ease;
+}
+.drop-card:hover { border-color: rgba(250, 204, 21, 0.5); }
+.drop-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.drop-card-num {
+    font-size: 1.8rem; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.2px rgba(250, 204, 21, 0.85);
+}
+.drop-card-title { font-size: 1.02rem; font-weight: 900; line-height: 1.35; }
+.drop-card-note { font-size: 0.78rem; color: #b9b9c0; line-height: 1.65; flex: 1; }
+.drop-card-date {
+    font-size: 0.72rem; font-weight: 800; color: var(--primary);
+    letter-spacing: 0.02em; direction: rtl;
+}
+.drop-cells { display: flex; gap: 5px; direction: ltr; }
+.drop-card .drop-cell { flex: 1; min-width: 0; padding: 6px 2px 4px; }
+.drop-card .drop-cell strong { font-size: 1.1rem; }
+.drop-card .drop-cell span { font-size: 0.5rem; letter-spacing: 0.04em; }
+.drop-remind {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1.5px solid var(--primary); color: var(--primary); background: transparent;
+    padding: 10px 14px; margin-top: 2px;
+    font-weight: 900; font-size: 0.82rem; letter-spacing: 0.02em;
+    transition: background-color 0.28s ease, color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drop-remind:hover { background: var(--primary); color: #000; transform: translateY(-1px); }
+.drop-live-badge {
+    font-family: var(--font-d); font-size: 1.6rem; line-height: 1;
+    color: var(--primary); letter-spacing: 0.01em;
+}
+.drop-card.is-live { border-color: rgba(250, 204, 21, 0.55); background: linear-gradient(165deg, #1c1707 0%, #0b0a06 62%, #050505 100%); }
+.drop-card.is-live .drop-remind { background: var(--primary); color: #000; }
+.drop-card.is-live .drop-remind:hover { background: #fff; border-color: #fff; }
+
+@media (min-width: 640px) {
+    .drops-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+@media (min-width: 1100px) {
+    .drops-grid { grid-template-columns: repeat(4, 1fr); }
+    .drop-card { padding: 18px; }
 }
