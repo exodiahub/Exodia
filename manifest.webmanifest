@@ -1,0 +1,16 @@
+{
+  "name": "EXODIA HUB — WEAR THE DIFFERENCE",
+  "short_name": "EXODIA",
+  "description": "ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في كل المحافظات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "./logo.jpg", "sizes": "1254x1254", "type": "image/jpeg", "purpose": "any" }
+  ]
+}

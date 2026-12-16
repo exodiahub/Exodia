@@ -7,6 +7,43 @@
   <meta name="description" content="EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام والشحن لكل المحافظات." />
   <meta name="theme-color" content="#050505" />
 
+  <!-- مشاركة اللينك على واتساب/تويتر/فيسبوك -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EXODIA HUB" />
+  <meta property="og:title" content="EXODIA HUB | WEAR THE DIFFERENCE" />
+  <meta property="og:description" content="ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في كل المحافظات." />
+  <meta property="og:image" content="https://exodiahub.github.io/Exodia/logo.jpg" />
+  <meta property="og:url" content="https://exodiahub.github.io/Exodia/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EXODIA HUB | WEAR THE DIFFERENCE" />
+  <meta name="twitter:description" content="ستريت وير بخامات ثقيلة — الدفع عند الاستلام." />
+  <meta name="twitter:image" content="https://exodiahub.github.io/Exodia/logo.jpg" />
+
+  <!-- الموقع يتثبّت على الشاشة الرئيسية (PWA) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EXODIA" />
+
+  <!-- بيانات المتجر لمحركات البحث -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "EXODIA HUB",
+    "alternateName": "EXODIA",
+    "slogan": "WEAR THE DIFFERENCE",
+    "url": "https://exodiahub.github.io/Exodia/",
+    "image": "https://exodiahub.github.io/Exodia/logo.jpg",
+    "logo": "https://exodiahub.github.io/Exodia/logo.jpg",
+    "telephone": "+201102240020",
+    "currenciesAccepted": "EGP",
+    "paymentAccepted": "Cash on delivery",
+    "areaServed": "EG"
+  }
+  </script>
+
   <!-- ============================================================
        الهيرو: السطرين دول هما الوحيدين اللي بتعدّلهم
        HERO_VIDEO_SRC  = ""            -> بيعرض صورة الجاكيت بحركة بطيئة (Ken Burns)
@@ -42,6 +79,9 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#shop">تخطّى للمحتوى</a>
+  <div class="offline-bar" id="offlineBar" role="status">مفيش نت دلوقتي — الموقع شغال من الكاش</div>
+
   <!-- شريط تقدم السكرول (أصفر البراند) -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
@@ -64,6 +104,8 @@
     <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1"/></symbol>
     <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14.5 3.5v10.2a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14.5 3.5c.5 2.2 1.9 3.5 4.2 3.7"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.4 10.7l7.2-4.2M8.4 13.3l7.2 4.2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4"/><path d="M6 10l6-6 6 6"/></symbol>
     <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15.5L15.5 3 21 8.5 8.5 21 3 15.5z"/><path d="M7 11.5l2 2M10 8.5l2 2M13 5.5l2 2"/></symbol>
   </svg>
 
@@ -98,6 +140,9 @@
     </div>
 
     <div class="nav-actions">
+      <button type="button" class="icon-btn" id="navSearchBtn" title="بحث سريع (Ctrl+K)" aria-label="بحث سريع">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
       <button type="button" class="icon-btn" onclick="UI.openWishlistModal()" title="المفضلة" aria-label="المفضلة">
         <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>
         <span class="cart-count" id="wishCount">0</span>
@@ -328,7 +373,42 @@
           </button>
         </div>
 
+        <div class="shop-adv">
+          <button type="button" class="adv-toggle" id="advToggle" onclick="ShopUI.toggle()" aria-expanded="false" aria-controls="advPanel">
+            <svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>
+            فلترة
+          </button>
+          <select class="shop-sort" id="shopSort" onchange="ShopUI.setSort(this.value)" aria-label="ترتيب القطع">
+            <option value="default">الترتيب: الافتراضي</option>
+            <option value="price-asc">السعر: من الأقل</option>
+            <option value="price-desc">السعر: من الأعلى</option>
+            <option value="name">الاسم (أ-ي)</option>
+          </select>
+          <span class="shop-count" id="shopCount" aria-live="polite"></span>
+        </div>
+
+        <div class="adv-panel" id="advPanel" hidden>
+          <div class="adv-row">
+            <span class="label label-dim">أقصى سعر</span>
+            <strong class="adv-val" id="advPriceVal">كل الأسعار</strong>
+          </div>
+          <input type="range" id="advPrice" min="0" max="1500" step="50" value="1500" oninput="ShopUI.setMax(this.value)" aria-label="أقصى سعر" />
+          <div class="adv-row">
+            <span class="label label-dim">المقاس المتاح</span>
+            <div class="size-chips" id="advSizes"></div>
+          </div>
+          <button type="button" class="btn-outline adv-reset" onclick="ShopUI.reset()">امسح الفلاتر</button>
+        </div>
+
         <div class="products-grid" id="productGrid"></div>
+
+        <div class="recent-block" id="recentBlock" hidden>
+          <div class="recent-head">
+            <span class="label label-y">شوفتها قبل كده</span>
+            <span class="label label-dim">ON THIS DEVICE</span>
+          </div>
+          <div class="recent-rail" id="recentRail"></div>
+        </div>
       </div>
     </section>
 
@@ -525,6 +605,48 @@
       </div>
     </section>
 
+    <!-- ============ الأسئلة الشائعة ============ -->
+    <section id="faq" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">11 / FAQ</span>
+          <span class="label label-dim">QUICK ANSWERS</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">ASK</span>
+          <span class="display outline" dir="ltr">EXODIA</span>
+        </h2>
+        <p class="sect-note">أي حاجة محتاج تعرفها قبل ما تطلب — الإجابات دي هي نفس سياسة المتجر.</p>
+
+        <div class="faq">
+          <details class="faq-item">
+            <summary>إزاي أطلب من الموقع؟</summary>
+            <div class="faq-a">تختار القطعة ومقاسك، تدوس <strong>أضف للسلة</strong>، تكتب اسمك ورقم الموبايل والعنوان، وبعدها تدوس <strong>إرسال الطلب على واتساب</strong>. الطلب بيوصلك على واتساب ومعاه رقم تتبع.</div>
+          </details>
+          <details class="faq-item">
+            <summary>الدفع إزاي؟</summary>
+            <div class="faq-a">الدفع عند الاستلام (كاش) في كل المحافظات — مفيش دفع أونلاين.</div>
+          </details>
+          <details class="faq-item">
+            <summary>الشحن بكام؟</summary>
+            <div class="faq-a">الشحن حسب المحافظة (من 50 ج.م لـ 80 ج.م)، وأي طلب فوق <strong>1500 ج.م</strong> شحنه مجاني. الإجمالي بيظهر في السلة قبل ما تبعت.</div>
+          </details>
+          <details class="faq-item">
+            <summary>لو المقاس طلع مش مظبوط؟</summary>
+            <div class="faq-a">تقدر تستبدل المقاس خلال <strong>14 يوم</strong> من الاستلام. كلّمنا على واتساب ونجهزلك الاستبدال.</div>
+          </details>
+          <details class="faq-item">
+            <summary>أعرف مقاسي إزاي؟</summary>
+            <div class="faq-a">فيه <a href="#fit" onclick="scrollToSection('fit'); return false;">حاسبة مقاس</a> بتاخد طولك ووزنك والقصة اللي بتحبها، وجدول مقاسات بالسنتيمتر جوه <a href="#shop" onclick="scrollToSection('shop'); return false;">المتجر</a>.</div>
+          </details>
+          <details class="faq-item">
+            <summary>أتابع الشحنة إزاي؟</summary>
+            <div class="faq-a">رقم الطلب (زي <strong>EXO-1024</strong>) بيوصلك على واتساب. حطه في قسم <a href="#track" onclick="scrollToSection('track'); return false;">تتبع شحنتك</a> وتشوف حالة الشحنة.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- حساب العميل -->
@@ -547,6 +669,14 @@
         </div>
         <h3 class="label label-dim">آخر طلباتك على هذا الجهاز</h3>
         <div id="myOrdersList" class="text-muted">لم تقم بإرسال طلبات بعد.</div>
+
+        <div class="insights">
+          <h3 class="label label-dim">أرقامك على الجهاز ده</h3>
+          <div class="insights-grid" id="insightsGrid"></div>
+          <div class="insights-actions">
+            <button type="button" class="btn-outline" onclick="Insights.reset()">امسح الأرقام</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -593,6 +723,14 @@
         </select>
       </div>
       <div class="form-group"><input type="text" id="orderAddress" class="form-control" placeholder="العنوان بالتفصيل" aria-label="العنوان بالتفصيل" /></div>
+
+      <div class="order-note-label">
+        <span class="label label-dim">ملاحظات على الطلب (اختياري)</span>
+        <span class="label label-dim">200 حرف</span>
+      </div>
+      <div class="form-group">
+        <textarea id="orderNote" class="form-control order-note" maxlength="200" placeholder="مثال: كلمني قبل التسليم / الطلب هدية" aria-label="ملاحظات على الطلب"></textarea>
+      </div>
 
       <button type="button" class="btn-checkout" onclick="Cart.checkoutWhatsApp()">إرسال الطلب على واتساب</button>
       <p class="cart-cod label label-dim">CASH ON DELIVERY · الدفع عند الاستلام</p>
@@ -690,6 +828,10 @@
         <span class="footer-info">الدفع عند الاستلام</span>
         <span class="footer-info">شحن مجاني فوق 1500 ج.م</span>
         <span class="footer-info">استبدال المقاس خلال 14 يوم</span>
+        <button type="button" class="install-btn" id="installBtn">
+          <svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>
+          ثبّت الموقع على شاشتك
+        </button>
       </div>
     </div>
 
@@ -701,6 +843,38 @@
       <button type="button" class="admin-entry-link" onclick="toggleAdminPanel()">لوحة التحكم</button>
     </div>
   </footer>
+
+  <!-- ===== V5: كارت القطعة السريع ===== -->
+  <div class="qv" id="quickView" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="qv__backdrop" data-qv-close></div>
+    <div class="qv__panel" role="document"></div>
+  </div>
+
+  <!-- ===== V5: لوحة الأوامر (Ctrl / ⌘ + K) ===== -->
+  <div class="palette" id="palette" aria-hidden="true" role="dialog" aria-modal="true" aria-label="بحث سريع">
+    <div class="palette__backdrop" data-pal-close></div>
+    <div class="palette__panel">
+      <div class="palette__inputrow">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="text" id="paletteInput" placeholder="دوّر على قطعة، أو اذهب لـ..." aria-label="بحث سريع" autocomplete="off" />
+        <span class="palette__kbd">ESC</span>
+      </div>
+      <div class="palette__list" id="paletteList" role="listbox" aria-label="النتائج"></div>
+      <div class="palette__hint">
+        <span>↑ ↓ تنقّل</span>
+        <span>Enter اختيار</span>
+        <span>Ctrl / ⌘ + K في أي وقت</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== V5: رسائل قصيرة ===== -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- ===== V5: زر لفوق ===== -->
+  <button type="button" class="to-top" id="toTop" aria-label="ارجع لفوق" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });">
+    <svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>
+  </button>
 
   <script src="./effects.js"></script>
   <script src="./app.js"></script>
