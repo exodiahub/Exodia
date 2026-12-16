@@ -67,6 +67,8 @@ const ProductsDB = [
            وجسمه والمقاس بس — من غير ما يخترع صورة. */
         side: "",
         back: "",
+        /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
+        cat: "jackets",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
         shot: "./tryon-EXO-001-front.jpg",
         shotBack: "./tryon-EXO-001-back.jpg",
@@ -80,6 +82,8 @@ const ProductsDB = [
         lowStockText: "متبقي 4 قطع فقط",
         desc: "قطن ثقيل مبطن بقصة أوفرسايز مثالية للشتاء، ينسجم مع هوية EXODIA HUB.",
         img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
+        /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
+        cat: "hoodies",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
         shot: "./tryon-EXO-002-front.jpg",
         shotBack: "./tryon-EXO-002-back.jpg",
@@ -91,7 +95,9 @@ const ProductsDB = [
         seasonLabel: "شتوي",
         price: 680,
         desc: "قصة واسعة بجيوب جانبية عملية وخامة متينة تتحمل الاستخدام اليومي.",
-        img: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=600&q=80",
+        img: "./tryon-EXO-003-front.jpg",
+        /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
+        cat: "pants",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
         shot: "./tryon-EXO-003-front.jpg",
         shotBack: "./tryon-EXO-003-back.jpg",
@@ -105,6 +111,8 @@ const ProductsDB = [
         lowStockText: "متبقي قطعتان فقط",
         desc: "قطن ناعم ثابت اللون بقصة مريحة وعصرية.",
         img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
+        /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
+        cat: "tees",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
         shot: "./tryon-EXO-004-front.jpg",
         shotBack: "./tryon-EXO-004-back.jpg",
@@ -117,6 +125,8 @@ const ProductsDB = [
         price: 420,
         desc: "تصميم ستريت وير أسود جريء بخامة عالية الجودة.",
         img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
+        /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
+        cat: "tees",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
         shot: "./tryon-EXO-005-front.jpg",
         shotBack: "./tryon-EXO-005-back.jpg",
@@ -1151,8 +1161,6 @@ document.addEventListener("DOMContentLoaded", () => {
     boot("analytics", () => Analytics.trackVisit());
     boot("wishBadge", () => UI.updateWishBadge());
     boot("store", () => Store.render());
-    boot("rack", () => RackSystem.init());
-    boot("looks", () => LooksSystem.init());
     boot("fit", () => FitCalc.update());
     boot("cart", () => Cart.updateUI());
     boot("dashboard", () => UI.updateDashboard());
@@ -1437,15 +1445,53 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             "</div>";
     }
 
+
+    /* أقسام المتجر: كل منتج بيتحط في قسمه لوحده من غير أي تعديل تاني */
+    var CATS = [
+        { key: "jackets", label: "جواكت" },
+        { key: "hoodies", label: "هودي" },
+        { key: "tees", label: "تيشيرتات" },
+        { key: "pants", label: "بناطيل" },
+        { key: "other", label: "قطع تانية" }
+    ];
+    function guessCat(title) {
+        var t = String(title || "");
+        if (/جاكيت|جاكت|معطف|jacket|coat/i.test(t)) return "jackets";
+        if (/هودي|هودى|سويت|hoodie|sweat/i.test(t)) return "hoodies";
+        if (/تيشيرت|تيشرت|قميص|تي\s*شيرت|tee|t-shirt|shirt/i.test(t)) return "tees";
+        if (/بنطلون|بانتالون|كارجو|شورت|pants|trouser|cargo|short/i.test(t)) return "pants";
+        return "other";
+    }
+    function catOf(p) {
+        var k = p && p.cat ? String(p.cat) : "";
+        for (var i = 0; i < CATS.length; i++) if (CATS[i].key === k) return k;
+        return guessCat(p && p.title);
+    }
+    window.guessCat = guessCat;
+    window.catOf = catOf;
     Store.render = function () {
         var grid = document.getElementById("productGrid");
         if (!grid) return;
         var items = ProductsDB.filter(function (p) { return ShopUI.matches(p); });
         items = ShopUI.sortItems(items);
 
-        grid.innerHTML = items.length
-            ? items.map(cardMarkup).join("")
-            : '<div class="shop-empty"><strong>مفيش قطعة بالفلتر ده</strong>جرّب تشيل الفلتر أو تكتب اسم تاني.</div>';
+        if (items.length) {
+            var groups = {};
+            items.forEach(function (p) {
+                var k = catOf(p);
+                (groups[k] = groups[k] || []).push(p);
+            });
+            grid.innerHTML = CATS.filter(function (c) { return groups[c.key] && groups[c.key].length; }).map(function (c) {
+                var list = groups[c.key];
+                return '<div class="shop-group-head" style="grid-column:1/-1">' +
+                        '<span class="label label-y">' + esc(c.label) + '</span>' +
+                        '<span class="shop-group-count">' + list.length + ' قطعة</span>' +
+                    '</div>' +
+                    list.map(cardMarkup).join("");
+            }).join("");
+        } else {
+            grid.innerHTML = '<div class="shop-empty"><strong>مفيش قطعة بالفلتر ده</strong>جرّب تشيل الفلتر أو تكتب اسم تاني.</div>';
+        }
 
         var count = document.getElementById("shopCount");
         if (count) {
@@ -2325,8 +2371,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             if (this.tag) this.tag.textContent = VIEW_TAG[view] || "FRONT / 01";
             if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
             if (this.caption) {
-                this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس المختار: <strong>" + esc(this.size) +
-                    "</strong>، والمانيكان لابس مقاس L.";
+                this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس: <strong>" + esc(this.size) + "</strong>";
             }
         },
         /* القطعة بتطير من الكارت على المانيكان */

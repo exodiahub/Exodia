@@ -158,10 +158,8 @@
 
     <div class="nav-links" id="navLinks">
       <a href="#top" onclick="Router.navigate('home'); scrollToSection('top'); return false;">الرئيسية</a>
-      <a href="#looks" onclick="Router.navigate('home'); scrollToSection('looks'); return false;">THE LOOKS</a>
       <a href="#shop" onclick="Router.navigate('home'); scrollToSection('shop'); return false;">المتجر</a>
       <a href="#tryon" onclick="Router.navigate('home'); scrollToSection('tryon'); return false;">قيسها</a>
-      <a href="#rack" onclick="Router.navigate('home'); scrollToSection('rack'); return false;">الشماعة</a>
       <a href="#bundles" onclick="Router.navigate('home'); scrollToSection('bundles'); return false;">العروض</a>
       <a href="#track" onclick="Router.navigate('home'); scrollToSection('track'); return false;">تتبع شحنتك</a>
       <a href="#fit" onclick="Router.navigate('home'); scrollToSection('fit'); return false;">اعرف مقاسك</a>
@@ -226,7 +224,6 @@
 
       <div class="hero-actions">
         <a href="#shop" class="btn-primary" onclick="scrollToSection('shop'); return false;">تسوق الآن</a>
-        <a href="#looks" class="btn-outline" onclick="scrollToSection('looks'); return false;">THE LOOKS</a>
       </div>
 
       <!-- عدّاد نزول الـ DROP: التاريخ بيتغيّر من app.js عند الثابت DROP_DATE -->
@@ -277,40 +274,6 @@
       <div class="band">
         <img src="./Exodiahub1.png" alt="EXODIA HUB — WEAR THE DIFFERENCE" width="1758" height="654" loading="lazy" />
         <span class="band-tag label">EXODIA HUB® — EST. 2025</span>
-      </div>
-    </section>
-
-    <!-- ============ THE LOOKS ============ -->
-    <section id="looks" class="sect">
-      <div class="wrap">
-        <div class="sect-head">
-          <span class="label label-y">02 / SHOP THE OUTFIT</span>
-          <span class="label label-dim">INTERACTIVE OUTFIT</span>
-        </div>
-        <h2 class="sect-type">
-          <span class="display" dir="ltr">THE</span>
-          <span class="display outline" dir="ltr">LOOKS</span>
-        </h2>
-        <p class="sect-note">دوس على الأرقام اللي على الصورة تشوف القطعة وسعرها، وبعدين ضيفها للسلة على طول.</p>
-
-        <div class="looks-container">
-          <div class="look-stage">
-            <!-- صورتك إنت: بدّل الرابط بصورة من عندك في نفس فولدر الموقع -->
-            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80" alt="لوك EXODIA HUB" loading="lazy" width="900" height="1125" />
-            <button type="button" class="hotspot-pin active" style="top:34%; left:52%;" onclick="LooksSystem.select(0)" aria-label="القطعة 1">1</button>
-            <button type="button" class="hotspot-pin" style="top:68%; left:46%;" onclick="LooksSystem.select(1)" aria-label="القطعة 2">2</button>
-            <span class="stage-tag label">LOOK 01 / 02</span>
-          </div>
-
-          <div class="look-detail-card">
-            <span class="label label-y">SHOP THE OUTFIT</span>
-            <h3 id="lookActiveTitle">جاكيت تكتيكال شتوي - EXODIA HUB</h3>
-            <p id="lookActiveDesc">جاكيت شتوي أسود بسحاب كامل، جيوب متعددة، وبطانة داخلية دافئة.</p>
-            <div id="lookActivePrice" class="look-price">1150 ج.م</div>
-            <button type="button" class="btn-primary look-add" onclick="LooksSystem.addCurrentToCart()">أضف القطعة المختارة للسلة</button>
-            <div id="looksList"></div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -453,7 +416,7 @@
           <span class="display" dir="ltr">TRY</span>
           <span class="display outline" dir="ltr">IT ON</span>
         </h2>
-        <p class="sect-note">دوس على أي قطعة في الشريط، وهتلاقيها طلعت من مكانها ولبست المانيكان على طول. غيّر المقاس من الأزرار، أو لفّ المانيكان لضهره.</p>
+        <p class="sect-note">دوس على قطعة في الشريط، وهتلاقيها لبست المانيكان. غيّر المقاس من الأزرار أو لفّه لضهره.</p>
 
         <div class="tryon" id="tryon">
           <div class="tryon-stage" id="tryonStage" tabindex="0" role="group" aria-label="مانيكان افتراضي — اسحب لتدوير الجسم">
@@ -496,26 +459,6 @@
 
             <button type="button" class="btn-primary tryon-add" id="tryonAdd" onclick="TryOn.addToCart()">أضف القطعة للسلة</button>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ شماعة التيشيرتات التفاعلية ============ -->
-    <section id="rack" class="sect">
-      <div class="wrap">
-        <div class="sect-head">
-          <span class="label label-y">06 / THE RACK</span>
-          <span class="label label-dim">INTERACTIVE RACK</span>
-        </div>
-        <h2 class="sect-type">
-          <span class="display" dir="ltr">THE</span>
-          <span class="display outline" dir="ltr">RACK</span>
-        </h2>
-        <p class="sect-note">شماعة القطع — دوس على أي قطعة تضاف للسلة على طول.</p>
-
-        <div class="rack-stand">
-          <div class="rack-bar"></div>
-          <div class="rack-items" id="rackItems"></div>
         </div>
       </div>
     </section>

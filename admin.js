@@ -345,6 +345,16 @@ const ExodiaAdmin = (() => {
                             <option value="summer">صيفي</option>
                         </select>
                     </div>
+                    <div class="adm-field">
+                        <label for="admProdCat">القسم في المتجر</label>
+                        <select id="admProdCat" class="adm-select">
+                            <option value="auto">تلقائي من الاسم</option>
+                            <option value="jackets">جواكت</option>
+                            <option value="hoodies">هودي</option>
+                            <option value="tees">تيشيرتات</option>
+                            <option value="pants">بناطيل</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="adm-grid">
                     <div class="adm-field">
@@ -519,7 +529,11 @@ const ExodiaAdmin = (() => {
             if (!title || price <= 0) return notify("أدخل اسم المنتج وسعراً صحيحاً");
 
             const nextId = ProductsDB.reduce((m, item) => Math.max(m, Number(item.id) || 0), 0) + 1;
+            const catPick = (document.getElementById("admProdCat")?.value || "auto");
             const newItem = { id: nextId, title, season, seasonLabel: season === "winter" ? "شتوي" : "صيفي", price, desc, img };
+            /* القسم: إما اختيار صريح من اللوحة، أو يتحدد من اسم المنتج أوتوماتيك */
+            newItem.cat = catPick !== "auto" ? catPick
+                : (typeof guessCat === "function" ? guessCat(title) : "other");
             if (lowStockText) newItem.lowStockText = lowStockText;
 
             ProductsDB.push(newItem);

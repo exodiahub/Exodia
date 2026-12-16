@@ -1676,6 +1676,8 @@ img.img-ready { opacity: 1; }
         radial-gradient(120% 80% at 50% 18%, rgba(250, 204, 21, 0.07) 0%, rgba(250, 204, 21, 0) 55%),
         radial-gradient(100% 70% at 50% 100%, #121216 0%, #08080a 58%, #050505 100%);
     aspect-ratio: 4 / 5;
+    width: min(100%, 260px);
+    margin-inline: auto;
     min-height: 0;
     background-color: #050505;
     display: flex; align-items: center; justify-content: center;
@@ -1853,8 +1855,8 @@ img.img-ready { opacity: 1; }
 .tryon-add { margin-top: 4px; width: 100%; min-height: 48px; }
 
 @media (min-width: 860px) {
-    .tryon { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 16px; }
-    .tryon-stage { aspect-ratio: 4 / 5; }
+    .tryon { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .tryon-stage { aspect-ratio: 4 / 5; width: min(100%, 320px); }
     .tryon-panel { padding: 18px; gap: 14px; justify-content: center; }
     .tryon-caption { font-size: 0.82rem; }
 }
@@ -1884,6 +1886,20 @@ img.img-ready { opacity: 1; }
     visibility: hidden;
     pointer-events: none !important;
     transform: translateY(10px) !important;
+}
+
+/* ---------- رؤوس أقسام المتجر (جواكت / هودي / تيشيرتات / بناطيل) ---------- */
+.shop-group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 20px 0 2px; padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+}
+.shop-group-head:first-child { margin-top: 0; }
+.shop-group-count { font-size: 0.72rem; font-weight: 800; color: #8a8a94; }
+
+/* ---------- موبايل: كارت واحد في الصف بدل صفوف نصها فاضي ---------- */
+@media (max-width: 559px) {
+    .products-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 
 /* ============================================================
