@@ -23,11 +23,11 @@ const ProductsDB = [
         price: 1150,
         lowStockText: "متبقي 3 قطع فقط",
         desc: "جاكيت شتوي أسود بسحاب كامل، جيوب متعددة، وأربطة للغطاء مع بطانة داخلية ناعمة دافئة.",
-        /* صورتك إنت: بدّل الروابط دي بـ ./jacket-front.png بعد ما ترفعها في فولدر الموقع */
-        img: "https://images.pexels.com/photos/8456677/pexels-photo-8456677.jpeg?auto=compress&cs=tinysrgb&w=600",
+        /* صورتك إنت: الصور دي في نفس فولدر الموقع. لو رفعت صورة جديدة بدّل الاسم هنا */
+        img: "./jacket-details.png.png",
         gallery: [
-            "https://images.pexels.com/photos/8456677/pexels-photo-8456677.jpeg?auto=compress&cs=tinysrgb&w=900",
-            "https://images.pexels.com/photos/3888450/pexels-photo-3888450.jpeg?auto=compress&cs=tinysrgb&w=900"
+            "./jacket-details.png.png",
+            "./jacket-front.png.png"
         ]
     },
     {
@@ -179,7 +179,7 @@ const MotionSystem = {
     },
     observeTargets() {
         const targets = document.querySelectorAll(
-            ".section-header, .product-card, .bundle-card, .track-box, .vault-box, .fit-grid, .hanger-item"
+            ".sect-head, .sect-type, .sect-note, .statement-type, .product-card, .bundle-card, .track-box, .vault-box, .fit-grid, .hanger-item, .lookbook-card, .look-stage, .look-detail-card"
         );
         targets.forEach((el, idx) => {
             if (!el.classList.contains("motion-reveal")) {
@@ -376,10 +376,10 @@ const RackSystem = {
                 <div class="hanger-hook"></div>
                 <div class="hanger-wings"></div>
                 <div class="tee-card">
-                    <img src="${esc(safeUrl(p.img))}" alt="${esc(p.title)}" loading="lazy" width="300" height="400">
-                    <div style="padding:8px;text-align:center;">
-                        <div style="font-size:0.8rem;font-weight:800;">${esc(p.title)}</div>
-                        <div class="text-primary" style="font-weight:900;font-size:0.85rem;">${esc(p.price)} ج.م</div>
+                    <img src="${esc(safeUrl(p.img))}" alt="${esc(p.title)}" loading="lazy" width="300" height="400" onerror="this.onerror=null;this.src=this.src.replace(/\.png\.png$/,'.png');">
+                    <div>
+                        <div>${esc(p.title)}</div>
+                        <div class="text-primary" style="font-weight:900;font-size:0.8rem;">${esc(p.price)} ج.م</div>
                     </div>
                 </div>
             </div>
@@ -579,7 +579,7 @@ const Store = {
             return `
             <div class="product-card">
                 <div class="product-image">
-                    <img src="${imgUrl}" alt="${esc(p.title)}" loading="lazy" data-zoom="${imgUrl}" width="600" height="800">
+                    <img src="${imgUrl}" alt="${esc(p.title)}" loading="lazy" data-zoom="${imgUrl}" width="600" height="800" onerror="this.onerror=null;this.src=this.src.replace(/\.png\.png$/,'.png');">
                     <span class="season-badge">${esc(p.seasonLabel)}</span>
                     ${p.lowStockText ? `<span class="low-stock-badge">${esc(p.lowStockText)}</span>` : ""}
                     <button type="button" class="wish-floating-btn ${isWished ? "active" : ""}" onclick="UI.toggleWishlist(${pid})" aria-label="المفضلة">
@@ -588,9 +588,10 @@ const Store = {
                 </div>
                 <div class="product-info">
                     <div>
+                        <div class="product-code">EXO-00${pid}</div>
                         <h3 class="product-title">${esc(p.title)}</h3>
                         <div class="product-price">${esc(p.price)} ج.م</div>
-                        <div class="active-size-label">المقاس المختار: <strong>${esc(chosenSize)}</strong></div>
+                        <div class="active-size-label">المقاس: <strong>${esc(chosenSize)}</strong></div>
                         <div class="sizes">
                             ${sizes.map((s) => `<button type="button" class="size-btn ${chosenSize === s ? "selected" : ""}" onclick="Store.selectSize(${pid}, '${s}')" aria-pressed="${chosenSize === s}">${s}</button>`).join("")}
                         </div>
@@ -706,7 +707,7 @@ const Cart = {
 
         container.innerHTML = State.cart.map((item, idx) => `
             <div class="cart-item">
-                <img src="${esc(safeUrl(item.img))}" alt="${esc(item.title)}" width="58" height="58" loading="lazy">
+                <img src="${esc(safeUrl(item.img))}" alt="${esc(item.title)}" width="58" height="58" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace(/\.png\.png$/,'.png');">
                 <div style="flex:1;">
                     <div style="font-weight:800;font-size:0.9rem;">${esc(item.title)}</div>
                     <div class="text-muted" style="font-size:0.8rem;">المقاس: ${esc(item.size)} | ${esc(item.price)} ج.م</div>

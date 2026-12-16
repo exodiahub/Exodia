@@ -4,12 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EXODIA HUB | WEAR THE DIFFERENCE</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23050505%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2717%27 font-family=%27monospace%27 font-weight=%27bold%27 fill=%27%23facc15%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام والشحن لكل المحافظات." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%2732%27 height=%2732%27 fill=%27%23050505%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2717%27 font-family=%27monospace%27 font-weight=%27bold%27 fill=%27%23facc15%27 text-anchor=%27middle%27%3EE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- خطين بس: Cairo للنصوص و Orbitron للعناوين. التحميل مش بيوقف رسم الصفحة -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap" /></noscript>
+  <!-- خطين بس: Cairo للعربي و Anton للعناوين اللاتينية الضخمة. التحميل مش بيوقف رسم الصفحة -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" /></noscript>
+  <link rel="preload" as="image" href="./jacket-front.png.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -32,6 +35,8 @@
     <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M20.2 11.8a8.2 8.2 0 0 1-12.2 7.2L3.8 20.2l1.3-4.1a8.2 8.2 0 1 1 15.1-4.3z"/><path d="M9.1 9.1c.3-.6.9-.5 1.2 0l.4 1.1c.1.3 0 .6-.2.8l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.2-.2.5-.3.8-.2l1.1.5c.5.2.6.8 0 1.1-1.3.7-2.9.2-4.3-1.1-1.3-1.4-1.8-3-1.3-4.5z"/></symbol>
     <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.1"/></symbol>
     <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14.5 3.5v10.2a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14.5 3.5c.5 2.2 1.9 3.5 4.2 3.7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15.5L15.5 3 21 8.5 8.5 21 3 15.5z"/><path d="M7 11.5l2 2M10 8.5l2 2M13 5.5l2 2"/></symbol>
   </svg>
 
   <div class="cursor-dot" id="cursorDot"></div>
@@ -45,6 +50,7 @@
   <div id="preloader">
     <div class="loader-mask"><div class="loader-logo">EXODIA <span>HUB</span></div></div>
     <div class="loader-bar"></div>
+    <div class="loader-note">WEAR THE DIFFERENCE</div>
   </div>
 
   <!-- الهيدر -->
@@ -83,13 +89,33 @@
   <!-- الرئيسية -->
   <main id="page-home" class="page active">
 
+    <!-- ============ الهيرو ============ -->
     <section id="top" class="hero">
-      <div class="hero-bg"></div>
+      <div class="hero-bg">
+        <img class="hero-img" src="./jacket-front.png.png" alt="" aria-hidden="true" fetchpriority="high"
+             onerror="this.onerror=null;this.src=this.src.replace(/\.png\.png$/,'.png');" />
+      </div>
       <div class="hero-overlay"></div>
-      <span class="hero-badge">DROP 001 // BLACK · WHITE · YELLOW</span>
-      <h1 class="hero-title">EXODIA <span>HUB</span></h1>
-      <p class="hero-desc">تصميمات ستريت وير جريئة بخامات ثقيلة ومقاسات مضبوطة — اختر قطعتك وأرسل طلبك مباشرة إلى واتساب البراند.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+
+      <div class="hero-topline">
+        <span class="label label-y">DROP 001</span>
+        <span class="label">BLACK / WHITE / YELLOW</span>
+        <span class="label label-dim">CAIRO · EG</span>
+      </div>
+
+      <div class="hero-type">
+        <h1 class="hero-title display" dir="ltr">EXODIA</h1>
+        <div class="hero-sub-row">
+          <span class="hero-hub display outline" dir="ltr">HUB</span>
+          <p class="hero-desc">
+            ستريت وير بخامات ثقيلة ومقاسات مضبوطة.
+            تختار قطعتك وتكمّل الطلب على واتساب —
+            <strong>الدفع عند الاستلام</strong> في كل المحافظات.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-actions">
         <a href="#shop" class="btn-primary" onclick="scrollToSection('shop'); return false;">تسوق الآن</a>
         <a href="#looks" class="btn-outline" onclick="scrollToSection('looks'); return false;">THE LOOKS</a>
       </div>
@@ -104,48 +130,90 @@
           <div class="drop-cell"><strong data-cd="s">00</strong><span>ثانية</span></div>
         </div>
       </div>
+
     </section>
 
+    <!-- ============ شريط متحرك بخط ضخم ============ -->
     <div class="marquee-strip">
       <div class="marquee-track">
-        &nbsp; EXODIA HUB ★ WEAR THE DIFFERENCE ★ FREE SHIPPING OVER 1500 EGP ★ CASH ON DELIVERY ★ EXODIA HUB ★ WEAR THE DIFFERENCE ★ FREE SHIPPING OVER 1500 EGP ★ CASH ON DELIVERY &nbsp;
-        &nbsp; EXODIA HUB ★ WEAR THE DIFFERENCE ★ FREE SHIPPING OVER 1500 EGP ★ CASH ON DELIVERY ★ EXODIA HUB ★ WEAR THE DIFFERENCE ★ FREE SHIPPING OVER 1500 EGP ★ CASH ON DELIVERY &nbsp;
+        <span class="mq"><b>EXODIA HUB</b><i>✦</i><em>WEAR THE DIFFERENCE</em><i>✦</i><b>CASH ON DELIVERY</b><i>✦</i><em>FREE SHIPPING OVER 1500 EGP</em><i>✦</i><b>DROP 001</b><i>✦</i></span>
+        <span class="mq" aria-hidden="true"><b>EXODIA HUB</b><i>✦</i><em>WEAR THE DIFFERENCE</em><i>✦</i><b>CASH ON DELIVERY</b><i>✦</i><em>FREE SHIPPING OVER 1500 EGP</em><i>✦</i><b>DROP 001</b><i>✦</i></span>
       </div>
     </div>
 
-    <!-- قسم THE LOOKS -->
-    <section id="looks" class="section">
-      <div class="section-header">
-        <span class="section-tag">INTERACTIVE OUTFIT</span>
-        <h2 class="section-title">THE <span>LOOKS</span></h2>
-        <div class="section-line"></div>
+    <!-- ============ البيان / المانيفستو ============ -->
+    <section class="sect statement">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">01 / THE MANIFESTO</span>
+          <span class="label label-dim">WEAR THE DIFFERENCE</span>
+        </div>
+        <h2 class="statement-type">
+          <span class="display" dir="ltr">WE CREATE</span>
+          <span class="display" dir="ltr">YOUR OWN</span>
+          <span class="display outline" dir="ltr">UNIFORM.</span>
+        </h2>
+        <div class="statement-body">
+          <p>
+            EXODIA HUB مش براند بيجري ورا الترند. بنعمل قطعة واحدة، ثقيلة، بمقاس مظبوط،
+            وتفضل معاك سنين. الأسود أساس، والأصفر توقيع — وبس.
+          </p>
+          <p class="statement-mini label label-dim">HEAVY FABRIC · TRUE FIT · NO RESTOCK</p>
+        </div>
       </div>
 
-      <div class="looks-container">
-        <div class="look-stage">
-          <!-- صورتك إنت: بدّل الرابط بـ ./jacket-front.png بعد ما ترفع الصورة في نفس فولدر الموقع -->
-          <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80" alt="لوك EXODIA HUB" loading="lazy" width="800" height="1000" />
-          <button type="button" class="hotspot-pin active" style="top:34%; left:52%;" onclick="LooksSystem.select(0)">1</button>
-          <button type="button" class="hotspot-pin" style="top:68%; left:46%;" onclick="LooksSystem.select(1)">2</button>
-        </div>
+      <div class="band">
+        <img src="./Exodiahub1.png" alt="EXODIA HUB — WEAR THE DIFFERENCE" width="1758" height="654" loading="lazy" />
+        <span class="band-tag label">EXODIA HUB® — EST. 2025</span>
+      </div>
+    </section>
 
-        <div class="look-detail-card">
-          <span class="section-tag">SHOP THE OUTFIT</span>
-          <h3 id="lookActiveTitle" style="font-size:1.25rem; font-weight:900; margin-bottom:6px;">جاكيت تكتيكال شتوي - EXODIA HUB</h3>
-          <p id="lookActiveDesc" class="text-muted" style="margin-bottom:12px; font-size:0.9rem; line-height:1.6;">جاكيت شتوي أسود بسحاب كامل، جيوب متعددة، وبطانة داخلية دافئة.</p>
-          <div id="lookActivePrice" class="text-primary" style="font-size:1.25rem; font-weight:900; margin-bottom:14px;">1150 ج.م</div>
-          <button type="button" class="btn-primary" style="width:100%; margin-bottom:16px;" onclick="LooksSystem.addCurrentToCart()">أضف القطعة المختارة للسلة</button>
-          <div id="looksList"></div>
+    <!-- ============ THE LOOKS ============ -->
+    <section id="looks" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">02 / SHOP THE OUTFIT</span>
+          <span class="label label-dim">INTERACTIVE OUTFIT</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">THE</span>
+          <span class="display outline" dir="ltr">LOOKS</span>
+        </h2>
+        <p class="sect-note">دوس على الأرقام اللي على الصورة تشوف القطعة وسعرها، وبعدين ضيفها للسلة على طول.</p>
+
+        <div class="looks-container">
+          <div class="look-stage">
+            <!-- صورتك إنت: بدّل الرابط بصورة من عندك في نفس فولدر الموقع -->
+            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80" alt="لوك EXODIA HUB" loading="lazy" width="900" height="1125" />
+            <button type="button" class="hotspot-pin active" style="top:34%; left:52%;" onclick="LooksSystem.select(0)" aria-label="القطعة 1">1</button>
+            <button type="button" class="hotspot-pin" style="top:68%; left:46%;" onclick="LooksSystem.select(1)" aria-label="القطعة 2">2</button>
+            <span class="stage-tag label">LOOK 01 / 02</span>
+          </div>
+
+          <div class="look-detail-card">
+            <span class="label label-y">SHOP THE OUTFIT</span>
+            <h3 id="lookActiveTitle">جاكيت تكتيكال شتوي - EXODIA HUB</h3>
+            <p id="lookActiveDesc">جاكيت شتوي أسود بسحاب كامل، جيوب متعددة، وبطانة داخلية دافئة.</p>
+            <div id="lookActivePrice" class="look-price">1150 ج.م</div>
+            <button type="button" class="btn-primary look-add" onclick="LooksSystem.addCurrentToCart()">أضف القطعة المختارة للسلة</button>
+            <div id="looksList"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- LOOKBOOK: سحب أفقي مع scroll-snap على الموبايل -->
-    <section id="lookbook" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">LOOKBOOK 01</span>
-        <h2 class="section-title">دفتر <span>اللوكات</span></h2>
-        <div class="section-line"></div>
+    <!-- ============ LOOKBOOK: سحب أفقي مع scroll-snap على الموبايل ============ -->
+    <section id="lookbook" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">03 / LOOKBOOK 01</span>
+          <span class="label label-dim">SWIPE</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">LOOK</span>
+          <span class="display outline" dir="ltr">BOOK</span>
+        </h2>
+        <p class="sect-note">دفتر اللوكات — اسحب بالجنب تشوف باقي اللوكات.</p>
       </div>
 
       <div class="lookbook-rail" id="lookbookRail">
@@ -170,166 +238,231 @@
           <div><h3>تكتيكال</h3><p>كارجو بجيوب، وجاكيت بسحاب كامل.</p></div>
         </article>
       </div>
-      <p class="lookbook-hint">اسحب بالجنب تشوف باقي اللوكات</p>
+      <p class="lookbook-hint label label-dim">اسحب بالجنب تشوف باقي اللوكات</p>
     </section>
 
-    <!-- المتجر -->
-    <section id="shop" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">COLLECTION 01</span>
-        <h2 class="section-title">تشكيلة <span>المتجر</span></h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="filters">
-        <button type="button" class="filter-btn active" onclick="Store.filter('all', this)">الكل</button>
-        <button type="button" class="filter-btn" onclick="Store.filter('winter', this)">شتوي</button>
-        <button type="button" class="filter-btn" onclick="Store.filter('summer', this)">صيفي</button>
-      </div>
-
-      <div class="shop-toolbar">
-        <div class="search-box">
-          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-          <input type="search" id="searchInput" placeholder="ابحث عن جاكيت، هودي، تيشيرت..." aria-label="ابحث في المتجر" oninput="Store.setSearch(this.value)" />
+    <!-- ============ المتجر ============ -->
+    <section id="shop" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">04 / COLLECTION 01</span>
+          <span class="label label-dim">DROP 001</span>
         </div>
-        <button type="button" class="btn-outline size-guide-btn" onclick="UI.openModal('sizeGuideModal')">جدول المقاسات</button>
-      </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">SHOP</span>
+        </h2>
+        <p class="sect-note">التشكيلة الحالية: قطع شتوية وصيفية، كلها بخامات ثقيلة وقصات واسعة. اختار مقاسك وشوف الصورة بالحجم الكامل بالضغط عليها.</p>
 
-      <div class="products-grid" id="productGrid"></div>
-    </section>
+        <div class="filters">
+          <button type="button" class="filter-btn active" onclick="Store.filter('all', this)">الكل</button>
+          <button type="button" class="filter-btn" onclick="Store.filter('winter', this)">شتوي</button>
+          <button type="button" class="filter-btn" onclick="Store.filter('summer', this)">صيفي</button>
+        </div>
 
-    <!-- شماعة التيشيرتات التفاعلية -->
-    <section id="rack" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">INTERACTIVE RACK</span>
-        <h2 class="section-title">شماعة <span>القطع</span></h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="rack-stand">
-        <div class="rack-bar"></div>
-        <div class="rack-items" id="rackItems"></div>
-      </div>
-    </section>
-
-    <!-- العروض والباقات -->
-    <section id="bundles" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">SAVE MORE</span>
-        <h2 class="section-title">عروض <span>الطقم الكامل</span></h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="bundles-grid">
-        <div class="bundle-card">
-          <span class="bundle-badge">وفّر 230 ج.م</span>
-          <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:6px;">باقة الشتاء التكتيكال</h3>
-          <p class="text-muted" style="font-size:0.88rem; margin-bottom:12px;">جاكيت تكتيكال شتوي + بنطلون كارجو أسود متناسق.</p>
-          <div style="margin-bottom:12px;">
-            <span style="text-decoration:line-through; color:#71717a; margin-left:8px;">1830 ج.م</span>
-            <span class="text-primary" style="font-size:1.25rem; font-weight:900;">1600 ج.م</span>
+        <div class="shop-toolbar">
+          <div class="search-box">
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="searchInput" placeholder="ابحث عن جاكيت، هودي، تيشيرت..." aria-label="ابحث في المتجر" oninput="Store.setSearch(this.value)" />
           </div>
-          <button type="button" class="btn-primary" style="width:100%;" onclick="BundleSystem.addBundle([1, 3])">أضف الباقة للسلة</button>
+          <button type="button" class="btn-outline size-guide-btn" onclick="UI.openModal('sizeGuideModal')">
+            <svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg>
+            جدول المقاسات
+          </button>
         </div>
 
-        <div class="bundle-card">
-          <span class="bundle-badge">وفّر 100 ج.م</span>
-          <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:6px;">باقة التيشيرت المزدوجة</h3>
-          <p class="text-muted" style="font-size:0.88rem; margin-bottom:12px;">تيشيرت صيفي قطن أبيض + تيشيرت أوفرسايز أسود.</p>
-          <div style="margin-bottom:12px;">
-            <span style="text-decoration:line-through; color:#71717a; margin-left:8px;">800 ج.م</span>
-            <span class="text-primary" style="font-size:1.25rem; font-weight:900;">700 ج.م</span>
-          </div>
-          <button type="button" class="btn-primary" style="width:100%;" onclick="BundleSystem.addBundle([4, 5])">أضف الباقة للسلة</button>
+        <div class="products-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ شماعة التيشيرتات التفاعلية ============ -->
+    <section id="rack" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">05 / THE RACK</span>
+          <span class="label label-dim">INTERACTIVE RACK</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">THE</span>
+          <span class="display outline" dir="ltr">RACK</span>
+        </h2>
+        <p class="sect-note">شماعة القطع — دوس على أي قطعة تضاف للسلة على طول.</p>
+
+        <div class="rack-stand">
+          <div class="rack-bar"></div>
+          <div class="rack-items" id="rackItems"></div>
         </div>
       </div>
     </section>
 
-    <!-- تتبع الشحنة -->
-    <section id="track" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">LIVE ORDER TRACKING</span>
-        <h2 class="section-title">تتبع <span>شحنتك</span></h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="track-box">
-        <p class="text-muted" style="font-size:0.9rem;">أدخل رقم الطلب اللي وصلك بعد إرسال الأوردر (مثال: <strong>EXO-1024</strong>)</p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
-          <input type="text" id="trackCodeInput" class="form-control" style="flex:1; min-width:180px;" placeholder="رقم الشحنة..." />
-          <button type="button" class="btn-primary" onclick="TrackingSystem.check()">تتبع الآن</button>
+    <!-- ============ العروض والباقات ============ -->
+    <section id="bundles" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">06 / SAVE MORE</span>
+          <span class="label label-dim">BUNDLES</span>
         </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">BUNDLES</span>
+        </h2>
+        <p class="sect-note">عروض الطقم الكامل — تاخد القطعتين مع بعض بسعر أقل.</p>
 
-        <div style="margin-top:18px;">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.88rem;">
-            <span>الشحنة: <strong class="text-primary" id="trackDisplayId">—</strong></span>
-            <span>الحالة: <strong id="trackDisplayStatus">اكتب رقم الطلب الأول</strong></span>
-          </div>
-          <div class="track-steps">
-            <div class="track-step" id="step-1"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>تم التأكيد</div>
-            <div class="track-step" id="step-2"><svg class="ic" aria-hidden="true"><use href="#i-warehouse"/></svg>شركة الشحن</div>
-            <div class="track-step" id="step-3"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>خرج للتوصيل</div>
-            <div class="track-step" id="step-4"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>تم التسليم</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BREACH THE VAULT -->
-    <section id="vault" class="section" style="padding-top:16px;">
-      <div class="vault-box">
-        <span class="section-tag">RESTRICTED ACCESS</span>
-        <h2 class="section-title">BREACH THE <span>VAULT</span></h2>
-        <div class="vault-terminal">
-          <div class="vault-counter" id="vaultCounter">000%</div>
-          <div style="font-size:0.8rem; margin-top:6px;" id="vaultStatus">STATUS: LOCKED</div>
-        </div>
-        <button type="button" class="btn-primary" id="vaultBtn" onclick="VaultSystem.breach()">اختراق الخزنة الآن</button>
-        <div class="vault-reward" id="vaultReward">
-          <h3 class="text-primary" style="margin-bottom:4px;">ACCESS GRANTED!</h3>
-          <p>استخدم كود <strong style="color:#fff; background:#000; padding:2px 8px; border:1px solid #facc15;">EXODIA15</strong> لخصم 15%.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FIND YOUR FIT -->
-    <section id="fit" class="section" style="padding-top:16px;">
-      <div class="section-header">
-        <span class="section-tag">SMART SIZE CALCULATOR</span>
-        <h2 class="section-title">FIND YOUR <span>FIT</span></h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="fit-grid">
-        <div>
-          <div class="fit-slider-group">
-            <div class="fit-slider-label">
-              <span>الطول (سم)</span>
-              <span class="text-primary" id="heightVal">175 سم</span>
+        <div class="bundles-grid">
+          <div class="bundle-card">
+            <span class="bundle-badge">وفّر 230 ج.م</span>
+            <h3>باقة الشتاء التكتيكال</h3>
+            <p class="text-muted">جاكيت تكتيكال شتوي + بنطلون كارجو أسود متناسق.</p>
+            <div class="bundle-price">
+              <span class="old">1830 ج.م</span>
+              <span class="new">1600 ج.م</span>
             </div>
-            <input type="range" id="heightRange" min="150" max="200" value="175" oninput="FitCalc.update()" />
+            <button type="button" class="btn-primary" onclick="BundleSystem.addBundle([1, 3])">أضف الباقة للسلة</button>
           </div>
-          <div class="fit-slider-group">
-            <div class="fit-slider-label">
-              <span>الوزن (كجم)</span>
-              <span class="text-primary" id="weightVal">72 كجم</span>
+
+          <div class="bundle-card">
+            <span class="bundle-badge">وفّر 100 ج.م</span>
+            <h3>باقة التيشيرت المزدوجة</h3>
+            <p class="text-muted">تيشيرت صيفي قطن أبيض + تيشيرت أوفرسايز أسود.</p>
+            <div class="bundle-price">
+              <span class="old">800 ج.م</span>
+              <span class="new">700 ج.م</span>
             </div>
-            <input type="range" id="weightRange" min="45" max="125" value="72" oninput="FitCalc.update()" />
-          </div>
-          <div class="fit-styles">
-            <button type="button" class="fit-style-btn" onclick="FitCalc.setStyle('relaxed', this)">Relaxed</button>
-            <button type="button" class="fit-style-btn active" onclick="FitCalc.setStyle('oversized', this)">Oversized</button>
-            <button type="button" class="fit-style-btn" onclick="FitCalc.setStyle('baggy', this)">Extra Baggy</button>
+            <button type="button" class="btn-primary" onclick="BundleSystem.addBundle([4, 5])">أضف الباقة للسلة</button>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="fit-preview-box">
-          <svg id="fitTeeSvg" width="130" height="130" viewBox="0 0 120 120" style="transition:transform 0.3s ease;">
-            <path d="M35 20 L48 28 L72 28 L85 20 L108 35 L98 55 L86 48 L86 102 L34 102 L34 48 L22 55 L12 35 Z"
-                  fill="#141416" stroke="#facc15" stroke-width="3" />
-            <text x="60" y="68" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">EXODIA</text>
-          </svg>
-          <div style="font-weight:800;">المقاس الأنسب ليك:</div>
-          <div class="fit-result-badge" id="fitResultSize">L</div>
+    <!-- ============ تتبع الشحنة ============ -->
+    <section id="track" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">07 / TRACKING</span>
+          <span class="label label-dim">LIVE ORDER TRACKING</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">TRACK</span>
+        </h2>
+        <p class="sect-note">تتبع شحنتك برقم الطلب اللي وصلك على واتساب بعد ما تبعت الأوردر.</p>
+
+        <div class="track-box">
+          <p class="text-muted track-hint">أدخل رقم الطلب (مثال: <strong>EXO-1024</strong>)</p>
+          <div class="track-form">
+            <input type="text" id="trackCodeInput" class="form-control" placeholder="رقم الشحنة..." aria-label="رقم الشحنة" />
+            <button type="button" class="btn-primary" onclick="TrackingSystem.check()">تتبع الآن</button>
+          </div>
+
+          <div class="track-result">
+            <div class="track-meta">
+              <span>الشحنة: <strong class="text-primary" id="trackDisplayId">—</strong></span>
+              <span>الحالة: <strong id="trackDisplayStatus">اكتب رقم الطلب الأول</strong></span>
+            </div>
+            <div class="track-steps">
+              <div class="track-step" id="step-1"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>تم التأكيد</div>
+              <div class="track-step" id="step-2"><svg class="ic" aria-hidden="true"><use href="#i-warehouse"/></svg>شركة الشحن</div>
+              <div class="track-step" id="step-3"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>خرج للتوصيل</div>
+              <div class="track-step" id="step-4"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>تم التسليم</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BREACH THE VAULT ============ -->
+    <section id="vault" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">08 / RESTRICTED ACCESS</span>
+          <span class="label label-dim">DROP 001 / CODE</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">BREACH</span>
+          <span class="display outline" dir="ltr">THE VAULT</span>
+        </h2>
+        <p class="sect-note">الخزنة فيها كود خصم 15%. اكسرها مرة واحدة وخده.</p>
+
+        <div class="vault-box">
+          <div class="vault-terminal">
+            <div class="vault-counter" id="vaultCounter">000%</div>
+            <div class="vault-status" id="vaultStatus">STATUS: LOCKED</div>
+          </div>
+          <button type="button" class="btn-primary" id="vaultBtn" onclick="VaultSystem.breach()">اختراق الخزنة الآن</button>
+          <div class="vault-reward" id="vaultReward">
+            <h3 class="text-primary">ACCESS GRANTED</h3>
+            <p>استخدم كود <strong>EXODIA15</strong> لخصم 15%.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FIND YOUR FIT ============ -->
+    <section id="fit" class="sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">09 / THE FITTING</span>
+          <span class="label label-dim">SMART SIZE CALCULATOR</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">FIND YOUR</span>
+          <span class="display outline" dir="ltr">FIT</span>
+        </h2>
+        <p class="sect-note">حرّك الطول والوزن واختار القصة اللي بتحبها، وإحنا نقولك المقاس.</p>
+
+        <div class="fit-grid">
+          <!-- رسمة الجسم + مقاسات -->
+          <div class="fit-figure">
+            <svg class="fit-body" viewBox="0 0 200 430" role="img" aria-label="رسمة جسم بمقاسات">
+              <!-- خطوط القياس -->
+              <g class="fit-dims">
+                <path d="M18 34v362" />
+                <path d="M12 34h12M12 396h12" />
+                <path d="M182 96v250" />
+                <path d="M176 96h12M176 346h12" />
+              </g>
+              <!-- الجسم -->
+              <g class="fit-silhouette">
+                <circle cx="100" cy="52" r="24" />
+                <path d="M100 78c-13 0-24 6-28 16l-16 46c-2 6 1 11 7 12 4 1 8-1 10-5l9-24v38l-8 96c-1 10 4 16 12 16h28c8 0 13-6 12-16l-8-96v-38l9 24c2 4 6 6 10 5 6-1 9-6 7-12l-16-46c-4-10-15-16-28-16z" />
+              </g>
+              <!-- تيشيرت أوفرسايز فوق الجسم (بيكبر ويصغر مع القصة) -->
+              <g id="fitTeeSvg" class="fit-tee" style="transition: transform 0.3s ease; transform-origin: 100px 190px;">
+                <path d="M100 92c-16 0-30 5-38 13l-16 26 18 14 10-14v86h52v-86l10 14 18-14-16-26c-8-8-22-13-38-13z" />
+                <path d="M84 92c4 8 10 12 16 12s12-4 16-12" />
+              </g>
+            </svg>
+            <div class="fit-dims-labels" dir="ltr">
+              <span class="label label-dim">HEIGHT</span>
+              <span class="label label-dim">TORSO</span>
+            </div>
+          </div>
+
+          <div class="fit-controls">
+            <div class="fit-slider-group">
+              <div class="fit-slider-label">
+                <span class="label label-dim">الطول</span>
+                <span class="fit-num" id="heightVal">175 سم</span>
+              </div>
+              <input type="range" id="heightRange" min="150" max="200" value="175" oninput="FitCalc.update()" aria-label="الطول بالسنتيمتر" />
+            </div>
+
+            <div class="fit-slider-group">
+              <div class="fit-slider-label">
+                <span class="label label-dim">الوزن</span>
+                <span class="fit-num" id="weightVal">72 كجم</span>
+              </div>
+              <input type="range" id="weightRange" min="45" max="125" value="72" oninput="FitCalc.update()" aria-label="الوزن بالكيلوجرام" />
+            </div>
+
+            <div class="fit-styles">
+              <button type="button" class="fit-style-btn" onclick="FitCalc.setStyle('relaxed', this)">Relaxed</button>
+              <button type="button" class="fit-style-btn active" onclick="FitCalc.setStyle('oversized', this)">Oversized</button>
+              <button type="button" class="fit-style-btn" onclick="FitCalc.setStyle('baggy', this)">Extra Baggy</button>
+            </div>
+
+            <div class="fit-result">
+              <span class="label label-dim">مقاسك المناسب</span>
+              <div class="fit-result-badge" id="fitResultSize">L</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -337,26 +470,34 @@
   </main>
 
   <!-- حساب العميل -->
-  <section id="page-dashboard" class="page section">
-    <div class="dashboard-card">
-      <div class="dashboard-header">
-        <h2 id="userDisplayName">مرحباً، ضيف</h2>
-        <button type="button" class="btn-primary" onclick="Auth.openModal()">تعديل / تسجيل الدخول</button>
+  <section id="page-dashboard" class="page sect">
+    <div class="wrap">
+      <div class="sect-head">
+        <span class="label label-y">ACCOUNT</span>
+        <span class="label label-dim">MY EXODIA</span>
       </div>
-      <div id="userInfoBox" style="display:none; margin-bottom:20px;">
-        <p><strong>رقم الموبايل:</strong> <span id="dashPhone"></span></p>
-        <p><strong>المحافظة:</strong> <span id="dashGov"></span></p>
+      <h2 class="sect-type"><span class="display" dir="ltr">ACCOUNT</span></h2>
+
+      <div class="dashboard-card">
+        <div class="dashboard-header">
+          <h2 id="userDisplayName">مرحباً، ضيف</h2>
+          <button type="button" class="btn-primary" onclick="Auth.openModal()">تعديل / تسجيل الدخول</button>
+        </div>
+        <div id="userInfoBox" class="user-info-box">
+          <p><strong>رقم الموبايل:</strong> <span id="dashPhone"></span></p>
+          <p><strong>المحافظة:</strong> <span id="dashGov"></span></p>
+        </div>
+        <h3 class="label label-dim">آخر طلباتك على هذا الجهاز</h3>
+        <div id="myOrdersList" class="text-muted">لم تقم بإرسال طلبات بعد.</div>
       </div>
-      <h3 style="margin-bottom:10px;">آخر طلباتك على هذا الجهاز</h3>
-      <div id="myOrdersList" class="text-muted">لم تقم بإرسال طلبات بعد.</div>
     </div>
   </section>
 
   <!-- السلة الجانبية -->
-  <aside class="cart-sidebar" id="cartSidebar">
+  <aside class="cart-sidebar" id="cartSidebar" aria-hidden="true">
     <div class="cart-header">
       <h3>سلة المشتريات</h3>
-      <button type="button" class="icon-btn" onclick="Cart.toggle()"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+      <button type="button" class="icon-btn" onclick="Cart.toggle()" aria-label="إغلاق السلة"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
     </div>
 
     <div class="cart-items" id="cartItems"></div>
@@ -367,12 +508,12 @@
         <div class="free-ship-progress"><div class="free-ship-fill" id="freeShipFill"></div></div>
       </div>
 
-      <div class="form-group" style="display:flex; gap:8px;">
-        <input type="text" id="promoInput" class="form-control" placeholder="كود الخصم (EXODIA15)" />
-        <button type="button" class="btn-primary" style="padding:8px 14px;" onclick="Cart.applyPromo()">تطبيق</button>
+      <div class="form-group promo-row">
+        <input type="text" id="promoInput" class="form-control" placeholder="كود الخصم (EXODIA15)" aria-label="كود الخصم" />
+        <button type="button" class="btn-primary" onclick="Cart.applyPromo()">تطبيق</button>
       </div>
 
-      <div style="font-size:0.84rem; color:#bbb; margin-bottom:8px; line-height:1.5;">
+      <div class="cart-sums">
         <div>المنتجات: <span id="cartSubtotal">0 ج.م</span> | الخصم: <span id="cartDiscount" class="text-primary">0 ج.م</span></div>
         <div>الشحن: <span id="cartShipping">0 ج.م</span></div>
       </div>
@@ -382,10 +523,10 @@
         <span class="text-primary" id="cartTotal">0 ج.م</span>
       </div>
 
-      <div class="form-group"><input type="text" id="orderName" class="form-control" placeholder="الاسم بالكامل" /></div>
-      <div class="form-group"><input type="tel" id="orderPhone" class="form-control" placeholder="رقم الموبايل (واتساب)" /></div>
+      <div class="form-group"><input type="text" id="orderName" class="form-control" placeholder="الاسم بالكامل" aria-label="الاسم بالكامل" /></div>
+      <div class="form-group"><input type="tel" id="orderPhone" class="form-control" placeholder="رقم الموبايل (واتساب)" aria-label="رقم الموبايل" /></div>
       <div class="form-group">
-        <select id="orderGov" class="form-control" onchange="Cart.updateUI()">
+        <select id="orderGov" class="form-control" onchange="Cart.updateUI()" aria-label="المحافظة">
           <option value="القاهرة">القاهرة (شحن 50 ج.م)</option>
           <option value="الجيزة">الجيزة (شحن 50 ج.م)</option>
           <option value="الإسكندرية">الإسكندرية (شحن 65 ج.م)</option>
@@ -393,9 +534,10 @@
           <option value="محافظات الصعيد">محافظات الصعيد (شحن 80 ج.م)</option>
         </select>
       </div>
-      <div class="form-group"><input type="text" id="orderAddress" class="form-control" placeholder="العنوان بالتفصيل" /></div>
+      <div class="form-group"><input type="text" id="orderAddress" class="form-control" placeholder="العنوان بالتفصيل" aria-label="العنوان بالتفصيل" /></div>
 
       <button type="button" class="btn-checkout" onclick="Cart.checkoutWhatsApp()">إرسال الطلب على واتساب</button>
+      <p class="cart-cod label label-dim">CASH ON DELIVERY · الدفع عند الاستلام</p>
     </div>
   </aside>
 
@@ -403,15 +545,15 @@
   <div class="modal" id="authModal">
     <div class="modal-content">
       <div class="modal-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div class="modal-head">
           <h3>بيانات العميل</h3>
-          <button type="button" class="icon-btn" onclick="Auth.closeModal()"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+          <button type="button" class="icon-btn" onclick="Auth.closeModal()" aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
         </div>
         <form id="registerForm">
           <div class="form-group"><input type="text" id="regName" class="form-control" placeholder="الاسم بالكامل" aria-label="الاسم بالكامل" autocomplete="name" required /></div>
           <div class="form-group"><input type="tel" id="regPhone" class="form-control" placeholder="رقم الموبايل (01xxxxxxxxx)" aria-label="رقم الموبايل" inputmode="tel" autocomplete="tel" required /></div>
           <div class="form-group">
-            <select id="regGov" class="form-control">
+            <select id="regGov" class="form-control" aria-label="المحافظة">
               <option value="القاهرة">القاهرة</option>
               <option value="الجيزة">الجيزة</option>
               <option value="الإسكندرية">الإسكندرية</option>
@@ -426,8 +568,8 @@
   </div>
 
   <div class="live-proof-toast" id="liveProofToast">
-    <span class="text-primary" style="font-size:1.2rem;display:inline-flex;"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-    <div style="font-size:0.82rem; line-height:1.4;" id="liveProofText"></div>
+    <span class="toast-bolt"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+    <div id="liveProofText"></div>
   </div>
 
   <!-- شريط «تسوق الآن» الثابت على الموبايل -->
@@ -439,7 +581,7 @@
   <div class="modal" id="sizeGuideModal">
     <div class="modal-content">
       <div class="modal-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="modal-head">
           <h3>جدول المقاسات</h3>
           <button type="button" class="icon-btn" onclick="UI.closeModal('sizeGuideModal')" aria-label="إغلاق">
             <svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg>
@@ -456,7 +598,7 @@
             <tr><td>XL</td><td>63</td><td>77</td><td>طويل / باجي</td></tr>
           </tbody>
         </table>
-        <p class="text-muted" style="font-size:0.82rem; margin-top:12px; line-height:1.6;">
+        <p class="text-muted size-note">
           القياسات تقريبية بفارق 1-2 سم. لو بين مقاسين، خد الأكبر لو بتحب القصة الواسعة.
         </p>
       </div>
@@ -470,13 +612,36 @@
   </div>
 
   <footer>
-    <div class="footer-socials">
-      <a href="https://wa.me/201102240020" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
-      <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg></a>
-      <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg></a>
+    <div class="footer-top wrap">
+      <div class="footer-col">
+        <span class="label label-dim">SOCIAL</span>
+        <div class="footer-socials">
+          <a href="https://wa.me/201102240020" target="_blank" rel="noopener" aria-label="واتساب"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg> واتساب</a>
+          <a href="#" aria-label="انستجرام"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> انستجرام</a>
+          <a href="#" aria-label="تيك توك"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg> تيك توك</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <span class="label label-dim">SHOP</span>
+        <a href="#shop" onclick="scrollToSection('shop'); return false;">المتجر</a>
+        <a href="#fit" onclick="scrollToSection('fit'); return false;">اعرف مقاسك</a>
+        <a href="#track" onclick="scrollToSection('track'); return false;">تتبع شحنتك</a>
+      </div>
+      <div class="footer-col">
+        <span class="label label-dim">INFO</span>
+        <span class="footer-info">الدفع عند الاستلام</span>
+        <span class="footer-info">شحن مجاني فوق 1500 ج.م</span>
+        <span class="footer-info">استبدال المقاس خلال 14 يوم</span>
+      </div>
     </div>
-    <p class="text-muted">EXODIA HUB — BLACK · WHITE · YELLOW</p>
-    <button type="button" class="admin-entry-link" onclick="toggleAdminPanel()">لوحة التحكم</button>
+
+    <div class="footer-mark display" dir="ltr">EXODIA HUB</div>
+
+    <div class="footer-bottom wrap">
+      <span class="label label-dim">© 2026 EXODIA HUB. ALL RIGHTS RESERVED.</span>
+      <span class="label label-dim">BLACK · WHITE · YELLOW</span>
+      <button type="button" class="admin-entry-link" onclick="toggleAdminPanel()">لوحة التحكم</button>
+    </div>
   </footer>
 
   <script src="./effects.js"></script>
