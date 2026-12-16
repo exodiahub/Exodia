@@ -1762,7 +1762,7 @@ img.img-ready { opacity: 1; }
     justify-content: flex-start;
 }
 .tryon-views {
-    display: grid; grid-template-columns: repeat(3, 1fr);
+    display: grid; grid-template-columns: repeat(2, 1fr);
     border: 1px solid var(--border);
 }
 .tryon-view-btn {

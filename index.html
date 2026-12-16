@@ -565,28 +565,7 @@
                   <ellipse cx="160" cy="112" rx="32" ry="13" fill="url(#mnNeckShade)" class="mn-garment-shade" opacity="0"/>
                   <path class="mn-ghost" d="M160 94 C139 94 115 99 104 109 C95 118 91 134 96 152 C102 178 111 198 113 222 C115 246 110 270 108 294 C106 315 106 335 110 350 C112 359 116 365 121 369 L199 369 C204 365 208 359 210 350 C214 335 214 315 212 294 C210 270 205 246 207 222 C209 198 218 178 224 152 C229 134 225 118 216 109 C205 99 181 94 160 94 Z" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
                 </g>
-                <g class="mn-cut" id="mnCutGroup" opacity="0">
-                  <ellipse id="mnCutShadow" cx="160" cy="336" rx="64" ry="11" fill="url(#mnContact)" opacity="0"/>
-                  <image id="mnCut" x="60" y="96" width="200" height="240" preserveAspectRatio="xMidYMid meet" filter="url(#mnDrop)"/>
-                  <mask id="mnCutMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="640">
-                    <image id="mnCutMaskImg" x="60" y="96" width="200" height="240" preserveAspectRatio="xMidYMid meet"/>
-                  </mask>
-                  <rect id="mnCutLight" x="0" y="0" width="320" height="640" fill="url(#mnTopLight)" mask="url(#mnCutMask)" opacity="0"/>
-                </g>
               </g>
-
-              <!-- ===== جنب ===== -->
-              <g class="mn-view" id="mnView-side">
-                <g class="mn-body">
-                  <ellipse cx="160" cy="58" rx="22" ry="32" fill="url(#mnHeadGrad)" stroke="url(#mnRimGrad)" stroke-width="1.3"/>
-                  <path d="M151 84 h18 v14 h-18 z" fill="url(#mnBodyGrad)"/>
-                  <path d="M160 98 C148 98 138 104 134 118 C130 136 134 156 138 176 C142 198 144 220 142 244 C140 270 136 294 136 316 C136 336 138 350 142 362 C144 369 147 373 151 375 L170 375 C174 373 177 369 179 362 C183 350 185 336 185 316 C185 294 181 270 179 244 C177 220 179 198 183 176 C187 156 191 136 187 118 C183 104 172 98 160 98 Z"
-                        fill="url(#mnBodyGrad)" stroke="url(#mnRimGrad)" stroke-width="1.5"/>
-                  <path d="M152 126 C145 160 143 200 144 238 C145 262 147 280 150 298" fill="none" stroke="url(#mnArmGrad)" stroke-width="17" stroke-linecap="round"/>
-                  <path d="M153 360 C149 404 147 458 147 514 C147 554 149 584 151 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="31" stroke-linecap="round"/>
-                  <path d="M171 360 C175 404 177 458 177 514 C177 554 175 584 173 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="31" stroke-linecap="round"/>
-                  <ellipse cx="150" cy="200" rx="16" ry="76" fill="rgba(255,255,255,0.05)"/>
-                </g>
                 <g class="mn-drape">
                   <image class="mn-garment-img" id="mnImg-side" clip-path="url(#mnClipSide)" x="72" y="62" width="176" height="326" preserveAspectRatio="xMidYMid slice" opacity="0"/>
                   <path d="M160 98 C148 98 138 104 134 118 C130 136 134 156 138 176 C142 198 144 220 142 244 C140 270 136 294 136 316 C136 336 138 350 142 362 C144 369 147 373 151 375 L170 375 C174 373 177 369 179 362 C183 350 185 336 185 316 C185 294 181 270 179 244 C177 220 179 198 183 176 C187 156 191 136 187 118 C183 104 172 98 160 98 Z" fill="url(#mnSideShade)" class="mn-garment-shade" opacity="0"/>
@@ -615,6 +594,16 @@
                   <path class="mn-ghost" d="M160 94 C139 94 115 99 104 109 C95 118 91 134 96 152 C102 178 111 198 113 222 C115 246 110 270 108 294 C106 315 106 335 110 350 C112 359 116 365 121 369 L199 369 C204 365 208 359 210 350 C214 335 214 315 212 294 C210 270 205 246 207 222 C209 198 218 178 224 152 C229 134 225 118 216 109 C205 99 181 94 160 94 Z" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
                 </g>
               </g>
+
+              <!-- القطعة المفرّغة: بتتحرك مع كل زاوية -->
+            <g class="mn-cut" id="mnCutGroup" opacity="0">
+              <ellipse id="mnCutShadow" cx="160" cy="336" rx="64" ry="11" fill="url(#mnContact)" opacity="0"/>
+              <image id="mnCut" x="60" y="96" width="200" height="240" preserveAspectRatio="xMidYMid meet" filter="url(#mnDrop)"/>
+              <mask id="mnCutMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="640">
+                <image id="mnCutMaskImg" x="60" y="96" width="200" height="240" preserveAspectRatio="xMidYMid meet"/>
+              </mask>
+              <rect id="mnCutLight" x="0" y="0" width="320" height="640" fill="url(#mnTopLight)" mask="url(#mnCutMask)" opacity="0"/>
+            </g>
             </svg>
 
             <span class="tryon-viewtag label" id="tryonViewTag">FRONT / 01</span>
@@ -627,7 +616,6 @@
           <div class="tryon-panel">
             <div class="tryon-views" role="tablist" aria-label="زاوية العرض">
               <button type="button" class="tryon-view-btn is-active" role="tab" aria-selected="true" data-view="front" onclick="TryOn.setView('front')">قدام</button>
-              <button type="button" class="tryon-view-btn" role="tab" aria-selected="false" data-view="side" onclick="TryOn.setView('side')">جنب</button>
               <button type="button" class="tryon-view-btn" role="tab" aria-selected="false" data-view="back" onclick="TryOn.setView('back')">ورا</button>
             </div>
 

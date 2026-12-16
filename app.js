@@ -67,9 +67,10 @@ const ProductsDB = [
            وجسمه والمقاس بس — من غير ما يخترع صورة. */
         side: "",
         back: "",
-        /* صورة مفرّغة بالـ AI للمانيكان (خلفية شفافة) */
-        cut: "./mannequin-EXO-001.png",
-        cutAr: 0.838,
+        cut: "./mannequin-EXO-001-front.png",
+        cutAr: 0.8178,
+        cutBack: "./mannequin-EXO-001-back.png",
+        cutArBack: 0.81,
     },
     {
         id: 2,
@@ -80,7 +81,10 @@ const ProductsDB = [
         lowStockText: "متبقي 4 قطع فقط",
         desc: "قطن ثقيل مبطن بقصة أوفرسايز مثالية للشتاء، ينسجم مع هوية EXODIA HUB.",
         img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-002.png"
+        cut: "./mannequin-EXO-002-front.png",
+        cutAr: 0.7311,
+        cutBack: "./mannequin-EXO-002-back.png",
+        cutArBack: 0.7633,
     },
     {
         id: 3,
@@ -90,7 +94,11 @@ const ProductsDB = [
         price: 680,
         desc: "قصة واسعة بجيوب جانبية عملية وخامة متينة تتحمل الاستخدام اليومي.",
         img: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-003.png"
+        cut: "./mannequin-EXO-003-front.png",
+        cutAr: 0.4667,
+        cutBack: "./mannequin-EXO-003-back.png",
+        cutArBack: 0.4644,
+        cutBox: [358, 242],
     },
     {
         id: 4,
@@ -101,7 +109,10 @@ const ProductsDB = [
         lowStockText: "متبقي قطعتان فقط",
         desc: "قطن ناعم ثابت اللون بقصة مريحة وعصرية.",
         img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-004.png"
+        cut: "./mannequin-EXO-004-front.png",
+        cutAr: 0.8378,
+        cutBack: "./mannequin-EXO-004-back.png",
+        cutArBack: 0.8411,
     },
     {
         id: 5,
@@ -111,9 +122,10 @@ const ProductsDB = [
         price: 420,
         desc: "تصميم ستريت وير أسود جريء بخامة عالية الجودة.",
         img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
-        /* صورة مفرّغة بالـ AI للمانيكان (خلفية شفافة) */
-        cut: "./mannequin-EXO-005.png",
-        cutAr: 0.735
+        cut: "./mannequin-EXO-005-front.png",
+        cutAr: 0.8589,
+        cutBack: "./mannequin-EXO-005-back.png",
+        cutArBack: 0.8611,
     }
 ];
 
@@ -2084,8 +2096,8 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
     /* ============================================================
        ١) المانيكان — قيسها على الموديل
        ============================================================ */
-    var VIEWS = ["front", "side", "back"];
-    var VIEW_TAG = { front: "FRONT / 01", side: "SIDE / 02", back: "BACK / 03" };
+    var VIEWS = ["front", "back"];
+    var VIEW_TAG = { front: "FRONT / 01", back: "BACK / 02" };
     var VIEW_AR = { front: "من قدام", side: "من الجنب", back: "من ورا" };
     /* المقاس بيغيّر وسع القطعة وطولها على الجسم */
     var SIZE_SCALE = { S: [0.90, 0.968], M: [1, 1], L: [1.10, 1.035], XL: [1.21, 1.07] };
@@ -2134,7 +2146,10 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 cutImg.addEventListener("error", function () {
                     /* الملف مش موجود: بنرجع للطريقة القديمة بدل ما نعرض مانيكان عريان */
                     var p = self.product();
-                    if (p) p.__cutMissing = true;
+                    if (!p) return;
+                    var bad = cutImg.getAttribute("href");
+                    p.__badCut = p.__badCut || {};
+                    if (bad) p.__badCut[bad] = true;
                     self.paint();
                 });
             }
@@ -2243,16 +2258,30 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var cut = $("#mnCutGroup");
             if (cut) cut.style.transform = "scale(" + s[0] + ")";
         },
+        /* مسار صورة القطعة لكل زاوية */
+        cutUrl: function (p, view) {
+            if (view === "side") return p.cutSide || "";
+            if (view === "back") return p.cutBack || "";
+            return p.cut || "";
+        },
+        cutArOf: function (p, view) {
+            if (view === "side") return Number(p.cutArSide) || Number(p.cutAr) || 0.75;
+            if (view === "back") return Number(p.cutArBack) || Number(p.cutAr) || 0.75;
+            return Number(p.cutAr) || 0.75;
+        },
         /* القطعة كصورة PNG شفافة من موديل AI: بتتحط على الجسم بظل وتدرّج إضاءة */
-        paintCut: function (p, on) {
+        paintCut: function (p, on, view) {
             var g = $("#mnCutGroup");
             if (!g) return false;
             if (!on) { g.setAttribute("opacity", "0"); return false; }
-            var ar = Number(p.cutAr) || 0.75;
-            var H = 244, W = Math.round(H * ar * 10) / 10;
-            var x = Math.round((160 - W / 2) * 10) / 10, y = 96;
+            var url = safeUrl(this.cutUrl(p, view || "front"));
+            if (!url) { g.setAttribute("opacity", "0"); return false; }
+            var box = p.cutBox || [96, 244];
+            var y = box[0], H = box[1];
+            var ar = this.cutArOf(p, view || "front");
+            var W = Math.round(H * ar * 10) / 10;
+            var x = Math.round((160 - W / 2) * 10) / 10;
             var cut = $("#mnCut"), maskImg = $("#mnCutMaskImg"), light = $("#mnCutLight"), shadow = $("#mnCutShadow");
-            var url = safeUrl(p.cut);
             [cut, maskImg].forEach(function (el) {
                 if (!el) return;
                 el.setAttribute("x", x); el.setAttribute("y", y);
@@ -2267,6 +2296,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 shadow.setAttribute("opacity", "0.9");
             }
             if (light) light.setAttribute("opacity", "1");
+            g.style.transformOrigin = "160px " + y + "px";
             g.setAttribute("opacity", "1");
             return true;
         },
@@ -2280,8 +2310,9 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var ghost = $("#mnView-" + view + " .mn-ghost");
 
             var cutOn = false;
-            if (view === "front" && p.cut && !p.__cutMissing) cutOn = this.paintCut(p, true);
-            if (!cutOn) this.paintCut(p, false);
+            var cu = safeUrl(this.cutUrl(p, view));
+            if (cu && !(p.__badCut && p.__badCut[cu])) cutOn = this.paintCut(p, true, view);
+            if (!cutOn) this.paintCut(p, false, view);
 
             if (cutOn) {
                 if (img) img.setAttribute("opacity", "0");
