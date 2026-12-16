@@ -2101,6 +2101,8 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         view: "front",
         size: "L",
         turning: false,
+        _slot: 0,
+        _wd: null,
         init: function () {
             this.root = $("#tryon");
             if (!this.root) return;
@@ -2135,19 +2137,25 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         },
         bind: function () {
             var self = this;
-            var shot = $("#tryonShot");
-            if (shot) {
-                shot.addEventListener("load", function () { shot.classList.add("is-ready"); });
-                shot.addEventListener("error", function () {
-                    /* صورة المانيكان مش موجودة: بنعرض صورة القطعة نفسها بدل ما القسم يقع */
+            ["#tryonShotA", "#tryonShotB"].forEach(function (sel) {
+                var el = $(sel);
+                if (!el) return;
+                el.addEventListener("load", function () { self._reveal(el); });
+                el.addEventListener("error", function () {
+                    /* الصورة مش موجودة: بنرجع لصورة القطعة نفسها بدل ما القسم يفضل فاضي */
                     var p = self.product();
                     if (!p) return;
-                    var bad = shot.getAttribute("src");
-                    p.__badShot = p.__badShot || {};
-                    if (bad) p.__badShot[bad] = true;
+                    var bad = el.getAttribute("src");
+                    var pImg = safeUrl(p.img);
+                    if (bad && bad !== pImg) {
+                        p.__badShot = p.__badShot || {};
+                        p.__badShot[bad] = true;
+                    } else {
+                        p.__imgBad = true;
+                    }
                     self.paint(true);
                 });
-            }
+            });
             if (this.rail) {
                 this.rail.addEventListener("click", function (e) {
                     var btn = e.target.closest("[data-try]");
@@ -2260,26 +2268,58 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             if (!p) return "";
             return safeUrl(view === "back" ? (p.shotBack || "") : (p.shot || ""));
         },
+        shots: function () { return [$("#tryonShotA"), $("#tryonShotB")]; },
+        _reveal: function (el) {
+            var imgs = this.shots();
+            var i = imgs.indexOf(el);
+            if (i < 0) return;
+            clearTimeout(this._wd);
+            el.classList.add("is-ready");
+            var other = imgs[1 - i];
+            if (other) other.classList.remove("is-ready");
+            this._slot = i;
+        },
+        /* لو الصورة اتأخرت أو فشلت: منسيبش الإطار فاضي أبدًا */
+        _watch: function (p, src) {
+            var self = this;
+            clearTimeout(this._wd);
+            this._wd = setTimeout(function () {
+                var imgs = self.shots();
+                var shown = imgs[self._slot];
+                if (shown && shown.classList.contains("is-ready") && shown.getAttribute("src") === src) return;
+                var pImg = safeUrl(p.img);
+                if (src !== pImg) {
+                    p.__badShot = p.__badShot || {};
+                    p.__badShot[src] = true;
+                    self.paint(true);
+                }
+            }, 2200);
+        },
         /* الصورة المولّدة بالـ AI: القطعة على مانيكان حقيقي */
         paint: function (instant) {
             var p = this.product();
             if (!p) return;
-            var img = $("#tryonShot"), note = $("#tryonNote");
+            var imgs = this.shots();
+            if (!imgs[0] || !imgs[1]) return;
             var view = this.view;
             var shot = this.shotFor(p, view);
             var bad = p.__badShot || {};
-            var useShot = shot && !bad[shot];
+            var useShot = !!(shot && !bad[shot]);
             var src = useShot ? shot : safeUrl(p.img);
-            if (img && src) {
-                if (img.getAttribute("src") !== src) {
-                    img.classList.remove("is-ready");
-                    img.setAttribute("src", src);
+            if (src) {
+                var cur = imgs[this._slot] || imgs[0];
+                var nxt = imgs[1 - (this._slot || 0)];
+                if (cur.getAttribute("src") !== src && nxt.getAttribute("src") !== src) {
+                    nxt.classList.remove("is-ready");
+                    nxt.setAttribute("src", src);
                 }
-                if (instant || (img.complete && img.naturalWidth)) img.classList.add("is-ready");
-                img.setAttribute("alt", (useShot ? "القطعة على المانيكان — " : "صورة القطعة — ") + (p.title || ""));
+                nxt.setAttribute("alt", (useShot ? "القطعة على المانيكان — " : "صورة القطعة — ") + (p.title || ""));
+                if (instant && nxt.complete && nxt.naturalWidth) this._reveal(nxt);
+                this._watch(p, src);
             }
+            var note = $("#tryonNote");
             if (note) {
-                note.hidden = !!useShot;
+                note.hidden = useShot;
                 if (!useShot) note.textContent = "صورة القطعة دي على المانيكان لسه بتتجهز. اللي شايفه دلوقتي هو صورة القطعة نفسها، وهنبدلها بالصورة الكاملة أول ما تجهز.";
             }
             if (this.tag) this.tag.textContent = VIEW_TAG[view] || "FRONT / 01";
