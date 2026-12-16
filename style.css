@@ -1518,3 +1518,383 @@ body.overlay-open { overflow: hidden; }
 
 .qv__link--inline { margin: 0; padding: 0; border: none; color: var(--primary); font-size: 0.72rem; }
 .qv__link--inline:hover { color: #fff; }
+
+
+/* ============================================================
+   V6 — الحركة والإحساس + إصلاحات حقيقية
+   ٠) إصلاحات: مساحة تحت الهيدر، أحجام اللمس، التباين
+   ١) هيدر بيختفي وبيظهر   ٢) دخول الكروت بتتابع
+   ٣) الطيران للسلة        ٤) نبضة الضغط (ripple)
+   ٥) الصور بتبان بهدوء    ٦) انتقال بين الصفحات
+   ٧) المانيكان (TRY IT ON)
+   ============================================================ */
+
+/* ---------- ٠) إصلاحات ---------- */
+
+/* الأقسام كانت بتستخبى تحت الهيدر الثابت لما تروح ليها من لينك */
+main .sect,
+#page-dashboard.sect,
+#tryon { scroll-margin-top: 84px; }
+
+/* اللابل الخافت كان تباينه ٣.٤:١ على الأسود — رفعناه لـ ٥.٦:١ (مقروء فعلاً) */
+.label-dim { color: #8d8d96; }
+.product-code { color: #86868f; }
+.insight span { color: #8d8d96; }
+.admin-entry-link { color: #8d8d96; }
+
+/* أحجام اللمس: ٤٤ بكسل أقل حاجة للصبع */
+.icon-btn { min-width: 44px; min-height: 44px; }
+.size-btn { min-height: 44px; }
+.wish-floating-btn { width: 44px; height: 44px; }
+.btn-eye { min-width: 44px; min-height: 44px; }
+.btn-add-cart { min-height: 44px; }
+.filter-btn { min-height: 44px; }
+.to-top { width: 46px; height: 46px; }
+.admin-entry-link { min-height: 44px; display: inline-flex; align-items: center; }
+.footer-col a,
+.footer-socials a,
+.footer-socials button { min-height: 40px; display: inline-flex; align-items: center; }
+.nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 768px) {
+    .nav-links a { min-height: 44px; padding-block: 0; }
+}
+/* دبابيس اللوكس صغيرة بالتصميم: كبّرنا مساحة اللمس بس من غير ما الشكل يتغيّر */
+.hotspot-pin::before {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+}
+.hotspot-pin { position: absolute; }
+
+/* أزرار السوشيال اللي مكانها فاضي بقت أزرار حقيقية بدل href="#" الميت */
+.footer-socials button {
+    font: inherit; font-size: 0.84rem; font-weight: 700; color: #d0d0d6;
+    gap: 6px; transition: color 0.25s ease;
+}
+.footer-socials button:hover { color: var(--primary); }
+
+/* الأسئلة الشائعة: الإجابة بتبان بحركة بدل ما تنطّ */
+.faq-item[open] .faq-a { animation: faqIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes faqIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.faq-item summary { min-height: 52px; }
+
+/* ---------- ١) الهيدر: بيختفي وأنت نازل ويرجع وأنت طالع ---------- */
+nav {
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                padding 0.3s ease;
+    will-change: transform;
+}
+nav.is-scrolled {
+    background: rgba(5, 5, 5, 0.9);
+    border-bottom-color: rgba(250, 204, 21, 0.16);
+    padding-block: 6px;
+}
+nav.is-hidden { transform: translateY(-102%); }
+/* لو الكيبورد جوه الهيدر أو القائمة مفتوحة، مفيش إخفاء */
+nav:focus-within, nav.is-open { transform: none; }
+
+/* ---------- ٢) دخول الكروت بتتابع ---------- */
+.product-card.card-in {
+    animation: cardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 42ms);
+}
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- ٣) الطيران للسلة ---------- */
+.fly-dot {
+    position: fixed; z-index: 99990; pointer-events: none;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), 0 8px 20px rgba(250, 204, 21, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+}
+.fly-dot img { width: 100%; height: 100%; object-fit: cover; }
+#cartCount.is-hit, #cartCount.is-bumping { animation: countPop 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes countPop {
+    0% { transform: scale(1); }
+    38% { transform: scale(1.55); }
+    100% { transform: scale(1); }
+}
+
+/* ---------- ٤) نبضة الضغط ---------- */
+.btn-primary, .btn-checkout, .btn-outline, .btn-add-cart, .drop-remind, .filter-btn, .tryon-add {
+    position: relative; overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+.ripple {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: currentColor; opacity: 0.22;
+    transform: scale(0); animation: rippleOut 0.62s ease-out forwards;
+}
+@keyframes rippleOut {
+    to { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- ٥) الصور بتبان بهدوء بدل ما تنطّ ---------- */
+img[loading="lazy"] { transition: opacity 0.45s ease; }
+img.img-pending { opacity: 0; }
+img.img-ready { opacity: 1; }
+
+/* ---------- ٦) انتقال بين الصفحات (لو المتصفح بيدعمه) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vtOut 0.24s ease both; }
+::view-transition-new(root) { animation: vtIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes vtOut { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- ٧) المانيكان ---------- */
+.tryon-sect { overflow: hidden; }
+
+.tryon {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.tryon-stage {
+    position: relative;
+    border: 1px solid var(--border);
+    background:
+        radial-gradient(120% 80% at 50% 18%, rgba(250, 204, 21, 0.07) 0%, rgba(250, 204, 21, 0) 55%),
+        radial-gradient(100% 70% at 50% 100%, #121216 0%, #08080a 58%, #050505 100%);
+    min-height: 430px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+.tryon-stage:active { cursor: grabbing; }
+.tryon-stage:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+
+.tryon-backdrop { position: absolute; inset: 0; pointer-events: none; }
+.tryon-halo {
+    position: absolute; top: 6%; left: 50%; transform: translateX(-50%);
+    width: 74%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.12) 0%, rgba(250, 204, 21, 0) 62%);
+    filter: blur(6px);
+}
+.tryon-floor {
+    position: absolute; bottom: 7%; left: 12%; right: 12%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.42), transparent);
+}
+.tryon-corner {
+    position: absolute; width: 14px; height: 14px;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    pointer-events: none;
+}
+.tryon-corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+.tryon-corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
+.tryon-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
+.tryon-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
+
+.tryon-svg {
+    width: min(100%, 380px);
+    height: auto;
+    max-height: 560px;
+    display: block;
+    transform-origin: 50% 50%;
+    will-change: transform;
+}
+.tryon-stage.is-turning .tryon-svg { animation: mnTurn 0.42s cubic-bezier(0.45, 0, 0.25, 1); }
+@keyframes mnTurn {
+    0% { transform: scaleX(1) }
+    44% { transform: scaleX(0.4) }
+    56% { transform: scaleX(0.4) }
+    100% { transform: scaleX(1) }
+}
+
+.mn-view { opacity: 0; transition: opacity 0.18s linear; }
+.mn-view.is-on { opacity: 1; }
+.mn-drape {
+    transform-box: view-box;
+    transform-origin: 160px 220px;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mn-garment-img {
+    filter: brightness(1.01) contrast(1.08) saturate(1.05);
+    opacity: 0.94;
+    transition: opacity 0.3s ease;
+}
+.mn-garment-shade { pointer-events: none; transition: opacity 0.3s ease; }
+.mn-ghost { transition: opacity 0.3s ease; }
+.mn-floor-shadow { transition: transform 0.42s ease; }
+.tryon-stage.is-turning .mn-floor-shadow { transform: scaleX(0.6); transform-origin: 160px 616px; }
+
+.tryon-viewtag {
+    position: absolute; bottom: 16px; left: 18px;
+    color: var(--primary); font-size: 0.56rem; letter-spacing: 0.2em;
+    pointer-events: none;
+}
+.tryon-hint {
+    position: absolute; bottom: 14px; right: 18px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.55rem; letter-spacing: 0.08em; color: #8d8d96;
+    pointer-events: none; opacity: 0.85;
+}
+.tryon-hint .ic { font-size: 0.9rem; color: var(--primary); }
+
+.tryon-panel {
+    border: 1px solid var(--border);
+    background: linear-gradient(170deg, #0d0d10 0%, #08080a 70%);
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 12px;
+    justify-content: flex-start;
+}
+.tryon-views {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--border);
+}
+.tryon-view-btn {
+    padding: 12px 6px; min-height: 46px;
+    font-size: 0.78rem; font-weight: 900; color: #b9b9c0;
+    border-inline-start: 1px solid var(--border);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.tryon-view-btn:first-child { border-inline-start: 0; }
+.tryon-view-btn:hover { color: var(--primary); }
+.tryon-view-btn.is-active { background: var(--primary); color: #000; }
+
+.tryon-sizes { display: flex; gap: 6px; }
+.tryon-size {
+    flex: 1; min-height: 44px;
+    border: 1px solid var(--border);
+    font-size: 0.8rem; font-weight: 900; color: #fff;
+    transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.tryon-size:hover { border-color: rgba(250, 204, 21, 0.6); }
+.tryon-size.is-active { background: var(--primary); border-color: var(--primary); color: #000; }
+
+.tryon-rail {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding-bottom: 4px; scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+}
+.tryon-rail::-webkit-scrollbar { height: 3px; }
+.tryon-rail::-webkit-scrollbar-thumb { background: #26262c; }
+.tryon-thumb {
+    flex: none; width: 62px; height: 80px;
+    border: 1px solid var(--border); background: #0a0a0b;
+    overflow: hidden; position: relative;
+    scroll-snap-align: start;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.tryon-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; transition: opacity 0.25s ease; }
+.tryon-thumb:hover { border-color: rgba(250, 204, 21, 0.55); transform: translateY(-2px); }
+.tryon-thumb:hover img { opacity: 1; }
+.tryon-thumb.is-active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.tryon-thumb.is-active img { opacity: 1; }
+.tryon-thumb span {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    font-size: 0.5rem; font-weight: 900; text-align: center;
+    background: rgba(5, 5, 5, 0.82); color: var(--primary);
+    padding: 2px 0; direction: ltr;
+}
+
+.tryon-caption {
+    font-size: 0.78rem; line-height: 1.85; color: #b9b9c0;
+    min-height: 3.2em;
+    border-inline-start: 2px solid rgba(250, 204, 21, 0.4);
+    padding-inline-start: 10px;
+}
+.tryon-caption strong { color: #fff; font-weight: 900; }
+.tryon-caption .cap-note { color: var(--primary); }
+.tryon-add { margin-top: 4px; width: 100%; min-height: 48px; }
+
+@media (min-width: 860px) {
+    .tryon { grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+    .tryon-stage { min-height: 640px; }
+    .tryon-panel { padding: 18px; gap: 14px; justify-content: flex-start; }
+    .tryon-svg { height: 100%; width: auto; max-height: 600px; }
+    .tryon-caption { font-size: 0.82rem; }
+}
+
+@media (hover: none) {
+    .tryon-thumb:hover { transform: none; }
+}
+
+/* ---------- تقليل الحركة: كل حاجة V6 ثابتة ---------- */
+@media (prefers-reduced-motion: reduce) {
+    nav { transition: none !important; }
+    nav.is-hidden { transform: none !important; }
+    .product-card.card-in { animation: none !important; }
+    .tryon-stage.is-turning .tryon-svg { animation: none !important; }
+    .mn-drape, .mn-garment-img, .mn-ghost { transition: none !important; }
+    .ripple { display: none !important; }
+    .fly-dot { display: none !important; }
+    .faq-item[open] .faq-a { animation: none !important; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+    .btn-primary, .btn-outline, .btn-checkout, .btn-add-cart { transition: none !important; }
+}
+
+/* ---------- زر «لفوق» ما يغطّيش كنترولات المانيكان ---------- */
+.to-top.is-suppressed {
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+    transform: translateY(10px) !important;
+}
+
+/* ============================================================
+   V6 — الانترو السينمائي (ملف intro.html في iframe معزول)
+   ============================================================ */
+.exo-intro {
+    position: fixed; inset: 0; z-index: 100000;
+    background: #000;
+    transition: opacity 0.55s ease;
+}
+.exo-intro[hidden] { display: none; }
+.exo-intro.is-out { opacity: 0; pointer-events: none; }
+.exo-intro__frame {
+    position: absolute; inset: 0;
+    display: block; width: 100%; height: 100%;
+    border: 0; background: #000;
+}
+.exo-intro.is-plain { display: grid; place-items: center; }
+/* مهم: [hidden] بتتغلب عليها أي قاعدة display — فالنسخة البسيطة مخفية صراحةً
+   لحد ما نضيف is-plain، وإلا بتظهر مع الـ iframe في نفس الوقت */
+.exo-intro__plain { display: none; }
+.exo-intro.is-plain .exo-intro__plain {
+    display: grid; gap: 16px; justify-items: center; text-align: center;
+    animation: introPlainIn 0.5s ease both;
+}
+.exo-intro [hidden] { display: none !important; }
+.exo-intro__plain img { width: min(44vw, 180px); height: auto; opacity: 0.92; }
+.exo-intro__plain span {
+    font-family: var(--font-d); font-size: 0.78rem;
+    letter-spacing: 0.3em; color: #8d8d96;
+}
+@keyframes introPlainIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+body.intro-lock { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+    .exo-intro, .exo-intro__plain { transition: none !important; animation: none !important; }
+}
+
+/* اللينك النشط في الهيدر */
+.nav-links a.is-active { color: var(--primary); }
+@media (min-width: 768px) {
+    .nav-links a.is-active { position: relative; }
+    .nav-links a.is-active::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1.5px;
+        background: var(--primary); animation: navLine 0.3s ease both;
+    }
+    @keyframes navLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+/* نبضة خفيفة على قسم المانيكان لما تفتحه من كارت القطعة */
+#tryon.is-pulsing .tryon-stage { animation: tryonPulse 0.62s ease; }
+@keyframes tryonPulse {
+    0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+    100% { box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #tryon.is-pulsing .tryon-stage { animation: none; }
+}

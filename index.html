@@ -79,6 +79,34 @@
 </head>
 <body>
 
+  <!-- ===== V6: الانترو السينمائي — أول حاجة في الموقع، مرة واحدة في الجلسة ===== -->
+  <div class="exo-intro" id="exoIntro" hidden role="dialog" aria-modal="true" aria-label="مقدمة EXODIA HUB">
+    <div class="exo-intro__plain" id="exoIntroPlain" hidden aria-hidden="true">
+      <img src="./logo.jpg" alt="" width="1254" height="1254" />
+      <span>EXODIA HUB</span>
+    </div>
+  </div>
+  <script>
+    /* القرار بيتاخد قبل رسم أي حاجة: مفيش وميض للموقع ورا الانترو */
+    (function () {
+      var reduce = false, seen = false;
+      try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      try { seen = sessionStorage.getItem("exodia_intro_v6") === "1"; } catch (e) {}
+      var el = document.getElementById("exoIntro");
+      if (!el || seen) return;
+      document.documentElement.classList.add("intro-skip");
+      el.hidden = false;
+      if (reduce) {
+        document.getElementById("exoIntroPlain").hidden = false;
+        el.classList.add("is-plain");
+        window.__EXO_INTRO_PLAIN__ = true;
+        return;
+      }
+      window.__EXO_INTRO_PLAY__ = true;
+      try { sessionStorage.setItem("exodia_intro_v6", "1"); } catch (e) {}
+    })();
+  </script>
+
   <a class="skip-link" href="#shop">تخطّى للمحتوى</a>
   <div class="offline-bar" id="offlineBar" role="status">مفيش نت دلوقتي — الموقع شغال من الكاش</div>
 
@@ -126,12 +154,13 @@
 
   <!-- الهيدر -->
   <nav id="navbar">
-    <a href="#" class="nav-logo" onclick="Router.navigate('home'); return false;">EXODIA<span>HUB</span></a>
+    <a href="#top" class="nav-logo" onclick="Router.navigate('home'); return false;">EXODIA<span>HUB</span></a>
 
     <div class="nav-links" id="navLinks">
       <a href="#top" onclick="Router.navigate('home'); scrollToSection('top'); return false;">الرئيسية</a>
       <a href="#looks" onclick="Router.navigate('home'); scrollToSection('looks'); return false;">THE LOOKS</a>
       <a href="#shop" onclick="Router.navigate('home'); scrollToSection('shop'); return false;">المتجر</a>
+      <a href="#tryon" onclick="Router.navigate('home'); scrollToSection('tryon'); return false;">قيسها</a>
       <a href="#rack" onclick="Router.navigate('home'); scrollToSection('rack'); return false;">الشماعة</a>
       <a href="#bundles" onclick="Router.navigate('home'); scrollToSection('bundles'); return false;">العروض</a>
       <a href="#track" onclick="Router.navigate('home'); scrollToSection('track'); return false;">تتبع شحنتك</a>
@@ -408,6 +437,192 @@
             <span class="label label-dim">ON THIS DEVICE</span>
           </div>
           <div class="recent-rail" id="recentRail"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ V6: قيسها على المانيكان ============ -->
+    <section id="tryon" class="sect tryon-sect">
+      <div class="wrap">
+        <div class="sect-head">
+          <span class="label label-y">05.5 / TRY IT ON</span>
+          <span class="label label-dim">MANNEQUIN · FRONT / SIDE / BACK</span>
+        </div>
+        <h2 class="sect-type">
+          <span class="display" dir="ltr">TRY</span>
+          <span class="display outline" dir="ltr">IT ON</span>
+        </h2>
+        <p class="sect-note">اختار قطعة من الشماعة اللي تحت، شوفها على المانيكان، ولفّه باللمس أو بالسحب. غيّر المقاس وشوف الوسع بيتغيّر على الجسم قبل ما تطلب.</p>
+
+        <div class="tryon" id="tryon">
+          <div class="tryon-stage" id="tryonStage" tabindex="0" role="group" aria-label="مانيكان افتراضي — اسحب لتدوير الجسم">
+            <div class="tryon-backdrop" aria-hidden="true">
+              <span class="tryon-halo"></span>
+              <span class="tryon-floor"></span>
+            </div>
+            <span class="tryon-corner tl" aria-hidden="true"></span>
+            <span class="tryon-corner tr" aria-hidden="true"></span>
+            <span class="tryon-corner bl" aria-hidden="true"></span>
+            <span class="tryon-corner br" aria-hidden="true"></span>
+
+            <svg class="tryon-svg" id="tryonSvg" viewBox="0 0 320 640" role="img" aria-labelledby="tryonSvgTitle">
+              <title id="tryonSvgTitle">مانيكان بيلبس القطعة المختارة</title>
+              <defs>
+                <linearGradient id="mnBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#232329"/>
+                  <stop offset="22%" stop-color="#5c5c69"/>
+                  <stop offset="50%" stop-color="#45454f"/>
+                  <stop offset="78%" stop-color="#2b2b33"/>
+                  <stop offset="100%" stop-color="#151519"/>
+                </linearGradient>
+                <linearGradient id="mnRimGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(250,204,21,0)"/>
+                  <stop offset="26%" stop-color="rgba(250,204,21,0.5)"/>
+                  <stop offset="74%" stop-color="rgba(250,204,21,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(250,204,21,0)"/>
+                </linearGradient>
+                <radialGradient id="mnGlow" cx="50%" cy="34%" r="52%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.075)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+                <linearGradient id="mnShade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(0,0,0,0.62)"/>
+                  <stop offset="22%" stop-color="rgba(0,0,0,0.04)"/>
+                  <stop offset="58%" stop-color="rgba(0,0,0,0.08)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0.66)"/>
+                </linearGradient>
+                <linearGradient id="mnSideShade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="rgba(0,0,0,0.55)"/>
+                  <stop offset="45%" stop-color="rgba(0,0,0,0.02)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0.5)"/>
+                </linearGradient>
+                <linearGradient id="mnArmGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#101014"/>
+                  <stop offset="30%" stop-color="#33333c"/>
+                  <stop offset="70%" stop-color="#1d1d23"/>
+                  <stop offset="100%" stop-color="#0b0b0e"/>
+                </linearGradient>
+                <radialGradient id="mnHeadGrad" cx="36%" cy="26%" r="80%">
+                  <stop offset="0%" stop-color="#3b3b46"/>
+                  <stop offset="100%" stop-color="#0c0c10"/>
+                </radialGradient>
+                <radialGradient id="mnNeckShade" cx="50%" cy="0%" r="80%">
+                  <stop offset="0%" stop-color="rgba(0,0,0,0.85)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+
+                <clipPath id="mnClipFront">
+                  <path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z"/>
+                  <path d="M108 120 C99 158 94 196 95 232 C96 258 99 280 103 300 L121 300 C117 280 114 258 113 232 C112 196 117 158 126 120 Z"/>
+                  <path d="M212 120 C221 158 226 196 225 232 C224 258 221 280 217 300 L199 300 C203 280 206 258 207 232 C208 196 203 158 194 120 Z"/>
+                </clipPath>
+                <clipPath id="mnClipSide">
+                  <path d="M160 108 C150 108 137 110 132 120 C128 136 132 156 136 176 C140 198 142 220 140 244 C138 270 134 294 134 316 C134 336 136 350 140 362 C142 368 145 372 149 374 L172 374 C176 372 179 368 181 362 C185 350 187 336 187 316 C187 294 183 270 181 244 C179 220 181 198 185 176 C189 156 193 136 189 118 C185 104 173 98 160 98 Z"/>
+                </clipPath>
+                <clipPath id="mnClipBack">
+                  <path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z"/>
+                  <path d="M108 120 C99 158 94 196 95 232 C96 258 99 280 103 300 L121 300 C117 280 114 258 113 232 C112 196 117 158 126 120 Z"/>
+                  <path d="M212 120 C221 158 226 196 225 232 C224 258 221 280 217 300 L199 300 C203 280 206 258 207 232 C208 196 203 158 194 120 Z"/>
+                </clipPath>
+                <filter id="mnSoft" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="7"/>
+                </filter>
+              </defs>
+
+              <ellipse class="mn-floor-shadow" cx="160" cy="618" rx="88" ry="13" fill="#000" opacity="0.6" filter="url(#mnSoft)"/>
+              <ellipse cx="160" cy="215" rx="86" ry="150" fill="url(#mnGlow)"/>
+
+              <!-- ===== قدام ===== -->
+              <g class="mn-view is-on" id="mnView-front">
+                <g class="mn-body">
+                  <ellipse cx="160" cy="58" rx="25" ry="32" fill="url(#mnHeadGrad)" stroke="url(#mnRimGrad)" stroke-width="1.3"/>
+                  <path d="M150 84 h20 v14 h-20 z" fill="url(#mnBodyGrad)"/>
+                  <path d="M160 96 C140 96 118 100 106 110 C96 118 92 132 96 150 C102 176 112 196 114 220 C116 244 110 268 108 292 C106 314 106 334 110 350 C112 360 116 366 122 370 L198 370 C204 366 208 360 210 350 C214 334 214 314 212 292 C210 268 204 244 206 220 C208 196 218 176 224 150 C228 132 224 118 214 110 C202 100 180 96 160 96 Z"
+                        fill="url(#mnBodyGrad)" stroke="url(#mnRimGrad)" stroke-width="1.5"/>
+                  <path d="M117 124 C108 158 103 196 104 232 C105 258 108 280 112 300" fill="none" stroke="url(#mnArmGrad)" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M203 124 C212 158 217 196 216 232 C215 258 212 280 208 300" fill="none" stroke="url(#mnArmGrad)" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M140 358 C136 402 134 458 134 514 C134 554 136 584 138 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="33" stroke-linecap="round"/>
+                  <path d="M180 358 C184 402 186 458 186 514 C186 554 184 584 182 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="33" stroke-linecap="round"/>
+                  <ellipse cx="146" cy="200" rx="26" ry="76" fill="rgba(255,255,255,0.05)"/>
+                </g>
+                <g class="mn-drape">
+                  <image class="mn-garment-img" id="mnImg-front" clip-path="url(#mnClipFront)" x="7" y="62" width="306" height="326" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+                  <path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M108 120 C99 158 94 196 95 232 C96 258 99 280 103 300 L121 300 C117 280 114 258 113 232 C112 196 117 158 126 120 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M212 120 C221 158 226 196 225 232 C224 258 221 280 217 300 L199 300 C203 280 206 258 207 232 C208 196 203 158 194 120 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z" fill="url(#mnSideShade)" class="mn-garment-shade" opacity="0"/>
+                  <ellipse cx="160" cy="112" rx="32" ry="13" fill="url(#mnNeckShade)" class="mn-garment-shade" opacity="0"/>
+                  <path class="mn-ghost" d="M160 94 C139 94 115 99 104 109 C95 118 91 134 96 152 C102 178 111 198 113 222 C115 246 110 270 108 294 C106 315 106 335 110 350 C112 359 116 365 121 369 L199 369 C204 365 208 359 210 350 C214 335 214 315 212 294 C210 270 205 246 207 222 C209 198 218 178 224 152 C229 134 225 118 216 109 C205 99 181 94 160 94 Z" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
+                </g>
+              </g>
+
+              <!-- ===== جنب ===== -->
+              <g class="mn-view" id="mnView-side">
+                <g class="mn-body">
+                  <ellipse cx="160" cy="58" rx="22" ry="32" fill="url(#mnHeadGrad)" stroke="url(#mnRimGrad)" stroke-width="1.3"/>
+                  <path d="M151 84 h18 v14 h-18 z" fill="url(#mnBodyGrad)"/>
+                  <path d="M160 98 C148 98 138 104 134 118 C130 136 134 156 138 176 C142 198 144 220 142 244 C140 270 136 294 136 316 C136 336 138 350 142 362 C144 369 147 373 151 375 L170 375 C174 373 177 369 179 362 C183 350 185 336 185 316 C185 294 181 270 179 244 C177 220 179 198 183 176 C187 156 191 136 187 118 C183 104 172 98 160 98 Z"
+                        fill="url(#mnBodyGrad)" stroke="url(#mnRimGrad)" stroke-width="1.5"/>
+                  <path d="M152 126 C145 160 143 200 144 238 C145 262 147 280 150 298" fill="none" stroke="url(#mnArmGrad)" stroke-width="17" stroke-linecap="round"/>
+                  <path d="M153 360 C149 404 147 458 147 514 C147 554 149 584 151 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="31" stroke-linecap="round"/>
+                  <path d="M171 360 C175 404 177 458 177 514 C177 554 175 584 173 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="31" stroke-linecap="round"/>
+                  <ellipse cx="150" cy="200" rx="16" ry="76" fill="rgba(255,255,255,0.05)"/>
+                </g>
+                <g class="mn-drape">
+                  <image class="mn-garment-img" id="mnImg-side" clip-path="url(#mnClipSide)" x="72" y="62" width="176" height="326" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+                  <path d="M160 98 C148 98 138 104 134 118 C130 136 134 156 138 176 C142 198 144 220 142 244 C140 270 136 294 136 316 C136 336 138 350 142 362 C144 369 147 373 151 375 L170 375 C174 373 177 369 179 362 C183 350 185 336 185 316 C185 294 181 270 179 244 C177 220 179 198 183 176 C187 156 191 136 187 118 C183 104 172 98 160 98 Z" fill="url(#mnSideShade)" class="mn-garment-shade" opacity="0"/>
+                  <ellipse cx="160" cy="114" rx="24" ry="11" fill="url(#mnNeckShade)" class="mn-garment-shade" opacity="0"/>
+                  <path class="mn-ghost" d="M160 100 C149 100 140 106 136 118 C132 136 136 156 140 176 C144 198 146 220 144 244 C142 270 138 294 138 316 C138 336 140 350 144 361 C146 368 149 371 152 373 L168 373 C171 371 174 368 176 361 C180 350 182 336 182 316 C182 294 178 270 176 244 C174 220 176 198 180 176 C184 156 188 136 184 118 C180 106 171 100 160 100 Z" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
+                </g>
+              </g>
+
+              <!-- ===== ورا ===== -->
+              <g class="mn-view" id="mnView-back">
+                <g class="mn-body">
+                  <ellipse cx="160" cy="58" rx="25" ry="32" fill="url(#mnHeadGrad)" stroke="url(#mnRimGrad)" stroke-width="1.3"/>
+                  <path d="M150 84 h20 v14 h-20 z" fill="url(#mnBodyGrad)"/>
+                  <path d="M160 96 C140 96 118 100 106 110 C96 118 92 132 96 150 C102 176 112 196 114 220 C116 244 110 268 108 292 C106 314 106 334 110 350 C112 360 116 366 122 370 L198 370 C204 366 208 360 210 350 C214 334 214 314 212 292 C210 268 204 244 206 220 C208 196 218 176 224 150 C228 132 224 118 214 110 C202 100 180 96 160 96 Z"
+                        fill="url(#mnBodyGrad)" stroke="url(#mnRimGrad)" stroke-width="1.5"/>
+                  <path d="M117 124 C108 158 103 196 104 232 C105 258 108 280 112 300" fill="none" stroke="url(#mnArmGrad)" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M203 124 C212 158 217 196 216 232 C215 258 212 280 208 300" fill="none" stroke="url(#mnArmGrad)" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M140 358 C136 402 134 458 134 514 C134 554 136 584 138 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="33" stroke-linecap="round"/>
+                  <path d="M180 358 C184 402 186 458 186 514 C186 554 184 584 182 606" fill="none" stroke="url(#mnBodyGrad)" stroke-width="33" stroke-linecap="round"/>
+                  <path d="M160 106 C158 160 158 250 160 348" stroke="rgba(0,0,0,0.35)" stroke-width="1.6" fill="none"/>
+                </g>
+                <g class="mn-drape">
+                  <image class="mn-garment-img" id="mnImg-back" clip-path="url(#mnClipBack)" x="7" y="62" width="306" height="326" preserveAspectRatio="xMidYMid slice" opacity="0"/>
+                  <path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M108 120 C99 158 94 196 95 232 C96 258 99 280 103 300 L121 300 C117 280 114 258 113 232 C112 196 117 158 126 120 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M212 120 C221 158 226 196 225 232 C224 258 221 280 217 300 L199 300 C203 280 206 258 207 232 C208 196 203 158 194 120 Z" fill="url(#mnShade)" class="mn-garment-shade" opacity="0"/><path d="M160 104 C140 104 114 104 103 112 C93 120 89 134 94 152 C100 178 110 198 112 222 C114 246 108 270 106 294 C104 316 104 336 108 352 C110 361 114 367 120 371 L200 371 C206 367 210 361 212 352 C216 336 216 316 214 294 C212 270 206 246 208 222 C210 198 220 178 226 152 C231 134 227 120 217 112 C206 104 180 104 160 104 Z" fill="url(#mnSideShade)" class="mn-garment-shade" opacity="0"/>
+                  <ellipse cx="160" cy="112" rx="32" ry="13" fill="url(#mnNeckShade)" class="mn-garment-shade" opacity="0"/>
+                  <path class="mn-ghost" d="M160 94 C139 94 115 99 104 109 C95 118 91 134 96 152 C102 178 111 198 113 222 C115 246 110 270 108 294 C106 315 106 335 110 350 C112 359 116 365 121 369 L199 369 C204 365 208 359 210 350 C214 335 214 315 212 294 C210 270 205 246 207 222 C209 198 218 178 224 152 C229 134 225 118 216 109 C205 99 181 94 160 94 Z" fill="none" stroke="rgba(250,204,21,0.4)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
+                </g>
+              </g>
+            </svg>
+
+            <span class="tryon-viewtag label" id="tryonViewTag">FRONT / 01</span>
+            <span class="tryon-hint label" aria-hidden="true">
+              <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+              اسحب لتدوير المانيكان
+            </span>
+          </div>
+
+          <div class="tryon-panel">
+            <div class="tryon-views" role="tablist" aria-label="زاوية العرض">
+              <button type="button" class="tryon-view-btn is-active" role="tab" aria-selected="true" data-view="front" onclick="TryOn.setView('front')">قدام</button>
+              <button type="button" class="tryon-view-btn" role="tab" aria-selected="false" data-view="side" onclick="TryOn.setView('side')">جنب</button>
+              <button type="button" class="tryon-view-btn" role="tab" aria-selected="false" data-view="back" onclick="TryOn.setView('back')">ورا</button>
+            </div>
+
+            <div class="tryon-sizes" id="tryonSizes" role="group" aria-label="المقاس على المانيكان">
+              <button type="button" class="tryon-size" data-size="S" onclick="TryOn.setSize('S')">S</button>
+              <button type="button" class="tryon-size" data-size="M" onclick="TryOn.setSize('M')">M</button>
+              <button type="button" class="tryon-size is-active" data-size="L" onclick="TryOn.setSize('L')">L</button>
+              <button type="button" class="tryon-size" data-size="XL" onclick="TryOn.setSize('XL')">XL</button>
+            </div>
+
+            <div class="tryon-rail" id="tryonRail" role="list" aria-label="اختار قطعة"></div>
+
+            <p class="tryon-caption" id="tryonCaption" aria-live="polite"></p>
+
+            <button type="button" class="btn-primary tryon-add" id="tryonAdd" onclick="TryOn.addToCart()">أضف القطعة للسلة</button>
+          </div>
         </div>
       </div>
     </section>
@@ -813,8 +1028,8 @@
         <span class="label label-dim">SOCIAL</span>
         <div class="footer-socials">
           <a href="https://wa.me/201102240020" target="_blank" rel="noopener" aria-label="واتساب"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg> واتساب</a>
-          <a href="#" aria-label="انستجرام"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> انستجرام</a>
-          <a href="#" aria-label="تيك توك"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg> تيك توك</a>
+          <button type="button" data-soon="instagram" aria-label="انستجرام"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg> انستجرام</button>
+          <button type="button" data-soon="tiktok" aria-label="تيك توك"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg> تيك توك</button>
         </div>
       </div>
       <div class="footer-col">

@@ -61,7 +61,12 @@ const ProductsDB = [
         gallery: [
             "./jacket-details.png.png",
             "./jacket-front.png.png"
-        ]
+        ],
+        /* المانيكان: لو ضفت صورة من الجنب أو من ورا للقطعة، اكتب مسارها هنا بالظبط،
+           والمانيكان هيستخدمها لوحده في «جنب» و«ورا». لو مش موجودة بيعرض المانيكان
+           وجسمه والمقاس بس — من غير ما يخترع صورة. */
+        side: "",
+        back: ""
     },
     {
         id: 2,
@@ -1531,6 +1536,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                             '<button type="button" class="btn-primary" onclick="QuickView.add()">أضف للسلة — ' + esc(p.price) + " ج.م</button>" +
                             '<button type="button" class="qv__icon ' + (isWished ? "active" : "") + '" onclick="QuickView.wish()" aria-label="المفضلة"><svg class="ic" aria-hidden="true"><use href="#i-heart' + (isWished ? "-solid" : "") + '"/></svg></button>' +
                             '<button type="button" class="qv__icon" onclick="QuickView.share()" aria-label="شارك القطعة"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button>' +
+                            '<button type="button" class="qv__icon qv__tryon" onclick="QuickView.tryOn()" aria-label="قيسها على المانيكان" title="قيسها على المانيكان"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></button>' +
                         "</div>" +
                     "</div>" +
                 "</div>";
@@ -1567,6 +1573,13 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             Cart.add(id);
             this.close();
             Cart.toggle(true);
+        },
+
+        tryOn: function () {
+            if (!this.product) return;
+            var id = this.product.id;
+            this.close();
+            if (window.TryOn) TryOn.open(id);
         },
 
         wish: function () {
@@ -2029,4 +2042,618 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
     } else {
         start();
     }
+})();
+
+
+/* ============================================================
+   V6 — الحركة + المانيكان (TRY IT ON) + إصلاحات
+   كل حاجة هنا فوق نفس الملفات: مفيش مكتبات، مفيش build، مفيش CDN.
+   ============================================================ */
+(function () {
+    "use strict";
+
+    if (window.__EXODIA_V6__) return;
+    window.__EXODIA_V6__ = true;
+
+    var doc = document;
+    function $(sel, root) { return (root || doc).querySelector(sel); }
+    function $$(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+    function reduced() {
+        return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+    function lowPerf() { try { return perfTier() === "low"; } catch (e) { return false; } }
+    /* ملاحظة: ProductsDB و State و Cart و Store معرّفين بـ const في app.js،
+       يعني مش على window — بنوصلهم بالاسم جوه try/catch. */
+    function PDB() { try { return ProductsDB; } catch (e) { return null; } }
+    function ST() { try { return State; } catch (e) { return null; } }
+    function CART() { try { return Cart; } catch (e) { return null; } }
+    function STORE() { try { return Store; } catch (e) { return null; } }
+    function ROUTER() { try { return Router; } catch (e) { return null; } }
+    function UIF() { try { return UI; } catch (e) { return null; } }
+    function toast(msg) { var u = UIF(); if (u && u.showToast) u.showToast(msg); }
+
+    /* ============================================================
+       ١) المانيكان — قيسها على الموديل
+       ============================================================ */
+    var VIEWS = ["front", "side", "back"];
+    var VIEW_TAG = { front: "FRONT / 01", side: "SIDE / 02", back: "BACK / 03" };
+    var VIEW_AR = { front: "من قدام", side: "من الجنب", back: "من ورا" };
+    /* المقاس بيغيّر وسع القطعة وطولها على الجسم */
+    var SIZE_SCALE = { S: [0.90, 0.968], M: [1, 1], L: [1.10, 1.035], XL: [1.21, 1.07] };
+
+    var TryOn = {
+        id: null,
+        view: "front",
+        size: "L",
+        turning: false,
+        init: function () {
+            this.root = $("#tryon");
+            if (!this.root) return;
+            this.stage = $("#tryonStage");
+            this.rail = $("#tryonRail");
+            this.caption = $("#tryonCaption");
+            this.tag = $("#tryonViewTag");
+            this.addBtn = $("#tryonAdd");
+            this.buildRail();
+            this.bind();
+            var list = PDB();
+            var first = (list && list.length) ? list[0].id : null;
+            if (first !== null) this.select(first, true);
+            this.setView("front", true);
+            this.setSize(this.size, true);
+        },
+        product: function () {
+            var list = PDB();
+            if (!list) return null;
+            for (var i = 0; i < list.length; i++) if (list[i].id === this.id) return list[i];
+            return null;
+        },
+        buildRail: function () {
+            var list = PDB();
+            if (!this.rail || !list) return;
+            this.rail.innerHTML = list.map(function (p) {
+                return '<button type="button" class="tryon-thumb" role="listitem" data-try="' + Number(p.id) + '" aria-label="' + esc(p.title) + '">' +
+                    '<img src="' + esc(safeUrl(p.img)) + '" alt="" loading="lazy" decoding="async">' +
+                    '<span>EXO-00' + Number(p.id) + "</span>" +
+                    "</button>";
+            }).join("");
+        },
+        bind: function () {
+            var self = this;
+            if (this.rail) {
+                this.rail.addEventListener("click", function (e) {
+                    var btn = e.target.closest("[data-try]");
+                    if (btn) self.select(Number(btn.getAttribute("data-try")));
+                });
+            }
+            if (!this.stage) return;
+
+            /* سحب باللمس أو بالماوس = تدوير */
+            var startX = null, startY = null, moved = false;
+            this.stage.addEventListener("pointerdown", function (e) {
+                if (e.pointerType === "mouse" && e.button !== 0) return;
+                startX = e.clientX; startY = e.clientY; moved = false;
+            });
+            this.stage.addEventListener("pointermove", function (e) {
+                if (startX === null) return;
+                if (Math.abs(e.clientX - startX) > 8) moved = true;
+            });
+            var end = function (e) {
+                if (startX === null) return;
+                var dx = e.clientX - startX;
+                var dy = e.clientY - startY;
+                startX = null;
+                if (!moved || Math.abs(dx) < 34 || Math.abs(dx) < Math.abs(dy)) return;
+                /* في RTL السحب لليمين بيرجّع لورا */
+                self.step(dx < 0 ? 1 : -1);
+            };
+            this.stage.addEventListener("pointerup", end);
+            this.stage.addEventListener("pointercancel", function () { startX = null; });
+
+            this.stage.addEventListener("keydown", function (e) {
+                if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                    e.preventDefault();
+                    self.step(e.key === "ArrowLeft" ? 1 : -1);
+                }
+            });
+        },
+        step: function (dir) {
+            var i = VIEWS.indexOf(this.view);
+            var next = VIEWS[(i + dir + VIEWS.length) % VIEWS.length];
+            this.setView(next);
+        },
+        select: function (id, silent) {
+            this.id = Number(id);
+            $$(".tryon-thumb").forEach(function (b) {
+                b.classList.toggle("is-active", Number(b.getAttribute("data-try")) === Number(id));
+            });
+            var st = ST();
+            if (st && st.selectedSizes && st.selectedSizes[this.id]) {
+                this.size = st.selectedSizes[this.id];
+                this.applySizeScale();
+            }
+            this.paint();
+            if (!silent && this.root && !reduced()) {
+                this.root.classList.add("is-pulsing");
+                var self = this;
+                setTimeout(function () { self.root.classList.remove("is-pulsing"); }, 620);
+            }
+        },
+        setView: function (view, instant) {
+            if (VIEWS.indexOf(view) < 0) return;
+            var self = this;
+            var apply = function () {
+                self.view = view;
+                VIEWS.forEach(function (k) {
+                    var g = $("#mnView-" + k);
+                    if (g) g.classList.toggle("is-on", k === view);
+                });
+                $$(".tryon-view-btn").forEach(function (b) {
+                    var on = b.getAttribute("data-view") === view;
+                    b.classList.toggle("is-active", on);
+                    b.setAttribute("aria-selected", on ? "true" : "false");
+                });
+                if (self.tag) self.tag.textContent = VIEW_TAG[view];
+                self.paint();
+            };
+            if (instant || reduced() || !this.stage) { apply(); return; }
+            if (this.turning) { apply(); return; }
+            this.turning = true;
+            this.stage.classList.add("is-turning");
+            setTimeout(apply, 160);
+            setTimeout(function () {
+                self.stage.classList.remove("is-turning");
+                self.turning = false;
+            }, 430);
+        },
+        setSize: function (size, instant) {
+            if (!SIZE_SCALE[size]) return;
+            this.size = size;
+            var st = ST();
+            if (st && st.selectedSizes && this.id !== null) st.selectedSizes[this.id] = size;
+            this.applySizeScale(instant);
+            $$(".tryon-size").forEach(function (b) {
+                b.classList.toggle("is-active", b.getAttribute("data-size") === size);
+            });
+            this.paint();
+        },
+        applySizeScale: function () {
+            var s = SIZE_SCALE[this.size] || SIZE_SCALE.L;
+            $$(".mn-drape").forEach(function (g) {
+                g.style.transform = "scale(" + s[0] + ", " + s[1] + ")";
+            });
+        },
+        paint: function () {
+            var p = this.product();
+            if (!p) return;
+            var view = this.view;
+            var photo = view === "front" ? p.img : (view === "side" ? p.side : p.back);
+            var img = $("#mnImg-" + view);
+            var shade = $("#mnView-" + view + " .mn-garment-shade");
+            var ghost = $("#mnView-" + view + " .mn-ghost");
+
+            if (photo) {
+                var url = safeUrl(photo);
+                if (img && url) {
+                    if (img.getAttribute("href") !== url) img.setAttribute("href", url);
+                    img.setAttribute("opacity", "1");
+                }
+                if (shade) shade.setAttribute("opacity", "1");
+                if (ghost) ghost.setAttribute("opacity", "0");
+            } else {
+                if (img) img.setAttribute("opacity", "0");
+                if (shade) shade.setAttribute("opacity", "0");
+                if (ghost) ghost.setAttribute("opacity", "1");
+            }
+
+            if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
+
+            if (this.caption) {
+                var head = "<strong>" + esc(p.title) + "</strong>";
+                var sizeLine = "المقاس على المانيكان: <strong>" + this.size + "</strong>";
+                if (photo) {
+                    this.caption.innerHTML = head + " — " + sizeLine + "، وده شكلها " + VIEW_AR[view] + ".";
+                } else {
+                    this.caption.innerHTML = head + " — " + sizeLine + ". " +
+                        '<span class="cap-note">صورة القطعة ' + VIEW_AR[view] + " لسه مش مضافة، " +
+                        "فالمانيكان بيوريك الجسم والمقاس بس — الصور الكاملة في المتجر.</span>";
+                }
+            }
+        },
+        addToCart: function () {
+            if (this.id === null) return;
+            var st = ST(), cart = CART();
+            if (st && st.selectedSizes) st.selectedSizes[this.id] = this.size;
+            if (!cart) return;
+            cart.add(this.id);
+            cart.toggle(true);
+        },
+        open: function (id) {
+            if (id !== undefined && id !== null) this.select(id);
+            this.setView("front", true);
+            var el = $("#tryon");
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+            if (el && !reduced()) {
+                setTimeout(function () {
+                    el.classList.add("is-pulsing");
+                    setTimeout(function () { el.classList.remove("is-pulsing"); }, 700);
+                }, 420);
+            }
+        }
+    };
+    window.TryOn = TryOn;
+
+    /* ============================================================
+       ٢) الهيدر: بيختفي وأنت نازل، بيرجع وأنت طالع
+       ============================================================ */
+    var NavMotion = {
+        init: function () {
+            var nav = $("#navbar");
+            if (!nav) return;
+            var lastY = window.scrollY || 0;
+            var ticking = false;
+            var run = function () {
+                ticking = false;
+                var y = window.scrollY || 0;
+                nav.classList.toggle("is-scrolled", y > 10);
+                var menuOpen = nav.classList.contains("is-open");
+                if (menuOpen) { nav.classList.remove("is-hidden"); lastY = y; return; }
+                if (y > 460 && y > lastY + 6) nav.classList.add("is-hidden");
+                else if (y < lastY - 6 || y < 200) nav.classList.remove("is-hidden");
+                lastY = y;
+            };
+            window.addEventListener("scroll", function () {
+                if (!ticking) { ticking = true; requestAnimationFrame(run); }
+            }, { passive: true });
+            run();
+
+            /* القائمة المفتوحة على الموبايل: الهيدر يفضل ظاهر */
+            var ui = UIF();
+            if (ui && ui.toggleMenu) {
+                var origToggle = ui.toggleMenu;
+                ui.toggleMenu = function () {
+                    var r = origToggle.apply(this, arguments);
+                    var open = $("#navLinks") && $("#navLinks").classList.contains("active");
+                    nav.classList.toggle("is-open", !!open);
+                    if (open) nav.classList.remove("is-hidden");
+                    return r;
+                };
+            }
+        }
+    };
+
+    /* ============================================================
+       ٣) اللينك النشط في الهيدر حسب القسم اللي انت فيه
+       ============================================================ */
+    var ActiveNav = {
+        init: function () {
+            var links = $$(".nav-links a[href^='#']");
+            if (!links.length || !window.IntersectionObserver) return;
+            var map = {};
+            links.forEach(function (a) {
+                var id = a.getAttribute("href").slice(1);
+                var el = doc.getElementById(id);
+                if (el) map[id] = a;
+            });
+            var ids = Object.keys(map);
+            if (!ids.length) return;
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    var a = map[en.target.id];
+                    if (!a) return;
+                    links.forEach(function (l) { l.classList.remove("is-active"); });
+                    a.classList.add("is-active");
+                });
+            }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+            ids.forEach(function (id) { var el = doc.getElementById(id); if (el) io.observe(el); });
+        }
+    };
+
+    /* ============================================================
+       ٤) الطيران للسلة + تتابع الكروت + نبضة الضغط
+       ============================================================ */
+    var lastClickEl = null;
+    doc.addEventListener("pointerdown", function (e) { lastClickEl = e.target; }, true);
+
+    function flyToCart(sourceEl) {
+        if (reduced() || lowPerf()) return;
+        var bag = $("#cartCount");
+        if (!bag || !sourceEl) return;
+        var fromEl = sourceEl.closest ? (sourceEl.closest(".product-card") || sourceEl.closest(".tryon-stage") || sourceEl.closest(".hanger-item")) : null;
+        var img = fromEl ? fromEl.querySelector("img") : null;
+        var startRect = (img || sourceEl).getBoundingClientRect();
+        var endRect = bag.getBoundingClientRect();
+        if (!startRect.width || !endRect.width) return;
+        var dot = doc.createElement("div");
+        dot.className = "fly-dot";
+        if (img && img.currentSrc) {
+            var thumb = doc.createElement("img");
+            thumb.src = img.currentSrc;
+            thumb.alt = "";
+            dot.appendChild(thumb);
+        }
+        dot.style.left = (startRect.left + startRect.width / 2 - 17) + "px";
+        dot.style.top = (startRect.top + startRect.height / 2 - 17) + "px";
+        doc.body.appendChild(dot);
+
+        var dx = (endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2);
+        var dy = (endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2);
+        var anim = dot.animate([
+            { transform: "translate(0,0) scale(1)", opacity: 1 },
+            { transform: "translate(" + dx * 0.55 + "px," + (dy * 0.28 - 70) + "px) scale(0.78)", opacity: 1, offset: 0.55 },
+            { transform: "translate(" + dx + "px," + dy + "px) scale(0.28)", opacity: 0.35 }
+        ], { duration: 720, easing: "cubic-bezier(0.4, 0, 0.3, 1)" });
+        anim.onfinish = function () {
+            dot.remove();
+            bag.classList.remove("is-hit");
+            void bag.offsetWidth;
+            bag.classList.add("is-hit");
+            setTimeout(function () { bag.classList.remove("is-hit"); }, 520);
+        };
+    }
+
+    function wrapCart() {
+        var cart = CART();
+        if (!cart || !cart.add) return;
+        var orig = cart.add;
+        cart.add = function (id, silent) {
+            var result = orig.apply(cart, arguments);
+            if (!silent) flyToCart(lastClickEl);
+            return result;
+        };
+    }
+
+    function wrapStoreRender() {
+        var store = STORE();
+        if (!store || !store.render) return;
+        var orig = store.render;
+        store.render = function () {
+            var result = orig.apply(store, arguments);
+            var cards = $$("#productGrid .product-card");
+            cards.forEach(function (card, i) {
+                card.style.setProperty("--i", Math.min(i, 12));
+                card.classList.remove("card-in");
+            });
+            if (!reduced()) {
+                void (cards[0] && cards[0].offsetWidth);
+                cards.forEach(function (card) { card.classList.add("card-in"); });
+            }
+            return result;
+        };
+    }
+
+    function bindRipple() {
+        doc.addEventListener("pointerdown", function (e) {
+            if (reduced()) return;
+            var btn = e.target.closest && e.target.closest(".btn-primary, .btn-checkout, .btn-outline, .btn-add-cart, .drop-remind, .filter-btn, .tryon-add");
+            if (!btn) return;
+            var rect = btn.getBoundingClientRect();
+            var size = Math.max(rect.width, rect.height) * 1.15;
+            var span = doc.createElement("span");
+            span.className = "ripple";
+            span.style.width = span.style.height = size + "px";
+            span.style.left = (e.clientX - rect.left - size / 2) + "px";
+            span.style.top = (e.clientY - rect.top - size / 2) + "px";
+            btn.appendChild(span);
+            setTimeout(function () { span.remove(); }, 640);
+        }, true);
+    }
+
+    /* ============================================================
+       ٥) الصور: بتبان بهدوء + بديل محترم لو الصورة مش موجودة
+       ============================================================ */
+    var PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><rect width="600" height="800" fill="#0a0a0b"/>' +
+        '<rect x="0.5" y="0.5" width="599" height="799" fill="none" stroke="#1c1c1f"/>' +
+        '<text x="300" y="392" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-size="64" letter-spacing="6" fill="#2a2a31">EXODIA</text>' +
+        '<text x="300" y="440" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" letter-spacing="4" fill="#3a3a42">IMAGE SOON</text></svg>'
+    );
+
+    function bindImageFallback() {
+        doc.addEventListener("error", function (e) {
+            var img = e.target;
+            if (!img || img.tagName !== "IMG") return;
+            var stage = img.getAttribute("data-fb") || "0";
+            if (stage === "0") {
+                /* الملفات اللي اسمها .png.png — بنجرّب .png مرة واحدة قبل البديل */
+                img.setAttribute("data-fb", "1");
+                var src = img.getAttribute("src") || "";
+                if (/\.png\.png$/i.test(src)) {
+                    img.src = src.replace(/\.png\.png$/i, ".png");
+                    return;
+                }
+            }
+            if (img.getAttribute("data-fb") === "1") {
+                img.setAttribute("data-fb", "2");
+                img.src = PLACEHOLDER;
+                img.classList.add("img-ready");
+            }
+        }, true);
+    }
+
+    function bindImageFade() {
+        var imgs = $$("img[loading='lazy']");
+        imgs.forEach(function (img) {
+            if (img.complete && img.naturalWidth) return;
+            img.classList.add("img-pending");
+            img.addEventListener("load", function () {
+                img.classList.remove("img-pending");
+                img.classList.add("img-ready");
+            }, { once: true });
+        });
+    }
+
+    /* ============================================================
+       ٦) انتقال بين الصفحات + أسئلة شائعة بترتيب
+       ============================================================ */
+    function wrapRouter() {
+        var router = ROUTER();
+        if (!router || !router.navigate) return;
+        var orig = router.navigate;
+        router.navigate = function (page) {
+            if (doc.startViewTransition && !reduced()) {
+                try {
+                    var t = doc.startViewTransition(function () { orig(page); });
+                    if (t && t.finished && t.finished.catch) t.finished.catch(function () {});
+                    return;
+                } catch (e) { /* نكمل عادي */ }
+            }
+            return orig(page);
+        };
+    }
+
+    function bindFaq() {
+        var items = $$(".faq-item");
+        items.forEach(function (item) {
+            item.addEventListener("toggle", function () {
+                if (!item.open) return;
+                items.forEach(function (other) { if (other !== item) other.open = false; });
+            });
+        });
+    }
+
+    /* ============================================================
+       ٧) أزرار السوشيال اللي لينكها مش موجود
+       ============================================================ */
+    function bindSocial() {
+        $$("[data-soon]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var net = btn.getAttribute("data-soon");
+                toast("لينك " + (net === "instagram" ? "انستجرام" : "تيك توك") + " لسه مش متضاف على الموقع.");
+            });
+        });
+    }
+
+    /* ============================================================
+       ٨) ظهور إضافي لعناصر V6
+       ============================================================ */
+    function extraReveals() {
+        if (!window.IntersectionObserver) return;
+        if (reduced()) return;
+        var targets = $$(".faq-item, .insight, .recent-block, .tryon-panel");
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (!en.isIntersecting) return;
+                en.target.style.transition = "opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1)";
+                en.target.style.opacity = "1";
+                en.target.style.transform = "none";
+                io.unobserve(en.target);
+            });
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+        targets.forEach(function (el, i) {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(12px)";
+            el.style.transitionDelay = Math.min(i * 40, 200) + "ms";
+            io.observe(el);
+        });
+    }
+
+
+    /* ============================================================
+       ٩) الانترو السينمائي — ملف intro.html جوه iframe معزول
+       (شيل الـ iframe من الصفحة = الكانفس والتايمرات والصوت بيتمسحوا كلهم)
+       ============================================================ */
+    var Intro = {
+        layer: null, frame: null, timer: 0, loadTimer: 0, done: false,
+        init: function () {
+            this.layer = $("#exoIntro");
+            if (!this.layer || this.layer.hidden) return;
+            if (window.__EXO_INTRO_PLAIN__) { this.closePlain(); return; }
+            if (!window.__EXO_INTRO_PLAY__) return;
+            var self = this;
+            var frame = doc.createElement("iframe");
+            frame.id = "exoIntroFrame";
+            frame.className = "exo-intro__frame";
+            frame.src = "./intro.html";
+            frame.title = "مقدمة EXODIA HUB";
+            frame.setAttribute("scrolling", "no");
+            frame.setAttribute("allow", "autoplay");
+            this.frame = frame;
+            this.layer.appendChild(frame);
+            doc.body.classList.add("intro-lock");
+
+            window.addEventListener("message", function (e) {
+                if (!self.frame || e.source !== self.frame.contentWindow) return;
+                if (e.data && e.data.exo === "intro-exit") self.close();
+            });
+            doc.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") self.close();
+            });
+            /* شبكة أمان: مفيش حد يقدر يفضل محبوس في الانترو */
+            var loaded = false;
+            frame.addEventListener("load", function () { loaded = true; });
+            this.loadTimer = setTimeout(function () {
+                /* الملف مش موجود أو بطيء جداً (نسي ينسخ intro.html): منقفلش الموقع عليه */
+                if (!loaded) self.close();
+            }, 7000);
+            this.timer = setTimeout(function () { self.close(); }, 30000);
+        },
+        close: function () {
+            if (this.done) return;
+            this.done = true;
+            clearTimeout(this.timer);
+            clearTimeout(this.loadTimer);
+            var self = this;
+            this.layer.classList.add("is-out");
+            setTimeout(function () {
+                if (self.frame && self.frame.parentNode) self.frame.parentNode.removeChild(self.frame);
+                self.frame = null;
+                if (self.layer && self.layer.parentNode) self.layer.parentNode.removeChild(self.layer);
+                self.layer = null;
+                doc.body.classList.remove("intro-lock");
+            }, 620);
+        },
+        closePlain: function () {
+            var self = this;
+            setTimeout(function () {
+                if (self.layer) self.layer.classList.add("is-out");
+            }, 1000);
+            setTimeout(function () {
+                if (self.layer && self.layer.parentNode) self.layer.parentNode.removeChild(self.layer);
+                self.layer = null;
+            }, 1500);
+        }
+    };
+    window.ExoIntro = Intro;
+
+
+    /* ============================================================
+       ١٠) زر «لفوق» ما يقفش على كنترولات المانيكان
+       ============================================================ */
+    var ToTopGuard = {
+        init: function () {
+            var btn = $("#toTop"), sec = $("#tryon");
+            if (!btn || !sec || !window.IntersectionObserver) return;
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    btn.classList.toggle("is-suppressed", en.isIntersecting);
+                });
+            }, { threshold: 0.01 });
+            io.observe(sec);
+        }
+    };
+
+    /* ============================================================
+       تشغيل
+       ============================================================ */
+    function start() {
+        try { Intro.init(); } catch (e) { console.error("[EXODIA V6] intro", e); }
+        try { ToTopGuard.init(); } catch (e) { console.error("[EXODIA V6] totop", e); }
+        try { TryOn.init(); } catch (e) { console.error("[EXODIA V6] tryon", e); }
+        try { NavMotion.init(); } catch (e) { console.error("[EXODIA V6] nav", e); }
+        try { ActiveNav.init(); } catch (e) { console.error("[EXODIA V6] activenav", e); }
+        try { wrapCart(); } catch (e) { console.error("[EXODIA V6] cart", e); }
+        try { wrapStoreRender(); } catch (e) { console.error("[EXODIA V6] store", e); }
+        try { wrapRouter(); } catch (e) { console.error("[EXODIA V6] router", e); }
+        try { bindRipple(); } catch (e) { console.error("[EXODIA V6] ripple", e); }
+        try { bindImageFallback(); } catch (e) { console.error("[EXODIA V6] imgfallback", e); }
+        try { bindImageFade(); } catch (e) { console.error("[EXODIA V6] imgfade", e); }
+        try { bindFaq(); } catch (e) { console.error("[EXODIA V6] faq", e); }
+        try { bindSocial(); } catch (e) { console.error("[EXODIA V6] social", e); }
+        try { extraReveals(); } catch (e) { console.error("[EXODIA V6] reveals", e); }
+    }
+
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start);
+    else start();
 })();

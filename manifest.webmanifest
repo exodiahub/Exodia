@@ -10,6 +10,13 @@
   "orientation": "portrait",
   "background_color": "#050505",
   "theme_color": "#050505",
+  "id": "./",
+  "categories": ["shopping", "lifestyle"],
+  "shortcuts": [
+    { "name": "المتجر", "short_name": "المتجر", "url": "./#shop" },
+    { "name": "قيسها على المانيكان", "short_name": "قيسها", "url": "./#tryon" },
+    { "name": "تتبع شحنتك", "short_name": "تتبع", "url": "./#track" }
+  ],
   "icons": [
     { "src": "./logo.jpg", "sizes": "1254x1254", "type": "image/jpeg", "purpose": "any" }
   ]
