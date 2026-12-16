@@ -802,14 +802,18 @@ nav {
     transition: left 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
     display: flex; flex-direction: column;
     border-right: 1.5px solid var(--primary);
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
 }
 .cart-sidebar.open { left: 0; }
 .cart-header {
+    position: sticky; top: 0; z-index: 4;
     padding: 15px 16px; display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--border);
+    background: #08080a;
 }
 .cart-header h3 { font-size: 1rem; font-weight: 900; }
-.cart-items { flex: 1; overflow-y: auto; padding: 14px 16px; }
+.cart-items { flex: 0 0 auto; overflow: visible; padding: 14px 16px; }
 .cart-item { display: flex; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-soft); padding-bottom: 12px; align-items: center; }
 .cart-item img { width: 54px; height: 54px; object-fit: cover; border: 1px solid var(--border); }
 .qty-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 0.82rem; }
@@ -6085,8 +6089,8 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         vodafone: {
             label: "فودافون كاش",
             icon: "#i-bolt",
-            enabled: false,
-            wallet: "ضع رقم فودافون كاش هنا"
+            enabled: true,
+            wallet: "01023432388"
         },
         card: {
             label: "كارت (بطاقة)",
@@ -6154,9 +6158,21 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var c = PAYMENT_CONFIG[k] || {};
             var v = k === "instapay" ? c.handle : c.wallet;
             var done = function (ok) { toast(ok ? "اتنسخ — ابعته في واتساب" : "مش قادر أنسخ، اكتبه بإيدك"); };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(String(v || "")).then(function () { done(true); }).catch(function () { done(false); });
-            } else { done(false); }
+            var txt = String(v || "");
+            var legacy = function () {
+                try {
+                    var ta = document.createElement("textarea");
+                    ta.value = txt; ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+                    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+                    var ok = document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    done(ok);
+                } catch (e) { done(false); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+                navigator.clipboard.writeText(txt).then(function () { done(true); }).catch(legacy);
+            } else { legacy(); }
         },
         summary: function () {
             var c = PAYMENT_CONFIG[this.key] || PAYMENT_CONFIG.cod;
