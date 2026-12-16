@@ -66,7 +66,10 @@ const ProductsDB = [
            والمانيكان هيستخدمها لوحده في «جنب» و«ورا». لو مش موجودة بيعرض المانيكان
            وجسمه والمقاس بس — من غير ما يخترع صورة. */
         side: "",
-        back: ""
+        back: "",
+        /* صورة مفرّغة بالـ AI للمانيكان (خلفية شفافة) */
+        cut: "./mannequin-EXO-001.png",
+        cutAr: 0.838,
     },
     {
         id: 2,
@@ -76,7 +79,8 @@ const ProductsDB = [
         price: 750,
         lowStockText: "متبقي 4 قطع فقط",
         desc: "قطن ثقيل مبطن بقصة أوفرسايز مثالية للشتاء، ينسجم مع هوية EXODIA HUB.",
-        img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80"
+        img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
+        cut: "./mannequin-EXO-002.png"
     },
     {
         id: 3,
@@ -85,7 +89,8 @@ const ProductsDB = [
         seasonLabel: "شتوي",
         price: 680,
         desc: "قصة واسعة بجيوب جانبية عملية وخامة متينة تتحمل الاستخدام اليومي.",
-        img: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=600&q=80"
+        img: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=600&q=80",
+        cut: "./mannequin-EXO-003.png"
     },
     {
         id: 4,
@@ -95,7 +100,8 @@ const ProductsDB = [
         price: 380,
         lowStockText: "متبقي قطعتان فقط",
         desc: "قطن ناعم ثابت اللون بقصة مريحة وعصرية.",
-        img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"
+        img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
+        cut: "./mannequin-EXO-004.png"
     },
     {
         id: 5,
@@ -104,7 +110,10 @@ const ProductsDB = [
         seasonLabel: "صيفي",
         price: 420,
         desc: "تصميم ستريت وير أسود جريء بخامة عالية الجودة.",
-        img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80"
+        img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
+        /* صورة مفرّغة بالـ AI للمانيكان (خلفية شفافة) */
+        cut: "./mannequin-EXO-005.png",
+        cutAr: 0.735
     }
 ];
 
@@ -780,7 +789,7 @@ const Cart = {
         message += `\nالمنتجات: ${subtotal} ج.م`;
         if (discount > 0) message += `\nالخصم (${State.promoCode}): -${discount} ج.م`;
         message += `\nالشحن: ${isFreeShip ? "مجاني" : shipping + " ج.م"}`;
-        message += `\nطريقة الدفع: الدفع عند الاستلام (كاش)`;
+        message += `\nطريقة الدفع: ${(window.ExoPay ? ExoPay.summary() : "الدفع عند الاستلام (كاش)")}`;
         if (orderNote) message += `\nملاحظات: ${orderNote}`;
         message += `\n*الإجمالي النهائي: ${total} ج.م*`;
 
@@ -2120,6 +2129,15 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         },
         bind: function () {
             var self = this;
+            var cutImg = $("#mnCut");
+            if (cutImg) {
+                cutImg.addEventListener("error", function () {
+                    /* الملف مش موجود: بنرجع للطريقة القديمة بدل ما نعرض مانيكان عريان */
+                    var p = self.product();
+                    if (p) p.__cutMissing = true;
+                    self.paint();
+                });
+            }
             if (this.rail) {
                 this.rail.addEventListener("click", function (e) {
                     var btn = e.target.closest("[data-try]");
@@ -2222,6 +2240,35 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             $$(".mn-drape").forEach(function (g) {
                 g.style.transform = "scale(" + s[0] + ", " + s[1] + ")";
             });
+            var cut = $("#mnCutGroup");
+            if (cut) cut.style.transform = "scale(" + s[0] + ")";
+        },
+        /* القطعة كصورة PNG شفافة من موديل AI: بتتحط على الجسم بظل وتدرّج إضاءة */
+        paintCut: function (p, on) {
+            var g = $("#mnCutGroup");
+            if (!g) return false;
+            if (!on) { g.setAttribute("opacity", "0"); return false; }
+            var ar = Number(p.cutAr) || 0.75;
+            var H = 244, W = Math.round(H * ar * 10) / 10;
+            var x = Math.round((160 - W / 2) * 10) / 10, y = 96;
+            var cut = $("#mnCut"), maskImg = $("#mnCutMaskImg"), light = $("#mnCutLight"), shadow = $("#mnCutShadow");
+            var url = safeUrl(p.cut);
+            [cut, maskImg].forEach(function (el) {
+                if (!el) return;
+                el.setAttribute("x", x); el.setAttribute("y", y);
+                el.setAttribute("width", W); el.setAttribute("height", H);
+                if (el.getAttribute("href") !== url) el.setAttribute("href", url);
+            });
+            if (shadow) {
+                shadow.setAttribute("cx", 160);
+                shadow.setAttribute("cy", y + H - 6);
+                shadow.setAttribute("rx", Math.round(W * 0.36));
+                shadow.setAttribute("ry", 10);
+                shadow.setAttribute("opacity", "0.9");
+            }
+            if (light) light.setAttribute("opacity", "1");
+            g.setAttribute("opacity", "1");
+            return true;
         },
         paint: function () {
             var p = this.product();
@@ -2231,6 +2278,21 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var img = $("#mnImg-" + view);
             var shade = $("#mnView-" + view + " .mn-garment-shade");
             var ghost = $("#mnView-" + view + " .mn-ghost");
+
+            var cutOn = false;
+            if (view === "front" && p.cut && !p.__cutMissing) cutOn = this.paintCut(p, true);
+            if (!cutOn) this.paintCut(p, false);
+
+            if (cutOn) {
+                if (img) img.setAttribute("opacity", "0");
+                if (shade) shade.setAttribute("opacity", "0");
+                if (ghost) ghost.setAttribute("opacity", "0");
+                if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
+                if (this.caption) {
+                    this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس على المانيكان: <strong>" + this.size + "</strong>، والقطعة مركّبة على الجسم من صورة مفرّغة.";
+                }
+                return;
+            }
 
             if (photo) {
                 var url = safeUrl(photo);
@@ -2634,11 +2696,115 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         }
     };
 
+
+    /* ============================================================
+       ١١) طرق الدفع المصرية — الأرقام كلها هنا وبس
+       ============================================================ */
+    /* ⬇⬇⬇ عدّل من هنا: حط رقمك/حسابك وغيّر enabled لـ true ⬇⬇⬇ */
+    var PAYMENT_CONFIG = {
+        cod: {
+            label: "الدفع عند الاستلام",
+            icon: "#i-box",
+            enabled: true
+        },
+        instapay: {
+            label: "إنستاباي",
+            icon: "#i-bolt",
+            enabled: false,
+            handle: "ضع حساب إنستاباي هنا (IPA أو رقم الموبايل)"
+        },
+        vodafone: {
+            label: "فودافون كاش",
+            icon: "#i-bolt",
+            enabled: false,
+            wallet: "ضع رقم فودافون كاش هنا"
+        },
+        card: {
+            label: "كارت (بطاقة)",
+            icon: "#i-check",
+            enabled: true
+        }
+    };
+    /* ⬆⬆⬆ مفيش أي حاجة تانية محتاجة تعديل ⬆⬆⬆ */
+
+    var ExoPay = {
+        key: "cod",
+        init: function () {
+            var box = $("#payMethods");
+            if (!box) return;
+            var self = this;
+            box.innerHTML = Object.keys(PAYMENT_CONFIG).map(function (k) {
+                var c = PAYMENT_CONFIG[k];
+                return '<button type="button" class="pay-chip' + (c.enabled ? "" : " is-off") + '" role="radio" aria-checked="false" data-pay="' + k + '">' +
+                    '<svg class="ic" aria-hidden="true"><use href="' + c.icon + '"/></svg>' + c.label + "</button>";
+            }).join("");
+            box.addEventListener("click", function (e) {
+                var b = e.target.closest("[data-pay]");
+                if (b) self.select(b.getAttribute("data-pay"));
+            });
+            this.select("cod");
+        },
+        select: function (key) {
+            if (!PAYMENT_CONFIG[key]) return;
+            this.key = key;
+            $$(".pay-chip").forEach(function (b) {
+                var on = b.getAttribute("data-pay") === key;
+                b.classList.toggle("is-active", on);
+                b.setAttribute("aria-checked", on ? "true" : "false");
+            });
+            this.renderInfo();
+        },
+        renderInfo: function () {
+            var box = $("#payInfo");
+            if (!box) return;
+            var k = this.key, c = PAYMENT_CONFIG[k];
+            if (k === "cod") {
+                box.innerHTML = 'هتدفع <strong>كاش للمندوب</strong> وقت الاستلام. الشحن بيظهر في الإجمالي فوق.';
+            } else if (k === "instapay") {
+                box.innerHTML = (c.enabled ? "" : '<span class="pay-warn">لسه مش مفعّل — </span>') +
+                    'حوّل المبلغ على حساب إنستاباي:<div class="pay-acc"><span>' + esc(c.handle) + '</span>' +
+                    '<button type="button" class="pay-copy" onclick="ExoPay.copy(\'' + k + '\')">كوبي</button></div>' +
+                    '<span class="pay-note">بعد التحويل ابعت صورة التحويل على واتساب مع الطلب.</span>';
+            } else if (k === "vodafone") {
+                box.innerHTML = (c.enabled ? "" : '<span class="pay-warn">لسه مش مفعّل — </span>') +
+                    'حوّل المبلغ على محفظة فودافون كاش:<div class="pay-acc"><span>' + esc(c.wallet) + '</span>' +
+                    '<button type="button" class="pay-copy" onclick="ExoPay.copy(\'' + k + '\')">كوبي</button></div>' +
+                    '<span class="pay-note">بعد التحويل ابعت صورة التحويل على واتساب مع الطلب.</span>';
+            } else {
+                box.innerHTML = 'الدفع بالكارت بيتم بلينك دفع من المتجر. ' +
+                    '<strong>الموقع مش بياخد بيانات كارت</strong> ومش بيحصّل فلوس. ' +
+                    'اختار «الدفع عند الاستلام» أو كلّمنا على واتساب ونجهزلك لينك الدفع.';
+            }
+            box.hidden = false;
+        },
+        value: function () {
+            var c = PAYMENT_CONFIG[this.key] || {};
+            return this.key === "instapay" ? c.handle : (this.key === "vodafone" ? c.wallet : "");
+        },
+        copy: function (k) {
+            var c = PAYMENT_CONFIG[k] || {};
+            var v = k === "instapay" ? c.handle : c.wallet;
+            var done = function (ok) { toast(ok ? "اتنسخ — ابعته في واتساب" : "مش قادر أنسخ، اكتبه بإيدك"); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(String(v || "")).then(function () { done(true); }).catch(function () { done(false); });
+            } else { done(false); }
+        },
+        summary: function () {
+            var c = PAYMENT_CONFIG[this.key] || PAYMENT_CONFIG.cod;
+            if (this.key === "cod") return "الدفع عند الاستلام (كاش)";
+            if (this.key === "instapay") return "إنستاباي — التحويل على " + (c.handle || "") + (c.enabled ? "" : " (لسه مش مفعّل)");
+            if (this.key === "vodafone") return "فودافون كاش — التحويل على " + (c.wallet || "") + (c.enabled ? "" : " (لسه مش مفعّل)");
+            return "كارت — محتاج لينك دفع من المتجر";
+        }
+    };
+    window.ExoPay = ExoPay;
+
     /* ============================================================
        تشغيل
        ============================================================ */
     function start() {
         try { Intro.init(); } catch (e) { console.error("[EXODIA V6] intro", e); }
+        try { ExoPay.init(); } catch (e) { console.error("[EXODIA V6] pay", e); }
         try { ToTopGuard.init(); } catch (e) { console.error("[EXODIA V6] totop", e); }
         try { TryOn.init(); } catch (e) { console.error("[EXODIA V6] tryon", e); }
         try { NavMotion.init(); } catch (e) { console.error("[EXODIA V6] nav", e); }

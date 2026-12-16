@@ -886,15 +886,18 @@ footer { position: relative; z-index: 2; border-top: 1px solid var(--border); ba
     .sect-note { font-size: 0.95rem; }
 }
 @media (min-width: 768px) {
+    .mobile-cta { display: none; }
+    .hero-topline { top: 74px; }
+}
+/* الهيدر الأفقي محتاج مساحة: ٨ لينكات + ٥ أزرار — أقل من 1100px القائمة بتفضل درج */
+@media (min-width: 1100px) {
     .mobile-menu-btn { display: none; }
     .nav-links {
         position: static; width: auto; height: auto;
-        background: transparent; flex-direction: row; gap: 24px;
+        background: transparent; flex-direction: row; gap: 20px;
         padding: 0; overflow: visible;
     }
     .nav-links a { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; }
-    .mobile-cta { display: none; }
-    .hero-topline { top: 74px; }
 }
 
 /* ---------- تقليل الحركة ---------- */
@@ -1553,8 +1556,15 @@ main .sect,
 .admin-entry-link { min-height: 44px; display: inline-flex; align-items: center; }
 .footer-col a,
 .footer-socials a,
-.footer-socials button { min-height: 40px; display: inline-flex; align-items: center; }
+.footer-socials button { min-height: 44px; display: inline-flex; align-items: center; }
+.insights-actions .btn-outline { min-height: 44px; }
+.adv-reset, .size-guide-btn, .install-btn { min-height: 44px; }
+.pay-copy { min-height: 40px; }
+.qv__thumb { min-width: 44px; min-height: 44px; }
+.tryon-thumb { min-width: 62px; min-height: 44px; }
 .nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.nav-logo { min-height: 44px; display: inline-flex; align-items: center; }
+input[type="range"] { min-height: 32px; }
 @media (min-width: 768px) {
     .nav-links a { min-height: 44px; padding-block: 0; }
 }
@@ -1654,7 +1664,7 @@ img.img-ready { opacity: 1; }
 
 .tryon {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     align-items: stretch;
 }
@@ -1698,9 +1708,9 @@ img.img-ready { opacity: 1; }
 .tryon-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
 
 .tryon-svg {
-    width: min(100%, 380px);
+    width: min(100%, 300px);
     height: auto;
-    max-height: 560px;
+    max-height: 430px;
     display: block;
     transform-origin: 50% 50%;
     will-change: transform;
@@ -1726,6 +1736,7 @@ img.img-ready { opacity: 1; }
     transition: opacity 0.3s ease;
 }
 .mn-garment-shade { pointer-events: none; transition: opacity 0.3s ease; }
+.mn-cut { transform-box: view-box; transform-origin: 160px 96px; transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease; }
 .mn-ghost { transition: opacity 0.3s ease; }
 .mn-floor-shadow { transition: transform 0.42s ease; }
 .tryon-stage.is-turning .mn-floor-shadow { transform: scaleX(0.6); transform-origin: 160px 616px; }
@@ -1744,7 +1755,7 @@ img.img-ready { opacity: 1; }
 .tryon-hint .ic { font-size: 0.9rem; color: var(--primary); }
 
 .tryon-panel {
-    border: 1px solid var(--border);
+    border: 1px solid var(--border); min-width: 0;
     background: linear-gradient(170deg, #0d0d10 0%, #08080a 70%);
     padding: 14px;
     display: flex; flex-direction: column; gap: 12px;
@@ -1775,7 +1786,7 @@ img.img-ready { opacity: 1; }
 .tryon-size.is-active { background: var(--primary); border-color: var(--primary); color: #000; }
 
 .tryon-rail {
-    display: flex; gap: 8px; overflow-x: auto;
+    display: flex; gap: 8px; overflow-x: auto; min-width: 0;
     padding-bottom: 4px; scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
 }
@@ -1811,10 +1822,10 @@ img.img-ready { opacity: 1; }
 .tryon-add { margin-top: 4px; width: 100%; min-height: 48px; }
 
 @media (min-width: 860px) {
-    .tryon { grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+    .tryon { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 16px; }
     .tryon-stage { min-height: 640px; }
     .tryon-panel { padding: 18px; gap: 14px; justify-content: flex-start; }
-    .tryon-svg { height: 100%; width: auto; max-height: 600px; }
+    .tryon-svg { height: 100%; width: auto; max-height: 520px; }
     .tryon-caption { font-size: 0.82rem; }
 }
 
@@ -1843,6 +1854,46 @@ img.img-ready { opacity: 1; }
     pointer-events: none !important;
     transform: translateY(10px) !important;
 }
+
+/* ============================================================
+   V6 — طرق الدفع المصرية في السلة
+   ============================================================ */
+.pay-block { margin-top: 14px; }
+.pay-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pay-methods { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.pay-chip {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 46px; padding: 8px 6px;
+    border: 1px solid var(--border); background: #0a0a0b;
+    font-size: 0.76rem; font-weight: 900; color: #cfcfd6;
+    transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+.pay-chip .ic { font-size: 1rem; color: var(--primary); }
+.pay-chip:hover { border-color: rgba(250, 204, 21, 0.5); color: #fff; }
+.pay-chip.is-active { border-color: var(--primary); background: rgba(250, 204, 21, 0.1); color: #fff; }
+.pay-chip.is-off { opacity: 0.6; }
+.pay-chip.is-off .ic { color: #8d8d96; }
+.pay-info {
+    margin-top: 8px; border: 1px solid var(--border); background: #08080a;
+    padding: 10px 12px; font-size: 0.76rem; line-height: 1.9; color: #c2c2c9;
+    border-inline-start: 2px solid rgba(250, 204, 21, 0.5);
+}
+.pay-info strong { color: #fff; font-weight: 900; }
+.pay-acc {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 6px 0; padding: 8px 10px; background: #050505;
+    border: 1px dashed rgba(250, 204, 21, 0.45);
+    font-family: var(--font-d); font-size: 0.95rem; letter-spacing: 0.04em;
+    color: var(--primary); direction: ltr; text-align: left; word-break: break-all;
+}
+.pay-copy {
+    flex: none; min-height: 34px; padding: 4px 10px;
+    border: 1px solid rgba(250, 204, 21, 0.5); color: var(--primary);
+    font-size: 0.68rem; font-weight: 900; background: none;
+}
+.pay-copy:hover { background: var(--primary); color: #000; }
+.pay-note { color: #8d8d96; }
+.pay-warn { color: var(--primary); font-weight: 900; }
 
 /* ============================================================
    V6 — الانترو السينمائي (ملف intro.html في iframe معزول)
