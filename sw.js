@@ -3,15 +3,15 @@
    الفكرة: كل حاجة بتتحمّل من الشبكة الأول (عشان أي تعديل تنزله يظهر فورًا)،
    ولو مفيش نت بيرجع من الكاش. مفيش أي بيانات عميل بتتخزن هنا.
    ============================================================ */
-const CACHE_NAME = "exodia-hub-v7";
+const CACHE_NAME = "exodia-hub-v8";
 const CORE_ASSETS = [
     "./",
     "./index.html",
-    "./style.css?v=7",
-    "./app.js?v=7",
-    "./effects.js?v=7",
+    "./style.css?v=8",
+    "./app.js?v=8",
     "./logo.jpg",
     "./manifest.webmanifest",
+    "./img/p1-model.jpg",
     "./intro.html"
 ];
 

@@ -50,18 +50,15 @@ const SHIPPING_RATES = {
 const ProductsDB = [
     {
         id: 1,
-        title: "جاكيت تكتيكال شتوي - EXODIA HUB",
+        title: "جاكيت بلوزون سويدي - أسود",
         season: "winter",
         seasonLabel: "شتوي",
         price: 1150,
         lowStockText: "متبقي 3 قطع فقط",
-        desc: "جاكيت شتوي أسود بسحاب كامل، جيوب متعددة، وأربطة للغطاء مع بطانة داخلية ناعمة دافئة.",
+        desc: "جاكيت بلوزون أسود بخامة سويدي ناعمة وقصة قصيرة، فوق تيرتلنك بني وبنطلون أسود.",
         /* صورتك إنت: الصور دي في نفس فولدر الموقع. لو رفعت صورة جديدة بدّل الاسم هنا */
-        img: "./jacket-details.png.png",
-        gallery: [
-            "./jacket-details.png.png",
-            "./jacket-front.png.png"
-        ],
+        img: "./img/p1-model.jpg",
+        gallery: ["./img/p1-full.jpg", "./img/p1-model.jpg", "./img/p1-flat.jpg"],
         /* المانيكان: لو ضفت صورة من الجنب أو من ورا للقطعة، اكتب مسارها هنا بالظبط،
            والمانيكان هيستخدمها لوحده في «جنب» و«ورا». لو مش موجودة بيعرض المانيكان
            وجسمه والمقاس بس — من غير ما يخترع صورة. */
@@ -70,66 +67,70 @@ const ProductsDB = [
         /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
         cat: "jackets",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
-        shot: "./tryon-EXO-001-front.jpg",
-        shotBack: "./tryon-EXO-001-back.jpg",
+        shot: "./img/p1-model.jpg",
+        shotBack: "./img/p1-flat.jpg",
     },
     {
         id: 2,
-        title: "هودي شتوي ثقيل - أسود",
+        title: "فليس نص سحاب - أسود",
         season: "winter",
         seasonLabel: "شتوي",
         price: 750,
         lowStockText: "متبقي 4 قطع فقط",
-        desc: "قطن ثقيل مبطن بقصة أوفرسايز مثالية للشتاء، ينسجم مع هوية EXODIA HUB.",
-        img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
+        desc: "فليس أسود بنص سحاب وياقة كريمي، دافي وخفيف، يلبس فوق أي حاجة.",
+        img: "./img/p2-model.jpg",
+        gallery: ["./img/p2-full.jpg", "./img/p2-model.jpg", "./img/p2-flat.jpg"],
         /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
         cat: "hoodies",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
-        shot: "./tryon-EXO-002-front.jpg",
-        shotBack: "./tryon-EXO-002-back.jpg",
+        shot: "./img/p2-model.jpg",
+        shotBack: "./img/p2-flat.jpg",
     },
     {
         id: 3,
-        title: "بنطلون كارجو تكتيكال - أسود",
+        title: "بنطلون قماش بليسيه - أسود",
         season: "winter",
         seasonLabel: "شتوي",
         price: 680,
-        desc: "قصة واسعة بجيوب جانبية عملية وخامة متينة تتحمل الاستخدام اليومي.",
-        img: "./tryon-EXO-003-front.jpg",
+        desc: "بنطلون قماش أسود بكسرات واسعة وقصة مستقيمة، مع كوت وتيرتلنك أسود في نفس اللوك.",
+        img: "./img/p3-model.jpg",
+        gallery: ["./img/p3-full.jpg", "./img/p3-model.jpg", "./img/p3-flat.jpg"],
         /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
         cat: "pants",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
-        shot: "./tryon-EXO-003-front.jpg",
-        shotBack: "./tryon-EXO-003-back.jpg",
+        shot: "./img/p3-model.jpg",
+        shotBack: "./img/p3-flat.jpg",
     },
     {
         id: 4,
-        title: "تيشيرت صيفي قطن - أبيض",
+        title: "جاكيت جلد - أسود",
         season: "summer",
         seasonLabel: "صيفي",
         price: 380,
         lowStockText: "متبقي قطعتان فقط",
-        desc: "قطن ناعم ثابت اللون بقصة مريحة وعصرية.",
-        img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
+        desc: "جاكيت جلد أسود بقصة كلاسيك وأزرار، فوق تيشيرت أبيض وبنطلون رمادي غامق.",
+        img: "./img/p4-model.jpg",
+        gallery: ["./img/p4-full.jpg", "./img/p4-model.jpg", "./img/p4-flat.jpg"],
         /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
-        cat: "tees",
+        cat: "jackets",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
-        shot: "./tryon-EXO-004-front.jpg",
-        shotBack: "./tryon-EXO-004-back.jpg",
+        shot: "./img/p4-model.jpg",
+        shotBack: "./img/p4-flat.jpg",
     },
     {
         id: 5,
-        title: "تيشيرت صيفي أوفرسايز - أسود",
+        title: "جاكيت سويدي - توب",
         season: "summer",
         seasonLabel: "صيفي",
         price: 420,
-        desc: "تصميم ستريت وير أسود جريء بخامة عالية الجودة.",
-        img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
+        desc: "جاكيت سويدي بلون التوب بقصة أوفرسايز، فوق تيشيرت وبنطلون أسود.",
+        img: "./img/p5-model.jpg",
+        gallery: ["./img/p5-full.jpg", "./img/p5-model.jpg", "./img/p5-flat.jpg"],
         /* قسم المنتج في المتجر — بيحدد مكانه في الصفحة لوحده */
-        cat: "tees",
+        cat: "jackets",
         /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
-        shot: "./tryon-EXO-005-front.jpg",
-        shotBack: "./tryon-EXO-005-back.jpg",
+        shot: "./img/p5-model.jpg",
+        shotBack: "./img/p5-flat.jpg",
     }
 ];
 
@@ -2137,7 +2138,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
        ١) المانيكان — قيسها على الموديل
        ============================================================ */
     var VIEWS = ["front", "back"];
-    var VIEW_TAG = { front: "FRONT / 01", back: "BACK / 02" };
+    var VIEW_TAG = { front: "MODEL / 01", back: "FLAT / 02" };
     var VIEW_AR = { front: "من قدام", side: "من الجنب", back: "من ورا" };
     /* المقاس بيغيّر وسع القطعة وطولها على الجسم */
     var SIZE_SCALE = { S: [0.90, 0.968], M: [1, 1], L: [1.10, 1.035], XL: [1.21, 1.07] };
@@ -2368,7 +2369,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 note.hidden = useShot;
                 if (!useShot) note.textContent = "صورة القطعة دي على المانيكان لسه بتتجهز. اللي شايفه دلوقتي هو صورة القطعة نفسها، وهنبدلها بالصورة الكاملة أول ما تجهز.";
             }
-            if (this.tag) this.tag.textContent = VIEW_TAG[view] || "FRONT / 01";
+            if (this.tag) this.tag.textContent = VIEW_TAG[view] || "MODEL / 01";
             if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
             if (this.caption) {
                 this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس: <strong>" + esc(this.size) + "</strong>";
@@ -2552,12 +2553,43 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         };
     }
 
+    /* كروت المتجر: بنلف كل كارت في غلاف 3D (perspective + tilt) */
+    function wrap3dCards() {
+        var grid = $("#productGrid");
+        if (!grid) return;
+        var cols = 2;
+        try {
+            var tpl = getComputedStyle(grid).gridTemplateColumns || "";
+            var n = tpl.trim().split(/\s+/).filter(Boolean).length;
+            if (n > 0) cols = n;
+        } catch (e) {}
+        $$("#productGrid .product-card").forEach(function (card, i) {
+            var shell = card.parentNode;
+            if (!shell || !shell.classList || !shell.classList.contains("card-3d")) {
+                var host = card.parentNode;
+                var box = document.createElement("div");
+                box.className = "card-3d";
+                var tilt = document.createElement("div");
+                tilt.className = "card-tilt";
+                host.insertBefore(box, card);
+                box.appendChild(tilt);
+                tilt.appendChild(card);
+                shell = box;
+            }
+            var col = i % cols;
+            var ry = (col === 0 ? 3 : -3);
+            shell.setAttribute("data-ry", String(ry));
+            shell.style.setProperty("--ry", ry + "deg");
+        });
+    }
+
     function wrapStoreRender() {
         var store = STORE();
         if (!store || !store.render) return;
         var orig = store.render;
         store.render = function () {
             var result = orig.apply(store, arguments);
+            try { wrap3dCards(); } catch (e) { console.error("[EXODIA V8] 3d cards", e); }
             var cards = $$("#productGrid .product-card");
             cards.forEach(function (card, i) {
                 card.style.setProperty("--i", Math.min(i, 12));
@@ -2886,6 +2918,245 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
     window.ExoPay = ExoPay;
 
     /* ============================================================
+       V8 — Depth3D: طبقة العمق
+       CSS 3D بس، مفيش أي مكتبة. كل الحركة على transform/opacity،
+       وفي حلقة rAF واحدة بتشتغل وقت السكرول بس، ومقفولة على
+       الأجهزة الضعيفة ولو المستخدم طالب تقليل الحركة.
+       ============================================================ */
+    var Depth3D = {
+        tier: "high",
+        items: [],
+        raf: 0,
+
+        init: function () {
+            var noMotion = false;
+            try {
+                noMotion = (typeof reduced === "function")
+                    ? reduced()
+                    : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+            } catch (e) {}
+            if (noMotion) {
+                document.documentElement.classList.add("d3-off");
+                return;
+            }
+            this.tier = (typeof perfTier === "function") ? perfTier() : "high";
+            document.documentElement.classList.add("d3-on");
+            document.documentElement.setAttribute("data-d3", this.tier);
+
+            this.hero();
+            this.stage();
+            this.rail();
+            this.cards();
+
+            var self = this;
+            window.addEventListener("scroll", function () { self.kick(); }, { passive: true });
+            window.addEventListener("resize", function () { self.kick(); }, { passive: true });
+            window.addEventListener("orientationchange", function () { self.kick(); }, { passive: true });
+            this.kick();
+        },
+
+        /* عنصر بيتحرك مع السكرول: بنحسب مكانه مرة واحدة في الفريم */
+        add: function (el, fn) {
+            if (!el || typeof fn !== "function") return;
+            this.items.push({ el: el, fn: fn });
+        },
+        kick: function () {
+            var self = this;
+            if (this.raf) return;
+            this.raf = requestAnimationFrame(function () {
+                self.raf = 0;
+                var vh = window.innerHeight || 800;
+                for (var i = 0; i < self.items.length; i++) {
+                    var it = self.items[i];
+                    if (!it.el || !it.el.isConnected) continue;
+                    var r = it.el.getBoundingClientRect();
+                    if (r.bottom < -260 || r.top > vh + 260) continue;   // برّه الشاشة: مفيش شغل
+                    it.fn(r, vh);
+                }
+            });
+        },
+
+        /* ---------- الهيرو: ميل باللمس + الهيرو بيرجع لورا مع السكرول ---------- */
+        hero: function () {
+            var hero = document.getElementById("top");
+            if (!hero) return;
+            if (this.tier === "high") {
+                var tilt = function (e) {
+                    var r = hero.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    var x = (e.clientX - r.left) / r.width - 0.5;
+                    var y = (e.clientY - r.top) / r.height - 0.5;
+                    hero.style.setProperty("--h-ry", (x * 8).toFixed(2) + "deg");
+                    hero.style.setProperty("--h-rx", (-y * 6).toFixed(2) + "deg");
+                };
+                var reset = function () {
+                    hero.style.setProperty("--h-ry", "0deg");
+                    hero.style.setProperty("--h-rx", "0deg");
+                };
+                hero.addEventListener("pointermove", tilt, { passive: true });
+                hero.addEventListener("pointerleave", reset, { passive: true });
+                hero.addEventListener("pointercancel", reset, { passive: true });
+            }
+            this.add(hero, function (r) {
+                var p = r.height ? Math.min(1, Math.max(0, -r.top / r.height)) : 0;
+                hero.style.setProperty("--h-scroll", p.toFixed(3));
+            });
+        },
+
+        /* ---------- كروت المتجر: ميل مع الصباع/الماوس + ميل مع السكرول ---------- */
+        cards: function () {
+            var grid = document.getElementById("productGrid");
+            if (!grid) return;
+            var self = this;
+            var fine = false;
+            try { fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
+            var live = null, pressed = null;
+
+            function set(shell, rx, ry, mx, my, lift) {
+                shell.style.setProperty("--rx", rx.toFixed(2) + "deg");
+                shell.style.setProperty("--ry", ry.toFixed(2) + "deg");
+                shell.style.setProperty("--mx", (mx * 100).toFixed(1) + "%");
+                shell.style.setProperty("--my", (my * 100).toFixed(1) + "%");
+                shell.style.setProperty("--sx", ((0.5 - mx) * 18).toFixed(1) + "px");
+                shell.style.setProperty("--sy", ((0.5 - my) * 12 + 22).toFixed(1) + "px");
+                shell.style.setProperty("--tz", (lift || 0).toFixed(1) + "px");
+                shell.classList.add("is-live");
+            }
+            function clear(shell) {
+                if (!shell) return;
+                shell.classList.remove("is-live");
+                shell.style.setProperty("--rx", "0deg");
+                shell.style.setProperty("--ry", (shell.getAttribute("data-ry") || "0") + "deg");
+                shell.style.setProperty("--tz", "0px");
+                shell.style.setProperty("--mx", "50%");
+                shell.style.setProperty("--my", "50%");
+                shell.style.setProperty("--sx", "0px");
+                shell.style.setProperty("--sy", "14px");
+            }
+            function pick(e) {
+                var t = e.target;
+                return (t && t.closest) ? t.closest(".card-3d") : null;
+            }
+
+            if (this.tier === "high" && fine) {
+                grid.addEventListener("pointermove", function (e) {
+                    var shell = pick(e);
+                    if (shell !== live) { if (live) clear(live); live = shell; }
+                    if (!shell) return;
+                    var r = shell.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    var x = (e.clientX - r.left) / r.width;
+                    var y = (e.clientY - r.top) / r.height;
+                    set(shell, (0.5 - y) * 12, (x - 0.5) * 14, x, y, 14);
+                }, { passive: true });
+                grid.addEventListener("pointerleave", function () { if (live) { clear(live); live = null; } }, { passive: true });
+            } else {
+                /* موبايل: الكارت يميل ناحية الصباع وهو مضغوط */
+                grid.addEventListener("pointerdown", function (e) {
+                    var shell = pick(e);
+                    if (!shell) return;
+                    var r = shell.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    var x = (e.clientX - r.left) / r.width;
+                    var y = (e.clientY - r.top) / r.height;
+                    shell.classList.add("is-press");
+                    set(shell, (0.5 - y) * 9, (x - 0.5) * 10, x, y, 10);
+                    pressed = shell;
+                }, { passive: true });
+                var release = function () {
+                    if (!pressed) return;
+                    pressed.classList.remove("is-press");
+                    clear(pressed);
+                    pressed = null;
+                };
+                window.addEventListener("pointerup", release, { passive: true });
+                window.addEventListener("pointercancel", release, { passive: true });
+                window.addEventListener("scroll", release, { passive: true });
+            }
+
+            /* ميل خفيف مع السكرول: الكارت بيلف حوالين نفسه وهو داخل/طالع */
+            this.add(grid, function (r, vh) {
+                var mid = vh * 0.5;
+                var shells = grid.children;
+                for (var i = 0; i < shells.length; i++) {
+                    var el = shells[i];
+                    if (!el || el.nodeType !== 1 || !el.classList || !el.classList.contains("card-3d")) continue;
+                    if (el === live || el === pressed) continue;
+                    var cr = el.getBoundingClientRect();
+                    var q = ((cr.top + cr.height * 0.5) - mid) / (vh * 0.62);
+                    q = Math.max(-1.15, Math.min(1.15, q));
+                    el.style.setProperty("--rx", (q * 6).toFixed(2) + "deg");
+                    el.style.setProperty("--tz", (-Math.abs(q) * 22).toFixed(1) + "px");
+                }
+            });
+        },
+
+        /* ---------- ستيدج المانيكان: بيلف مع السحب وبيميل مع السكرول ---------- */
+        stage: function () {
+            var stage = document.getElementById("tryonStage");
+            var body = document.getElementById("tryonBody");
+            if (!stage || !body) return;
+            var startX = null;
+            function apply(deg) {
+                body.style.setProperty("--sry", deg.toFixed(2) + "deg");
+                body.style.setProperty("--srx", (Math.abs(deg) * -0.16).toFixed(2) + "deg");
+            }
+            stage.addEventListener("pointerdown", function (e) {
+                startX = e.clientX;
+                body.classList.add("is-drag");
+            }, { passive: true });
+            stage.addEventListener("pointermove", function (e) {
+                if (startX === null) return;
+                var dx = e.clientX - startX;
+                var d = Math.max(-1, Math.min(1, dx / 130));
+                apply(d * 17);
+            }, { passive: true });
+            var end = function () {
+                if (startX === null) return;
+                startX = null;
+                body.classList.remove("is-drag");
+                apply(0);
+            };
+            stage.addEventListener("pointerup", end, { passive: true });
+            stage.addEventListener("pointercancel", end, { passive: true });
+            stage.addEventListener("pointerleave", end, { passive: true });
+
+            this.add(stage, function (r, vh) {
+                if (startX !== null) return;
+                var p = ((r.top + r.height * 0.5) - vh * 0.5) / vh;
+                p = Math.max(-1, Math.min(1, p));
+                apply(p * -6);
+            });
+        },
+
+        /* ---------- LOOKBOOK: كروت بتلف حوالين بعضها مع السحب ---------- */
+        rail: function () {
+            var rail = document.getElementById("lookbookRail");
+            if (!rail) return;
+            var self = this;
+            var apply = function () {
+                var rr = rail.getBoundingClientRect();
+                if (!rr.width) return;
+                var mid = rr.left + rr.width * 0.5;
+                var cards = rail.children;
+                for (var i = 0; i < cards.length; i++) {
+                    var el = cards[i];
+                    if (!el || el.nodeType !== 1) continue;
+                    var r = el.getBoundingClientRect();
+                    var d = ((r.left + r.width * 0.5) - mid) / (rr.width * 0.72);
+                    d = Math.max(-1.4, Math.min(1.4, d));
+                    el.style.setProperty("--lry", (d * -7).toFixed(2) + "deg");
+                    el.style.setProperty("--ltz", (-Math.abs(d) * 18).toFixed(1) + "px");
+                    el.style.setProperty("--lop", (1 - Math.min(0.3, Math.abs(d) * 0.26)).toFixed(2));
+                }
+            };
+            rail.addEventListener("scroll", function () { self.kick(); }, { passive: true });
+            this.add(rail, apply);
+        }
+    };
+
+
+    /* ============================================================
        تشغيل
        ============================================================ */
     function start() {
@@ -2904,6 +3175,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         try { bindFaq(); } catch (e) { console.error("[EXODIA V6] faq", e); }
         try { bindSocial(); } catch (e) { console.error("[EXODIA V6] social", e); }
         try { extraReveals(); } catch (e) { console.error("[EXODIA V6] reveals", e); }
+        try { Depth3D.init(); } catch (e) { console.error("[EXODIA V8] depth", e); }
     }
 
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start);
