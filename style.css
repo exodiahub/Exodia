@@ -1675,7 +1675,9 @@ img.img-ready { opacity: 1; }
     background:
         radial-gradient(120% 80% at 50% 18%, rgba(250, 204, 21, 0.07) 0%, rgba(250, 204, 21, 0) 55%),
         radial-gradient(100% 70% at 50% 100%, #121216 0%, #08080a 58%, #050505 100%);
-    min-height: 430px;
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+    background-color: #050505;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
     touch-action: pan-y;
@@ -1707,15 +1709,44 @@ img.img-ready { opacity: 1; }
 .tryon-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
 .tryon-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
 
-.tryon-svg {
-    width: min(100%, 300px);
-    height: auto;
-    max-height: 430px;
+.tryon-shot {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 50%;
+    background: #050505;
     display: block;
-    transform-origin: 50% 50%;
-    will-change: transform;
+    opacity: 0; transform: scale(1.035);
+    transition: opacity 0.34s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: opacity, transform;
 }
-.tryon-stage.is-turning .tryon-svg { animation: mnTurn 0.42s cubic-bezier(0.45, 0, 0.25, 1); }
+.tryon-shot.is-ready { opacity: 1; transform: scale(1); }
+.tryon-shot-veil {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0) 22%, rgba(5,5,5,0) 74%, rgba(5,5,5,0.72) 100%),
+        radial-gradient(120% 80% at 50% 45%, rgba(250,204,21,0.06) 0%, rgba(250,204,21,0) 62%);
+}
+/* القطعة وهي طايرة من الكارت للمانيكان */
+.tryon-fly {
+    position: fixed; z-index: 1200; pointer-events: none;
+    background-size: cover; background-position: center;
+    border: 1px solid rgba(250,204,21,0.5);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,0,0,0.4);
+    transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease 0.18s;
+    will-change: transform, opacity;
+}
+.tryon-stage.is-landing::after {
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(circle at 50% 46%, rgba(250,204,21,0.28) 0%, rgba(250,204,21,0) 58%);
+    animation: landPulse 0.55s ease forwards;
+}
+@keyframes landPulse { 0% { opacity: 0 } 35% { opacity: 1 } 100% { opacity: 0 } }
+.tryon-note {
+    margin: 0; font-size: 0.74rem; line-height: 1.5; color: #b9b9c0;
+    border-inline-start: 2px solid rgba(250,204,21,0.55); padding-inline-start: 8px;
+}
+.tryon-note[hidden] { display: none !important; }
+.tryon-stage.is-turning .tryon-shot { animation: mnTurn 0.42s cubic-bezier(0.45, 0, 0.25, 1); }
 @keyframes mnTurn {
     0% { transform: scaleX(1) }
     44% { transform: scaleX(0.4) }
@@ -1823,9 +1854,8 @@ img.img-ready { opacity: 1; }
 
 @media (min-width: 860px) {
     .tryon { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 16px; }
-    .tryon-stage { min-height: 640px; }
-    .tryon-panel { padding: 18px; gap: 14px; justify-content: flex-start; }
-    .tryon-svg { height: 100%; width: auto; max-height: 520px; }
+    .tryon-stage { aspect-ratio: 4 / 5; }
+    .tryon-panel { padding: 18px; gap: 14px; justify-content: center; }
     .tryon-caption { font-size: 0.82rem; }
 }
 
@@ -1838,7 +1868,8 @@ img.img-ready { opacity: 1; }
     nav { transition: none !important; }
     nav.is-hidden { transform: none !important; }
     .product-card.card-in { animation: none !important; }
-    .tryon-stage.is-turning .tryon-svg { animation: none !important; }
+    .tryon-stage.is-turning .tryon-shot { animation: none !important; }
+    .tryon-fly { display: none !important; }
     .mn-drape, .mn-garment-img, .mn-ghost { transition: none !important; }
     .ripple { display: none !important; }
     .fly-dot { display: none !important; }

@@ -67,10 +67,9 @@ const ProductsDB = [
            وجسمه والمقاس بس — من غير ما يخترع صورة. */
         side: "",
         back: "",
-        cut: "./mannequin-EXO-001-front.png",
-        cutAr: 0.8178,
-        cutBack: "./mannequin-EXO-001-back.png",
-        cutArBack: 0.81,
+        /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
+        shot: "./tryon-EXO-001-front.jpg",
+        shotBack: "./tryon-EXO-001-back.jpg",
     },
     {
         id: 2,
@@ -81,10 +80,9 @@ const ProductsDB = [
         lowStockText: "متبقي 4 قطع فقط",
         desc: "قطن ثقيل مبطن بقصة أوفرسايز مثالية للشتاء، ينسجم مع هوية EXODIA HUB.",
         img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-002-front.png",
-        cutAr: 0.7311,
-        cutBack: "./mannequin-EXO-002-back.png",
-        cutArBack: 0.7633,
+        /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
+        shot: "./tryon-EXO-002-front.jpg",
+        shotBack: "./tryon-EXO-002-back.jpg",
     },
     {
         id: 3,
@@ -94,11 +92,9 @@ const ProductsDB = [
         price: 680,
         desc: "قصة واسعة بجيوب جانبية عملية وخامة متينة تتحمل الاستخدام اليومي.",
         img: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-003-front.png",
-        cutAr: 0.4667,
-        cutBack: "./mannequin-EXO-003-back.png",
-        cutArBack: 0.4644,
-        cutBox: [358, 242],
+        /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
+        shot: "./tryon-EXO-003-front.jpg",
+        shotBack: "./tryon-EXO-003-back.jpg",
     },
     {
         id: 4,
@@ -109,10 +105,9 @@ const ProductsDB = [
         lowStockText: "متبقي قطعتان فقط",
         desc: "قطن ناعم ثابت اللون بقصة مريحة وعصرية.",
         img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-004-front.png",
-        cutAr: 0.8378,
-        cutBack: "./mannequin-EXO-004-back.png",
-        cutArBack: 0.8411,
+        /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
+        shot: "./tryon-EXO-004-front.jpg",
+        shotBack: "./tryon-EXO-004-back.jpg",
     },
     {
         id: 5,
@@ -122,10 +117,9 @@ const ProductsDB = [
         price: 420,
         desc: "تصميم ستريت وير أسود جريء بخامة عالية الجودة.",
         img: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
-        cut: "./mannequin-EXO-005-front.png",
-        cutAr: 0.8589,
-        cutBack: "./mannequin-EXO-005-back.png",
-        cutArBack: 0.8611,
+        /* صورة القطعة على مانيكان حقيقي — مولّدة بالـ AI من صورة المنتج */
+        shot: "./tryon-EXO-005-front.jpg",
+        shotBack: "./tryon-EXO-005-back.jpg",
     }
 ];
 
@@ -2141,16 +2135,17 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         },
         bind: function () {
             var self = this;
-            var cutImg = $("#mnCut");
-            if (cutImg) {
-                cutImg.addEventListener("error", function () {
-                    /* الملف مش موجود: بنرجع للطريقة القديمة بدل ما نعرض مانيكان عريان */
+            var shot = $("#tryonShot");
+            if (shot) {
+                shot.addEventListener("load", function () { shot.classList.add("is-ready"); });
+                shot.addEventListener("error", function () {
+                    /* صورة المانيكان مش موجودة: بنعرض صورة القطعة نفسها بدل ما القسم يقع */
                     var p = self.product();
                     if (!p) return;
-                    var bad = cutImg.getAttribute("href");
-                    p.__badCut = p.__badCut || {};
-                    if (bad) p.__badCut[bad] = true;
-                    self.paint();
+                    var bad = shot.getAttribute("src");
+                    p.__badShot = p.__badShot || {};
+                    if (bad) p.__badShot[bad] = true;
+                    self.paint(true);
                 });
             }
             if (this.rail) {
@@ -2196,6 +2191,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             this.setView(next);
         },
         select: function (id, silent) {
+            var prev = this.id;
             this.id = Number(id);
             $$(".tryon-thumb").forEach(function (b) {
                 b.classList.toggle("is-active", Number(b.getAttribute("data-try")) === Number(id));
@@ -2205,7 +2201,9 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 this.size = st.selectedSizes[this.id];
                 this.applySizeScale();
             }
-            this.paint();
+            var flying = false;
+            if (!silent && prev !== null && prev !== this.id) flying = this.fly(this.id);
+            this.paint(!flying);
             if (!silent && this.root && !reduced()) {
                 this.root.classList.add("is-pulsing");
                 var self = this;
@@ -2258,100 +2256,72 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var cut = $("#mnCutGroup");
             if (cut) cut.style.transform = "scale(" + s[0] + ")";
         },
-        /* مسار صورة القطعة لكل زاوية */
-        cutUrl: function (p, view) {
-            if (view === "side") return p.cutSide || "";
-            if (view === "back") return p.cutBack || "";
-            return p.cut || "";
+        shotFor: function (p, view) {
+            if (!p) return "";
+            return safeUrl(view === "back" ? (p.shotBack || "") : (p.shot || ""));
         },
-        cutArOf: function (p, view) {
-            if (view === "side") return Number(p.cutArSide) || Number(p.cutAr) || 0.75;
-            if (view === "back") return Number(p.cutArBack) || Number(p.cutAr) || 0.75;
-            return Number(p.cutAr) || 0.75;
-        },
-        /* القطعة كصورة PNG شفافة من موديل AI: بتتحط على الجسم بظل وتدرّج إضاءة */
-        paintCut: function (p, on, view) {
-            var g = $("#mnCutGroup");
-            if (!g) return false;
-            if (!on) { g.setAttribute("opacity", "0"); return false; }
-            var url = safeUrl(this.cutUrl(p, view || "front"));
-            if (!url) { g.setAttribute("opacity", "0"); return false; }
-            var box = p.cutBox || [96, 244];
-            var y = box[0], H = box[1];
-            var ar = this.cutArOf(p, view || "front");
-            var W = Math.round(H * ar * 10) / 10;
-            var x = Math.round((160 - W / 2) * 10) / 10;
-            var cut = $("#mnCut"), maskImg = $("#mnCutMaskImg"), light = $("#mnCutLight"), shadow = $("#mnCutShadow");
-            [cut, maskImg].forEach(function (el) {
-                if (!el) return;
-                el.setAttribute("x", x); el.setAttribute("y", y);
-                el.setAttribute("width", W); el.setAttribute("height", H);
-                if (el.getAttribute("href") !== url) el.setAttribute("href", url);
-            });
-            if (shadow) {
-                shadow.setAttribute("cx", 160);
-                shadow.setAttribute("cy", y + H - 6);
-                shadow.setAttribute("rx", Math.round(W * 0.36));
-                shadow.setAttribute("ry", 10);
-                shadow.setAttribute("opacity", "0.9");
-            }
-            if (light) light.setAttribute("opacity", "1");
-            g.style.transformOrigin = "160px " + y + "px";
-            g.setAttribute("opacity", "1");
-            return true;
-        },
-        paint: function () {
+        /* الصورة المولّدة بالـ AI: القطعة على مانيكان حقيقي */
+        paint: function (instant) {
             var p = this.product();
             if (!p) return;
+            var img = $("#tryonShot"), note = $("#tryonNote");
             var view = this.view;
-            var photo = view === "front" ? p.img : (view === "side" ? p.side : p.back);
-            var img = $("#mnImg-" + view);
-            var shade = $("#mnView-" + view + " .mn-garment-shade");
-            var ghost = $("#mnView-" + view + " .mn-ghost");
-
-            var cutOn = false;
-            var cu = safeUrl(this.cutUrl(p, view));
-            if (cu && !(p.__badCut && p.__badCut[cu])) cutOn = this.paintCut(p, true, view);
-            if (!cutOn) this.paintCut(p, false, view);
-
-            if (cutOn) {
-                if (img) img.setAttribute("opacity", "0");
-                if (shade) shade.setAttribute("opacity", "0");
-                if (ghost) ghost.setAttribute("opacity", "0");
-                if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
-                if (this.caption) {
-                    this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس على المانيكان: <strong>" + this.size + "</strong>، والقطعة مركّبة على الجسم من صورة مفرّغة.";
+            var shot = this.shotFor(p, view);
+            var bad = p.__badShot || {};
+            var useShot = shot && !bad[shot];
+            var src = useShot ? shot : safeUrl(p.img);
+            if (img && src) {
+                if (img.getAttribute("src") !== src) {
+                    img.classList.remove("is-ready");
+                    img.setAttribute("src", src);
                 }
-                return;
+                if (instant || (img.complete && img.naturalWidth)) img.classList.add("is-ready");
+                img.setAttribute("alt", (useShot ? "القطعة على المانيكان — " : "صورة القطعة — ") + (p.title || ""));
             }
-
-            if (photo) {
-                var url = safeUrl(photo);
-                if (img && url) {
-                    if (img.getAttribute("href") !== url) img.setAttribute("href", url);
-                    img.setAttribute("opacity", "1");
-                }
-                if (shade) shade.setAttribute("opacity", "1");
-                if (ghost) ghost.setAttribute("opacity", "0");
-            } else {
-                if (img) img.setAttribute("opacity", "0");
-                if (shade) shade.setAttribute("opacity", "0");
-                if (ghost) ghost.setAttribute("opacity", "1");
+            if (note) {
+                note.hidden = !!useShot;
+                if (!useShot) note.textContent = "صورة القطعة دي على المانيكان لسه بتتجهز. اللي شايفه دلوقتي هو صورة القطعة نفسها، وهنبدلها بالصورة الكاملة أول ما تجهز.";
             }
-
+            if (this.tag) this.tag.textContent = VIEW_TAG[view] || "FRONT / 01";
             if (this.addBtn) this.addBtn.textContent = "أضف للسلة — " + p.price + " ج.م";
-
             if (this.caption) {
-                var head = "<strong>" + esc(p.title) + "</strong>";
-                var sizeLine = "المقاس على المانيكان: <strong>" + this.size + "</strong>";
-                if (photo) {
-                    this.caption.innerHTML = head + " — " + sizeLine + "، وده شكلها " + VIEW_AR[view] + ".";
-                } else {
-                    this.caption.innerHTML = head + " — " + sizeLine + ". " +
-                        '<span class="cap-note">صورة القطعة ' + VIEW_AR[view] + " لسه مش مضافة، " +
-                        "فالمانيكان بيوريك الجسم والمقاس بس — الصور الكاملة في المتجر.</span>";
-                }
+                this.caption.innerHTML = "<strong>" + esc(p.title) + "</strong> — المقاس المختار: <strong>" + esc(this.size) +
+                    "</strong>، والمانيكان لابس مقاس L.";
             }
+        },
+        /* القطعة بتطير من الكارت على المانيكان */
+        fly: function (id) {
+            var btn = document.querySelector('.tryon-thumb[data-try="' + Number(id) + '"]');
+            var stage = this.stage;
+            if (!btn || !stage || reduced()) return false;
+            var thumb = btn.querySelector("img");
+            if (!thumb || !thumb.getAttribute("src")) return false;
+            var from = thumb.getBoundingClientRect();
+            var to = stage.getBoundingClientRect();
+            if (!from.width || !to.width) return false;
+            var el = document.createElement("div");
+            el.className = "tryon-fly";
+            el.style.backgroundImage = 'url("' + (thumb.currentSrc || thumb.src) + '")';
+            el.style.left = from.left + "px";
+            el.style.top = from.top + "px";
+            el.style.width = from.width + "px";
+            el.style.height = from.height + "px";
+            document.body.appendChild(el);
+            stage.classList.add("is-landing");
+            var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+            var dy = (to.top + to.height * 0.42) - (from.top + from.height / 2);
+            var sc = Math.min(to.width / from.width, to.height / from.height) * 0.9;
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    el.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sc + ")";
+                    el.style.opacity = "0";
+                });
+            });
+            setTimeout(function () {
+                if (el.parentNode) el.parentNode.removeChild(el);
+                stage.classList.remove("is-landing");
+            }, 640);
+            return true;
         },
         addToCart: function () {
             if (this.id === null) return;
