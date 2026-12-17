@@ -539,6 +539,30 @@ var Cloud = {
     await this.pull();
     return true;
   },
+  signInGoogle:async function(){
+    await this.init();
+    if (!this.auth) throw new Error('firebase-not-ready');
+    var provider = new this.mods.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await this.mods.auth.signInWithPopup(this.auth, provider);
+      await this.pull();
+      return true;
+    } catch(e){
+      var code = (e && e.code) || '';
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+        await this.mods.auth.signInWithRedirect(this.auth, provider);
+        return true;
+      }
+      throw e;
+    }
+  },
+  redirectResult:async function(){
+    if (!this.auth) return null;
+    try { var r = await this.mods.auth.getRedirectResult(this.auth); if (r && r.user) { await this.pull(); return r.user; } }
+    catch(e){ state.cloudErr = (e && e.code) ? e.code : String(e); }
+    return null;
+  },
   signOut:async function(){
     if (this.auth) { try { await this.mods.auth.signOut(this.auth); } catch(e){} }
     this.user = null; state.cloudUser = null;
@@ -735,12 +759,14 @@ function render(){
 /* ---------- نظرة عامة ---------- */
 function viewHome(){
   var st = computeStats();
+  var loginHtml = LoginCard.html();
   var low = lowStockList();
   var maxDay = Math.max.apply(null, st.days.map(function(d){ return d.v; }).concat([1]));
   var an = state.analytics || {};
   var addTotal = 0;
   Object.keys(an.addToCarts || {}).forEach(function(k){ addTotal += Number(an.addToCarts[k])||0; });
   var h = '';
+  h += loginHtml;
 
   if (state.mode !== 'cloud') {
     h += '<div class="card" style="border-color:rgba(245,158,11,.3);background:linear-gradient(150deg,rgba(245,158,11,.08),var(--card) 65%)">' +
@@ -1560,6 +1586,54 @@ var Settings = {
   },
   firebaseSheet:function(){ FirebaseUI.open(); }
 };
+/* ---------- تسجيل الدخول من جوّه اللوحة ---------- */
+var LoginCard = {
+  msg:function(t){ var el=document.getElementById('lgMsg'); if(el) el.innerHTML = t ? esc(t) : ''; },
+  errText:function(e){
+    var c = (e && e.code) || '';
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'الإيميل أو الباسورد غلط.';
+    if (c === 'auth/unauthorized-domain') return 'الدومين مش مصرّح بيه في Firebase — Authentication → Settings → Authorized domains ضيف exodiahub.github.io.';
+    if (c === 'auth/operation-not-allowed') return 'الدخول بجوجل مش مفعّل — Authentication → Sign-in method → Google → Enable.';
+    if (c === 'auth/network-request-failed') return 'النت قطع، جرب تاني.';
+    if (c === 'auth/too-many-requests') return 'محاولات كتير، استنى شوية.';
+    return 'مش عارف أدخّلك: ' + ((e && e.message) || c || 'خطأ');
+  },
+  html:function(){
+    if (state.mode === 'cloud') return '';
+    return '<div class="card" style="margin-bottom:14px;border-color:rgba(250,204,21,.35)">' +
+      '<div style="font-size:13px;font-weight:900;margin-bottom:3px">تسجيل الدخول</div>' +
+      '<div class="tiny mut" style="line-height:1.7;margin-bottom:11px">سجّل دخولك عشان الطلبات والمنتجات تتزامن مع السحابة وتظهر هنا.</div>' +
+      '<div class="fld"><label>الإيميل</label><input id="lgEmail" class="inp" type="email" dir="ltr" style="text-align:start" autocomplete="username"></div>' +
+      '<div class="fld"><label>الباسورد</label><input id="lgPass" class="inp" type="password" dir="ltr" style="text-align:start" autocomplete="current-password"></div>' +
+      '<button class="btn" type="button" onclick="LoginCard.email()">دخول</button>' +
+      '<div class="hr"></div>' +
+      '<button class="btn ghost" type="button" onclick="LoginCard.google()">الدخول بحساب جوجل</button>' +
+      '<div id="lgMsg" class="hint"></div>' +
+      '</div>';
+  },
+  email:async function(){
+    var e = (document.getElementById('lgEmail').value||'').trim();
+    var p = document.getElementById('lgPass').value||'';
+    if (!e || !p) return this.msg('اكتب الإيميل والباسورد.');
+    this.msg('بيدخل...');
+    try {
+      await Cloud.signIn(e, p);
+      await Cloud.pull();
+      this.msg('');
+      render(); toast('تم الدخول');
+    } catch(err){ this.msg(this.errText(err)); }
+  },
+  google:async function(){
+    this.msg('بيفتح جوجل...');
+    try {
+      await Cloud.signInGoogle();
+      await Cloud.pull();
+      this.msg('');
+      render(); toast('تم الدخول');
+    } catch(err){ this.msg(this.errText(err)); }
+  }
+};
+
 /* ---------- إعداد Firebase ---------- */
 var FirebaseUI = {
   open:function(){
