@@ -5151,6 +5151,14 @@ const Cart = {
     save: () => localStorage.setItem("exodia_cart", JSON.stringify(State.cart)),
     applyPromo: () => {
         const code = (document.getElementById("promoInput").value || "").trim().toUpperCase();
+        const custom = (window.EXO_COUPONS || []).filter(function (c) { return c.code === code; })[0];
+        if (custom && custom.pct > 0) {
+            State.promoRate = custom.pct / 100;
+            State.promoCode = code;
+            UI.showToast("تم تطبيق خصم " + custom.pct + "%!");
+            Cart.updateUI();
+            return;
+        }
         if (code === "EXODIA15") { State.promoRate = 0.15; State.promoCode = code; UI.showToast("تم تطبيق خصم 15%!"); }
         else if (code === "EXODIA10" || code === "BUNDLE10" || code === "WELCOME10") { State.promoRate = 0.1; State.promoCode = code; UI.showToast(code === "WELCOME10" ? "تم تطبيق خصم أول زيارة 10%!" : "تم تطبيق خصم 10%!"); }
         else { State.promoRate = 0; State.promoCode = ""; UI.showToast("كود الخصم غير صحيح."); }
@@ -8268,7 +8276,7 @@ var EXO9 = (function () {
         var obj = null;
         try { obj = JSON.parse(raw); } catch (e) { obj = null; }
         if (!obj || !obj.code) return;
-        if (obj.rate !== 0.1 && obj.rate !== 0.15) return;
+        if (!(obj.rate > 0 && obj.rate <= 0.9)) return;
         State.promoRate = obj.rate;
         State.promoCode = obj.code;
         var input = $("promoInput");
@@ -9759,6 +9767,57 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
         }
     };
     window.addEventListener("load", function () { setTimeout(paint, 1200); });
+})();
+</script>
+<script>
+/* ===== EXODIA — كوبونات الإدارة + تتبع السلة المتروكة ===== */
+(function () {
+    var CK = 'exodia_coupons_v1';
+    function readLocal() {
+        try { var a = JSON.parse(localStorage.getItem(CK) || '[]'); return Array.isArray(a) ? a : []; }
+        catch (e) { return []; }
+    }
+    window.EXO_COUPONS = readLocal();
+    function fetchCoupons() {
+        var url = 'https://firestore.googleapis.com/v1/projects/exodiahub1/databases/(default)/documents/config/store?key=AIzaSyCsaM-bZzvWc68fok5f9H6vyXtc4TmxTYQ';
+        fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            if (!j || !j.fields || !j.fields.coupons) return;
+            var vals = (j.fields.coupons.arrayValue && j.fields.coupons.arrayValue.values) || [];
+            var out = [];
+            vals.forEach(function (v) {
+                var f = (v.mapValue && v.mapValue.fields) || {};
+                var code = f.code && f.code.stringValue;
+                var pct = f.pct ? Number(f.pct.integerValue || f.pct.doubleValue || 0) : 0;
+                if (code && pct > 0) out.push({ code: String(code).toUpperCase(), pct: pct });
+            });
+            if (out.length) {
+                window.EXO_COUPONS = out;
+                try { localStorage.setItem(CK, JSON.stringify(out)); } catch (e) {}
+            }
+        }).catch(function () {});
+    }
+    try { fetchCoupons(); } catch (e) {}
+})();
+
+(function () {
+    var sent = {};
+    function cartSig() {
+        try {
+            var c = JSON.parse(localStorage.getItem('exodia_cart') || '[]');
+            if (!c || !c.length) return '';
+            return c.map(function (i) { return i.id + ':' + i.size + ':' + i.qty; }).join('|');
+        } catch (e) { return ''; }
+    }
+    function fire() {
+        var sig = cartSig();
+        if (!sig || sent[sig]) return;
+        sent[sig] = 1;
+        try { exoHit('cart'); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') fire();
+    });
+    window.addEventListener('pagehide', fire);
 })();
 </script>
 </body>
