@@ -155,6 +155,70 @@ html.embedded body{padding:0}
 @media (prefers-reduced-motion:reduce){
   #gate button,.on #enter{animation:none!important;box-shadow:0 0 18px rgba(250,204,21,.35)!important}
 }
+
+/* ===== شاشة الدخول الفخمة: خط البرق + إطار النار ===== */
+.gw{gap:1.15rem}
+.gw .brandline{
+  font-family:'Cinzel','Trajan Pro',Georgia,'Times New Roman',serif;
+  font-size:clamp(1.1rem,5.2vw,1.85rem);
+  font-weight:700;letter-spacing:.44em;padding-inline-start:.44em;
+  background:linear-gradient(180deg,#ffffff 0%,#fff4cf 38%,#e6c169 62%,#fffdf5 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 16px rgba(255,205,90,.45)) drop-shadow(0 0 40px rgba(255,150,20,.22));
+}
+.gw .bolt{position:relative;display:block;width:min(80vw,360px);height:16px}
+.gw .bolt::before,.gw .bolt::after{
+  content:"";position:absolute;top:50%;height:1px;width:calc(50% - 18px);transform:translateY(-50%);
+  background:linear-gradient(90deg,rgba(255,205,90,0),#ffd977 60%,#fff8dc 100%);
+  box-shadow:0 0 8px rgba(255,200,70,.9),0 0 22px rgba(255,150,20,.5);
+}
+.gw .bolt::before{left:0}
+.gw .bolt::after{right:0;transform:translateY(-50%) scaleX(-1)}
+.gw .bolt i{
+  position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;
+  transform:rotate(45deg);
+  background:linear-gradient(135deg,#fffbe6,#ffd35c 55%,#ff9d00);
+  box-shadow:0 0 12px rgba(255,215,100,.95),0 0 30px rgba(255,150,20,.6);
+  animation:boltPulse 2.8s ease-in-out infinite;
+}
+@keyframes boltPulse{
+  0%,100%{opacity:.82;box-shadow:0 0 10px rgba(255,215,100,.8),0 0 22px rgba(255,150,20,.45)}
+  50%{opacity:1;box-shadow:0 0 20px rgba(255,240,170,1),0 0 48px rgba(255,150,20,.75)}
+}
+#gate #start{
+  font-size:.82rem;font-weight:800;letter-spacing:.34em;padding-inline-start:.34em;
+  text-transform:uppercase;line-height:1;
+  padding:1.05rem 2.2rem;
+  border-width:1px;
+  border-radius:2px;
+  text-shadow:0 0 14px rgba(255,210,110,.75),0 0 34px rgba(255,150,20,.45)!important;
+  box-shadow:0 0 30px rgba(255,170,30,.30),0 0 70px rgba(255,110,0,.18),inset 0 0 28px rgba(255,150,0,.12);
+}
+#gate #start::before{
+  content:"";position:absolute;inset:-1px;border-radius:2px;pointer-events:none;
+  background:radial-gradient(120% 200% at 50% 118%,rgba(255,170,0,.20),rgba(255,80,0,0) 62%);
+  filter:blur(6px);
+  animation:boltPulse 3.4s ease-in-out infinite;
+}
+#gate #start::after{
+  content:"";position:absolute;inset:-20px -16px -24px;border-radius:8px;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(40% 66% at 14% 102%,rgba(255,140,0,.80),transparent 68%),
+    radial-gradient(34% 80% at 32% 108%,rgba(255,220,90,.70),transparent 70%),
+    radial-gradient(50% 78% at 52% 110%,rgba(255,200,50,.85),transparent 72%),
+    radial-gradient(34% 80% at 70% 108%,rgba(255,210,80,.65),transparent 70%),
+    radial-gradient(40% 66% at 88% 102%,rgba(255,110,0,.75),transparent 68%);
+  filter:blur(11px);
+  animation:flameFlicker 1.9s ease-in-out infinite alternate;
+}
+@keyframes flameFlicker{
+  0%{opacity:.55;transform:translateY(2px) scaleX(.97)}
+  45%{opacity:1;transform:translateY(-3px) scaleX(1.03)}
+  100%{opacity:.7;transform:translateY(1px) scaleX(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .gw .bolt i,#gate #start::before,#gate #start::after{animation:none}
+}
 </style>
 </head>
 <body>
@@ -168,7 +232,7 @@ html.embedded body{padding:0}
  <div class="fx sweep"><i></i></div><div class="fx spec"><i></i></div><div class="eye"></div><div class="flare"></div><i class="dot"></i><svg class="rg r1" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.55)" stroke-width=".28"/></svg><svg class="rg r2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(200,215,245,.4)" stroke-width=".3" stroke-dasharray="7 3 1 3"/></svg><svg class="rg r3" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44.5" fill="none" stroke="rgba(220,230,255,.5)" stroke-width="1.1" stroke-linecap="round" stroke-dasharray=".25 2.1"/></svg><svg class="rg r4" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs><path d="M9.3 26.5 A47 47 0 0 1 50 3" fill="none" stroke="url(#cg)" stroke-width=".7" stroke-linecap="round"/><circle cx="50" cy="3" r=".9" fill="#fff"/></svg><svg class="rg rp" style="--d:0s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><svg class="rg rp" style="--d:2.2s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><b class="sp" style="left:17%;top:21%;--d:0s"></b><b class="sp" style="left:80.5%;top:37.5%;--d:1.8s"></b><b class="sp" style="left:49%;top:65%;--d:3.3s"></b><b class="sp" style="left:60%;top:28%;--d:4.6s"></b>
 </div></div>
 <button id="enter" type="button">ادخل الموقع</button>
-<div id="gate"><div class="gw"><span>EXODIA HUB</span><button id="start" type="button">اضغط للدخول</button></div></div>
+<div id="gate"><div class="gw"><span class="brandline">EXODIA HUB</span><div class="bolt" aria-hidden="true"><i></i></div><button id="start" type="button">TAP TO ENTER</button></div></div>
 <div id="out"></div>
 <script>
 try{if(window.parent&&window.parent!==window)document.documentElement.classList.add("embedded")}catch(e){}
