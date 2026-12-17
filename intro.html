@@ -118,6 +118,43 @@ html.embedded body{padding:0}
 @keyframes exoRing{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.045);opacity:1}}
 @keyframes exoPing{0%{transform:scale(.97);opacity:.85}70%{opacity:0}100%{transform:scale(1.16);opacity:0}}
 @media (prefers-reduced-motion:reduce){#enter::before,#enter::after{animation:none}#enter::after{display:none}}
+
+/* 🔥 نار صفرا على زرّي الدخول + تغيير اللون عند الضغط */
+#gate button{
+  border-color:rgba(250,204,21,.6)!important;
+  color:#fff!important;
+  text-shadow:0 0 12px rgba(250,204,21,.45);
+  background-image:radial-gradient(120% 190% at 50% 118%,rgba(255,196,0,.42),rgba(255,96,0,.16) 46%,rgba(255,96,0,0) 72%);
+  background-repeat:no-repeat;
+  animation:exoFire 2.4s ease-in-out infinite;
+  transition:background-color .28s,color .28s,border-color .28s,text-shadow .28s;
+}
+#enter{
+  border-color:rgba(250,204,21,.6)!important;
+  color:#fff!important;
+  text-shadow:0 0 12px rgba(250,204,21,.45);
+  background-image:radial-gradient(120% 190% at 50% 118%,rgba(255,196,0,.38),rgba(255,96,0,.14) 46%,rgba(255,96,0,0) 72%);
+  background-repeat:no-repeat;
+}
+.on #enter{animation:rise 1.2s ease 7s forwards,exoFire 2.4s ease-in-out 8s infinite}
+.leaving #enter{animation:none;opacity:0;transition:opacity .3s}
+#enter::before{border-color:rgba(250,204,21,.55)}
+#enter::after{border-color:#ffc400}
+@keyframes exoFire{
+  0%,100%{box-shadow:0 0 14px rgba(250,204,21,.25),0 0 30px rgba(255,120,0,.12);filter:brightness(1)}
+  38%{box-shadow:0 0 28px rgba(250,204,21,.58),0 0 66px rgba(255,110,0,.30);filter:brightness(1.14)}
+  58%{box-shadow:0 0 18px rgba(250,204,21,.34),0 0 40px rgba(255,150,0,.17);filter:brightness(1.03)}
+  76%{box-shadow:0 0 32px rgba(250,204,21,.62),0 0 74px rgba(255,90,0,.32);filter:brightness(1.18)}
+}
+#gate button:active,#gate button.tapped,#enter:active,#enter.tapped{
+  background-color:#facc15!important;background-image:none!important;
+  color:#0a0a0a!important;border-color:#fff6c9!important;text-shadow:none!important;
+  box-shadow:0 0 36px rgba(250,204,21,.90),0 0 84px rgba(255,120,0,.50)!important;
+  filter:none!important;animation:none!important;
+}
+@media (prefers-reduced-motion:reduce){
+  #gate button,.on #enter{animation:none!important;box-shadow:0 0 18px rgba(250,204,21,.35)!important}
+}
 </style>
 </head>
 <body>
@@ -184,6 +221,12 @@ function exoNotify(){try{if(window.parent&&window.parent!==window)window.parent.
 $("enter").addEventListener("click",()=>{clearTimeout(autoEnter);document.body.classList.add("leaving");exoNotify();const sn=$("snd"),f=setInterval(()=>{sn.volume=Math.max(0,sn.volume-.1);if(sn.volume<=0)clearInterval(f)},100);setTimeout(()=>{if(SITE_URL)location.href=SITE_URL},1300)});
 addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.clientX/innerWidth-.5)*14}px,${-(e.clientY/innerHeight-.5)*8}px)`;
  if(t0&&performance.now()-t0>7000&&LRC){const r=LRC,s=document.querySelector(".spec");s.firstChild.style.transform=`translate(${e.clientX-r.left-r.width*.275}px,${e.clientY-r.top-r.height*.275}px)`;s.style.opacity=.9}});
+
+/* لما يدوس على الزر لونه يبقى أصفر فورًا */
+["start","enter"].forEach(function(id){
+  var b=document.getElementById(id);
+  if(b) b.addEventListener("click",function(){b.classList.add("tapped")},{passive:true});
+});
 </script>
 </body>
 </html>
