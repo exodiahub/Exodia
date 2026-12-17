@@ -3519,6 +3519,7 @@ html.d3-off .card-tilt { transform: none; }
           <button type="button" class="filter-btn active" onclick="Store.filter('all', this)">الكل</button>
           <button type="button" class="filter-btn" onclick="Store.filter('winter', this)">شتوي</button>
           <button type="button" class="filter-btn" onclick="Store.filter('summer', this)">صيفي</button>
+          <button type="button" class="filter-btn" onclick="Store.filter('both', this)">صيفي وشتوي</button>
         </div>
 
         <div class="shop-toolbar">
@@ -4322,6 +4323,77 @@ const SHIPPING_RATES = {
     "محافظات الوجه البحري": 70,
     "محافظات الصعيد": 80
 };
+
+
+/* ============================================================
+   المنتجات بتيجي من فايربيز (لوحة الإدارة) — ولو مفيش، بنسيب اللي في الكود
+   ============================================================ */
+function exoFsToJs(v) {
+    if (!v || typeof v !== "object") return null;
+    if ("stringValue" in v) return v.stringValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return Number(v.doubleValue);
+    if ("booleanValue" in v) return !!v.booleanValue;
+    if ("nullValue" in v) return null;
+    if ("timestampValue" in v) return v.timestampValue;
+    if ("arrayValue" in v) return (v.arrayValue.values || []).map(exoFsToJs);
+    if ("mapValue" in v) {
+        var o = {}, f = v.mapValue.fields || {};
+        Object.keys(f).forEach(function (k) { o[k] = exoFsToJs(f[k]); });
+        return o;
+    }
+    return null;
+}
+
+function exoLoadProducts() {
+    var url = "https://firestore.googleapis.com/v1/projects/exodiahub1/databases/(default)/documents/products"
+        + "?key=AIzaSyCsaM-bZzvWc68fok5f9H6vyXtc4TmxTYQ&pageSize=100";
+    return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !Array.isArray(j.documents) || !j.documents.length) return;
+        var list = j.documents.map(function (d) {
+            var f = d.fields || {}, o = {};
+            Object.keys(f).forEach(function (k) { o[k] = exoFsToJs(f[k]); });
+            if (!o.id) o.id = Number(String(d.name).split("/").pop()) || 0;
+            return o;
+        }).filter(function (p) { return p && p.title; });
+        if (!list.length) return;
+
+        var old = {};
+        ProductsDB.forEach(function (p) { old[String(p.id)] = p; });
+
+        var normalized = list.map(function (p) {
+            var id = Number(p.id) || 0;
+            var base = old[String(id)] || null;
+            var gal = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
+            if (!gal.length && base && Array.isArray(base.gallery)) gal = base.gallery.slice();
+            var img = p.img || (gal.length ? gal[0] : "") || (base ? base.img : "");
+            if (gal.length && gal.indexOf(img) === -1) gal.unshift(img);
+            return {
+                id: id,
+                title: p.title,
+                season: p.season === "winter" ? "winter" : "summer",
+                seasonLabel: p.seasonLabel || (p.season === "winter" ? "شتوي" : "صيفي"),
+                price: Number(p.price) || 0,
+                lowStockText: p.lowStockText || "",
+                desc: p.desc || (base ? base.desc : ""),
+                img: img,
+                gallery: gal,
+                stock: (p.stock && typeof p.stock === "object") ? p.stock : {},
+                soldOut: Array.isArray(p.soldOut) ? p.soldOut : [],
+                cat: p.cat || (base ? base.cat : ""),
+                sold: Number(p.sold) || 0,
+                remaining: (typeof p.remaining === "number") ? p.remaining : null,
+                oldPrice: Number(p.oldPrice) || 0,
+                createdAt: Number(p.createdAt) || 0
+            };
+        }).sort(function (a, b) { return a.id - b.id; });
+
+        ProductsDB.length = 0;
+        normalized.forEach(function (p) { ProductsDB.push(p); });
+        try { if (window.Store && Store.render) Store.render(); } catch (e) {}
+        try { if (window.Cart && Cart.render) Cart.render(); } catch (e) {}
+    }).catch(function () {});
+}
 
 const ProductsDB = [
     {
@@ -5547,6 +5619,7 @@ document.addEventListener("DOMContentLoaded", () => {
     boot("analytics", () => Analytics.trackVisit());
     boot("wishBadge", () => UI.updateWishBadge());
     boot("store", () => Store.render());
+    boot("products", () => exoLoadProducts());
     boot("fit", () => FitCalc.update());
     boot("cart", () => Cart.updateUI());
     boot("dashboard", () => UI.updateDashboard());
@@ -5604,6 +5677,14 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
     window.__EXODIA_V5__ = true;
 
     var SIZES = ["S", "M", "L", "XL"];
+    /* البناطيل بمقاسات أرقام، والباقي حروف */
+    function sizesFor(p) {
+        var cat = "";
+        try { cat = (typeof catOf === "function") ? catOf(p) : (p && p.cat); } catch (e) { cat = p && p.cat; }
+        if (cat === "pants") return ["30", "32", "34", "36"];
+        return SIZES;
+    }
+    window.exoSizesFor = sizesFor;
     var LS_RECENT = "exodia_recent_views";
     var LS_NOTE = "exodia_order_note";
 
@@ -5707,7 +5788,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             }
             var chips = document.getElementById("advSizes");
             if (chips) {
-                chips.innerHTML = SIZES.map(function (s) {
+                chips.innerHTML = SIZES.concat(["30", "32", "34", "36"]).map(function (s) {
                     return '<button type="button" class="size-chip" data-size="' + s + '" onclick="ShopUI.setSize(\'' + s + '\')">' + s + "</button>";
                 }).join("");
             }
@@ -5774,7 +5855,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         },
 
         matches: function (p) {
-            if (State.currentFilter !== "all" && p.season !== State.currentFilter) return false;
+            if (State.currentFilter !== "all" && p.season !== State.currentFilter && p.season !== "both") return false;
             if (State.searchQuery && String(p.title || "").toLowerCase().indexOf(State.searchQuery) === -1) return false;
             if (this.max !== null && (Number(p.price) || 0) > this.max) return false;
             if (this.size && Array.isArray(p.soldOut) && p.soldOut.indexOf(this.size) > -1) return false;
@@ -5786,7 +5867,11 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             if (this.sort === "price-asc") return copy.sort(function (a, b) { return (Number(a.price) || 0) - (Number(b.price) || 0); });
             if (this.sort === "price-desc") return copy.sort(function (a, b) { return (Number(b.price) || 0) - (Number(a.price) || 0); });
             if (this.sort === "name") return copy.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "ar"); });
-            return copy;
+            /* الافتراضي: الأكثر طلبًا فوق */
+            return copy.sort(function (a, b) {
+                var d = (Number(b.sold) || 0) - (Number(a.sold) || 0);
+                return d !== 0 ? d : (Number(a.id) || 0) - (Number(b.id) || 0);
+            });
         }
     };
     window.ShopUI = ShopUI;
@@ -5803,6 +5888,9 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 '<div class="product-image">' +
                     exoPic(p.img, p.title, 'loading="lazy" data-zoom="' + imgUrl + '" width="600" height="800" onerror="this.onerror=null;this.src=this.src.replace(/\\.png\\.png$/,\'.png\');"') +
                     '<span class="season-badge">' + esc(p.seasonLabel || "") + '</span>' +
+                    ((Number(p.createdAt) || 0) && (Date.now() - Number(p.createdAt)) < 7 * 86400000 ? '<span class="season-badge" style="top:auto;bottom:52px;background:#facc15;color:#000">جديد</span>' : "") +
+                    ((typeof p.remaining === "number" && p.remaining > 0) ? '<span class="low-stock-badge" style="top:auto;bottom:14px">متبقي ' + p.remaining + ' قطعة</span>' : "") +
+                    ((typeof p.remaining === "number" && p.remaining === 0) ? '<span class="low-stock-badge" style="top:auto;bottom:14px;background:#ef4444;color:#fff">خلص</span>' : "") +
                     (p.lowStockText ? '<span class="low-stock-badge">' + esc(p.lowStockText) + "</span>" : "") +
                     '<button type="button" class="wish-floating-btn ' + (isWished ? "active" : "") + '" onclick="UI.toggleWishlist(' + pid + ')" aria-label="المفضلة">' +
                         '<svg class="ic" aria-hidden="true"><use href="#i-heart' + (isWished ? "-solid" : "") + '"/></svg>' +
@@ -5812,10 +5900,13 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                     "<div>" +
                         '<div class="product-code">EXO-00' + pid + "</div>" +
                         '<h3 class="product-title product-title--link" onclick="QuickView.open(' + pid + ')">' + esc(p.title) + "</h3>" +
-                        '<div class="product-price">' + esc(p.price) + " ج.م</div>" +
+                        '<div class="product-price">' + esc(p.price) + " ج.م" +
+                            ((Number(p.oldPrice) || 0) > (Number(p.price) || 0) ? ' <s style="opacity:.55;font-size:.8em;margin-inline-start:6px">' + esc(p.oldPrice) + ' ج.م</s>' +
+                              ' <span style="color:#facc15;font-size:.72em;font-weight:900">خصم ' + Math.round((1 - (Number(p.price) / Number(p.oldPrice))) * 100) + '%</span>' : "") +
+                        "</div>" +
                         '<div class="active-size-label' + (chosenSize ? "" : " is-empty") + '">' + (chosenSize ? "المقاس: <strong>" + esc(chosenSize) + "</strong>" : "اختار مقاسك") + "</div>" +
                         '<div class="sizes">' +
-                            SIZES.map(function (s) {
+                            sizesFor(p).map(function (s) {
                                 var off = soldOut.indexOf(s) > -1;
                                 return '<button type="button" class="size-btn ' + (chosenSize === s ? "selected" : "") + (off ? " is-off" : "") + '"' +
                                     (off ? " disabled title=\"المقاس ده خلص\"" : "") +
@@ -5826,6 +5917,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                     '<div class="card-btns">' +
                         '<button type="button" class="btn-add-cart' + (chosenSize ? "" : " is-locked") + '" onclick="Cart.addFromCard(' + pid + ', this)"' + (chosenSize ? "" : ' aria-disabled="true"') + '>أضف للسلة</button>' +
                         '<button type="button" class="btn-eye" onclick="QuickView.open(' + pid + ')" title="معاينة سريعة" aria-label="معاينة سريعة"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>' +
+                        '<button type="button" class="exo-cmp-btn" data-cmp="' + pid + '" onclick="Compare.toggle(' + pid + ')" title="قارن" aria-label="قارن">⇄</button>' +
                         '<a class="btn-wa" data-wa-product="' + pid + '" href="' + esc(exoProductWaUrl(p)) + '" target="_blank" rel="noopener" onclick="EXO9.trackWaProduct(' + pid + ')" title="اطلب ' + esc(p.title) + ' على واتساب" aria-label="اطلب ' + esc(p.title) + ' على واتساب"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>' +
                     "</div>" +
                 "</div>" +
@@ -5973,7 +6065,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                             '<button type="button" class="qv__link qv__link--inline" onclick="UI.openModal(\'sizeGuideModal\')">جدول المقاسات</button>' +
                         "</div>" +
                         '<div class="qv__sizes">' +
-                            SIZES.map(function (s) {
+                            sizesFor(p).map(function (s) {
                                 var off = soldOut.indexOf(s) > -1;
                                 return '<button type="button" class="size-btn ' + (chosen === s ? "selected" : "") + (off ? " is-off" : "") + '"' +
                                     (off ? " disabled" : "") +
@@ -9556,7 +9648,118 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
 .exochat-bubble .exochat-cta:hover{background:#ffe14d}
 .exochat-bubble .exochat-cta svg{width:19px;height:19px;fill:#000;flex:0 0 auto}
 .exochat-bubble .exochat-cta span{line-height:1}
+
+/* ---------- المقارنة بين قطعتين ---------- */
+.exo-cmp-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(232,235,239,.25);background:none;color:#cfcfd6;font-size:15px;line-height:1;cursor:pointer;border-radius:8px}
+.exo-cmp-btn.on{border-color:#facc15;color:#facc15;background:rgba(250,204,21,.12)}
+.exo-cmp-bar{position:fixed;left:0;right:0;bottom:0;z-index:1600;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:rgba(8,8,10,.97);border-top:1px solid rgba(250,204,21,.45)}
+.exo-cmp-bar.on{display:flex}
+.exo-cmp-bar .t{font-size:.84rem;color:#fff;font-weight:800}
+.exo-cmp-bar .t b{color:#facc15}
+.exo-cmp-bar .b{display:flex;gap:8px}
+.exo-cmp-bar button{font:inherit;font-size:.8rem;font-weight:900;padding:9px 14px;border:1px solid rgba(250,204,21,.5);background:none;color:#facc15;cursor:pointer}
+.exo-cmp-bar button.go{background:#facc15;color:#000;border-color:#facc15}
+.exo-cmp-bar button.go[disabled]{opacity:.45;cursor:not-allowed}
+.exo-cmp-ov{position:fixed;inset:0;z-index:9500;display:none;background:rgba(0,0,0,.92);overflow:auto;padding:18px 14px 40px}
+.exo-cmp-ov.on{display:block}
+.exo-cmp-card{max-width:760px;margin:0 auto;background:#0b0b0d;border:1px solid rgba(250,204,21,.3);padding:16px}
+.exo-cmp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.exo-cmp-head b{color:#facc15;font-size:.95rem}
+.exo-cmp-head button{background:none;border:1px solid #333;color:#fff;width:32px;height:32px;font-size:16px;cursor:pointer}
+.exo-cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.exo-cmp-grid figure{margin:0;text-align:center}
+.exo-cmp-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #1c1c22}
+.exo-cmp-grid figcaption{font-size:.78rem;font-weight:800;margin-top:6px;color:#fff}
+.exo-cmp-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #16161b;font-size:.84rem;color:#c9c9d1}
+.exo-cmp-row span:first-child{color:#8d8d96;font-weight:800}
+.exo-cmp-row .v{text-align:end;flex:1}
 </style>
 
+
+<script>
+/* ===== المقارنة بين قطعتين ===== */
+(function () {
+    var MAX = 2;
+    var bar, ov;
+
+    function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+
+    function build() {
+        if (bar) return;
+        bar = el('<div class="exo-cmp-bar"><div class="t">اخترت <b class="n">0</b> قطعة</div>' +
+            '<div class="b"><button type="button" class="clear">مسح</button>' +
+            '<button type="button" class="go" disabled>قارن</button></div></div>');
+        document.body.appendChild(bar);
+        bar.querySelector(".clear").addEventListener("click", function () { Compare.clear(); });
+        bar.querySelector(".go").addEventListener("click", function () { Compare.open(); });
+
+        ov = el('<div class="exo-cmp-ov"><div class="exo-cmp-card">' +
+            '<div class="exo-cmp-head"><b>مقارنة</b><button type="button" class="x" aria-label="إغلاق">×</button></div>' +
+            '<div class="body"></div></div></div>');
+        document.body.appendChild(ov);
+        ov.addEventListener("click", function (e) { if (e.target === ov || e.target.classList.contains("x")) Compare.close(); });
+    }
+
+    function byId(id) {
+        for (var i = 0; i < ProductsDB.length; i++) if (String(ProductsDB[i].id) === String(id)) return ProductsDB[i];
+        return null;
+    }
+
+    function paint() {
+        build();
+        var n = Compare.ids.length;
+        bar.querySelector(".n").textContent = n;
+        bar.querySelector(".go").disabled = n < 2;
+        bar.classList.toggle("on", n > 0);
+        document.querySelectorAll(".exo-cmp-btn").forEach(function (b) {
+            b.classList.toggle("on", Compare.ids.indexOf(Number(b.getAttribute("data-cmp"))) > -1);
+        });
+    }
+
+    function sizesLine(p) {
+        try { var arr = exoSizesFor(p); return arr.join(" · "); } catch (e) { return "S · M · L · XL"; }
+    }
+
+    window.Compare = {
+        ids: [],
+        toggle: function (pid) {
+            pid = Number(pid);
+            var i = Compare.ids.indexOf(pid);
+            if (i > -1) Compare.ids.splice(i, 1);
+            else {
+                if (Compare.ids.length >= MAX) Compare.ids.shift();
+                Compare.ids.push(pid);
+            }
+            paint();
+        },
+        clear: function () { Compare.ids = []; paint(); },
+        close: function () { if (ov) ov.classList.remove("on"); },
+        open: function () {
+            if (Compare.ids.length < 2) return;
+            build();
+            var a = byId(Compare.ids[0]), b = byId(Compare.ids[1]);
+            if (!a || !b) return;
+            var rows = [
+                ["السعر", Number(a.price) + " ج.م", Number(b.price) + " ج.م"],
+                ["الموسم", a.seasonLabel || "—", b.seasonLabel || "—"],
+                ["القسم", a.cat || "—", b.cat || "—"],
+                ["المقاسات", sizesLine(a), sizesLine(b)],
+                ["المتبقي", (typeof a.remaining === "number" ? a.remaining + " قطعة" : "—"), (typeof b.remaining === "number" ? b.remaining + " قطعة" : "—")],
+                ["الوصف", a.desc || "—", b.desc || "—"]
+            ];
+            var html = '<div class="exo-cmp-grid">' +
+                '<figure><img src="' + a.img + '" alt=""><figcaption>' + a.title + '</figcaption></figure>' +
+                '<figure><img src="' + b.img + '" alt=""><figcaption>' + b.title + '</figcaption></figure>' +
+                '</div>';
+            html += rows.map(function (r) {
+                return '<div class="exo-cmp-row"><span>' + r[0] + '</span><span class="v">' + r[1] + '</span><span class="v">' + r[2] + '</span></div>';
+            }).join("");
+            ov.querySelector(".body").innerHTML = html;
+            ov.classList.add("on");
+        }
+    };
+    window.addEventListener("load", function () { setTimeout(paint, 1200); });
+})();
+</script>
 </body>
 </html>
