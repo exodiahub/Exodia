@@ -3229,20 +3229,20 @@ html.d3-off .card-tilt { transform: none; }
 
     <div class="nav-links" id="navLinks">
       <div class="nav-drawer-top">
-        <a href="#top" class="nav-drawer-brand" onclick="UI.toggleMenu(); Router.navigate('home'); scrollToSection('top'); return false;">EXODIA<span>HUB</span></a>
+        <a href="#top" class="nav-drawer-brand" onclick="Router.navigate('home'); return false;">EXODIA<span>HUB</span></a>
         <button type="button" class="nav-drawer-close" id="navDrawerClose" onclick="UI.toggleMenu()" aria-label="إغلاق القائمة والرجوع للمتجر">
           <svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg>
           <span>إغلاق</span>
         </button>
       </div>
-      <a href="#top" onclick="Router.navigate('home'); scrollToSection('top'); return false;">الرئيسية</a>
-      <a href="#shop" onclick="Router.navigate('home'); scrollToSection('shop'); return false;">المتجر</a>
-      <a href="#style-guide" onclick="Router.navigate('home'); scrollToSection('style-guide'); return false;">الستايل</a>
-      <a href="#runway" onclick="Router.navigate('home'); scrollToSection('runway'); return false;">اللوكات</a>
-      <a href="#tryon" onclick="Router.navigate('home'); scrollToSection('tryon'); return false;">قيسها</a>
-      <a href="#bundles" onclick="Router.navigate('home'); scrollToSection('bundles'); return false;">العروض</a>
-      <a href="#track" onclick="Router.navigate('home'); scrollToSection('track'); return false;">تتبع شحنتك</a>
-      <a href="#fit" onclick="Router.navigate('home'); scrollToSection('fit'); return false;">اعرف مقاسك</a>
+      <a href="#top" onclick="Router.navigate('home'); return false;">الرئيسية</a>
+      <a href="#shop" onclick="Router.navigate('home', {section: 'shop'}); return false;">المتجر</a>
+      <a href="#style-guide" onclick="Router.navigate('home', {section: 'style-guide'}); return false;">الستايل</a>
+      <a href="#runway" onclick="Router.navigate('home', {section: 'runway'}); return false;">اللوكات</a>
+      <a href="#tryon" onclick="Router.navigate('home', {section: 'tryon'}); return false;">قيسها</a>
+      <a href="#bundles" onclick="Router.navigate('home', {section: 'bundles'}); return false;">العروض</a>
+      <a href="#track" onclick="Router.navigate('home', {section: 'track'}); return false;">تتبع شحنتك</a>
+      <a href="#fit" onclick="Router.navigate('home', {section: 'fit'}); return false;">اعرف مقاسك</a>
       <a href="#dashboard" onclick="Router.navigate('dashboard'); return false;">حسابي</a>
     </div>
 
@@ -4679,12 +4679,16 @@ const MotionSystem = {
 };
 
 const Router = {
-    navigate: (pageId) => {
+    /* opts.section = القسم اللي الزائر ينزل عليه بعد ما الصفحة تفتح.
+       النزول بيحصل هنا جوه التنقل نفسه، فمفيش أي سكرول تاني يلغيه. */
+    navigate: (pageId, opts) => {
         document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
         const target = document.getElementById(`page-${pageId}`);
         if (target) target.classList.add("active");
-        window.scrollTo(0, 0);
+        const section = (opts && opts.section) ? document.getElementById(opts.section) : null;
         UI.closeMenu();
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+        else window.scrollTo(0, 0);
         if (pageId === "dashboard") UI.updateDashboard();
     }
 };
@@ -4705,6 +4709,8 @@ const UI = {
     closeMenu: () => {
         const nav = document.getElementById("navLinks");
         if (nav) nav.classList.remove("active");
+        const bar = document.getElementById("navbar");
+        if (bar) bar.classList.remove("is-open");
         UI.setMenuIcon(false);
     },
     openModal: (id) => {
@@ -7112,10 +7118,10 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         var router = ROUTER();
         if (!router || !router.navigate) return;
         var orig = router.navigate;
-        router.navigate = function (page) {
+        router.navigate = function (page, opts) {
             if (doc.startViewTransition && !reduced()) {
                 try {
-                    var t = doc.startViewTransition(function () { orig(page); });
+                    var t = doc.startViewTransition(function () { orig(page, opts); });
                     if (t && t.finished && t.finished.catch) t.finished.catch(function () {});
                     return;
                 } catch (e) { /* نكمل عادي */ }
@@ -9103,5 +9109,472 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
 })();
 
 </script>
+<!-- =====================================================================
+  EXODIA HUB — شات الزوار
+  الصق البلوك ده كله في آخر index.html قبل قفل الصفحة (بعد أي سكربت تاني).
+  غيّر ENDPOINT تحت لرابط الـ Worker بتاعك (اللي هيطلعلك بعد الـ Deploy).
+  مش بيلمس أي حاجة في الموقع: كل الكلاسات والأيديهات بادئتها exochat.
+===================================================================== -->
+
+<style id="exochat-style">
+  #exochat-root {
+    position: fixed;
+    left: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    z-index: 1450;
+    direction: rtl;
+    font-family: var(--font-b, 'Cairo', system-ui, -apple-system, Tahoma, sans-serif);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #exochat-root * { box-sizing: border-box; }
+
+  /* زرار الشات */
+  #exochat-fab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid #facc15;
+    border-radius: 3px;
+    background: #facc15;
+    color: #000;
+    font: 900 0.82rem/1 var(--font-b, 'Cairo', system-ui, sans-serif);
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  #exochat-fab:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(250, 204, 21, 0.28); }
+  #exochat-fab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #exochat-fab svg { width: 18px; height: 18px; display: block; }
+  #exochat-fab .exochat-fab-txt { letter-spacing: 0.02em; }
+
+  /* اللوحة */
+  #exochat-panel {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    height: min(72vh, 560px);
+    display: flex;
+    flex-direction: column;
+    background: #0b0b0e;
+    border: 1px solid #facc15;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    overflow: hidden;
+    z-index: 99997;
+  }
+  #exochat-panel[hidden] { display: none; }
+
+  .exochat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-bottom: 1px solid #1c1c1f;
+    background: #08080a;
+  }
+  .exochat-title { display: flex; flex-direction: column; gap: 2px; }
+  .exochat-title b { font-size: 0.86rem; font-weight: 900; color: #fff; letter-spacing: 0.06em; }
+  .exochat-title span { font-size: 0.68rem; color: #8b8b93; font-weight: 700; }
+  .exochat-close {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #1c1c1f;
+    background: transparent;
+    color: #b7b7c0;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .exochat-close:hover { color: #facc15; border-color: #facc15; }
+
+  /* الرسائل */
+  #exochat-log {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #0b0b0e;
+  }
+  .exochat-row { display: flex; }
+  .exochat-row.bot { justify-content: flex-start; }
+  .exochat-row.user { justify-content: flex-end; }
+  .exochat-row.err { justify-content: flex-start; }
+
+  .exochat-bubble {
+    max-width: 86%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: inherit;
+  }
+  .exochat-row.bot .exochat-bubble {
+    background: #141417;
+    border: 1px solid #26262b;
+    color: #fff;
+    border-start-start-radius: 2px;
+  }
+  .exochat-row.user .exochat-bubble {
+    background: #facc15;
+    color: #000;
+    font-weight: 700;
+    border-end-end-radius: 2px;
+  }
+  .exochat-err-line {
+    max-width: 92%;
+    padding: 8px 11px;
+    border: 1px dashed #5a3a3a;
+    background: rgba(120, 40, 40, 0.18);
+    color: #ffb4b4;
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+  .exochat-err-line a { color: #facc15; font-weight: 900; text-decoration: underline; }
+
+  /* مؤشر الكتابة */
+  .exochat-typing { display: inline-flex; gap: 4px; align-items: center; padding: 12px 14px; }
+  .exochat-typing i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #facc15; opacity: 0.35;
+    animation: exochat-blink 1.05s infinite ease-in-out;
+  }
+  .exochat-typing i:nth-child(2) { animation-delay: 0.16s; }
+  .exochat-typing i:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes exochat-blink {
+    0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-2px); }
+  }
+
+  /* أسئلة سريعة */
+  #exochat-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+  .exochat-chip {
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    background: transparent;
+    color: #facc15;
+    font: 700 0.74rem/1.4 var(--font-b, 'Cairo', system-ui, sans-serif);
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .exochat-chip:hover { background: rgba(250, 204, 21, 0.12); }
+
+  /* خانة الكتابة */
+  #exochat-form {
+    display: flex;
+    gap: 7px;
+    padding: 10px;
+    border-top: 1px solid #1c1c1f;
+    background: #08080a;
+  }
+  #exochat-input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 11px;
+    background: #101012;
+    border: 1px solid #26262b;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px; /* 16px عشان الآيفون ما يعملش زووم */
+    border-radius: 2px;
+  }
+  #exochat-input::placeholder { color: #6f6f78; }
+  #exochat-input:focus { outline: none; border-color: #facc15; }
+  #exochat-send {
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #facc15;
+    background: #facc15;
+    color: #000;
+    font: 900 0.8rem/1 var(--font-b, 'Cairo', system-ui, sans-serif);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  #exochat-send[disabled] { opacity: 0.5; cursor: default; }
+
+  #exochat-root.is-open #exochat-fab { display: none; }
+
+  @media (min-width: 768px) {
+    #exochat-root { left: 24px; bottom: 24px; }
+    #exochat-panel {
+      left: 24px;
+      right: auto;
+      bottom: 24px;
+      width: 372px;
+      height: min(70vh, 540px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #exochat-fab, .exochat-typing i { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div id="exochat-root" dir="rtl">
+  <button id="exochat-fab" type="button" aria-label="افتح شات المتجر" aria-expanded="false" aria-controls="exochat-panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.8-.8L3 21l1.9-5a8.2 8.2 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3.2 8.4 8.4 0 0 1 21 11.5z"/>
+    </svg>
+    <span class="exochat-fab-txt">اسألنا</span>
+  </button>
+
+  <section id="exochat-panel" role="dialog" aria-label="شات EXODIA HUB" hidden>
+    <div class="exochat-head">
+      <div class="exochat-title">
+        <b>EXODIA HUB</b>
+        <span>مساعد المتجر</span>
+      </div>
+      <button id="exochat-close" class="exochat-close" type="button" aria-label="اقفل الشات">✕</button>
+    </div>
+
+    <div id="exochat-log" role="log" aria-live="polite" aria-atomic="false"></div>
+
+    <div id="exochat-chips">
+      <button class="exochat-chip" type="button" data-q="إيه أسعار القطع؟">أسعار القطع</button>
+      <button class="exochat-chip" type="button" data-q="أطلب إزاي؟">إزاي أطلب؟</button>
+      <button class="exochat-chip" type="button" data-q="الدفع إزاي؟">الدفع إزاي؟</button>
+    </div>
+
+    <form id="exochat-form" autocomplete="off">
+      <input id="exochat-input" type="text" maxlength="600" placeholder="اكتب سؤالك هنا..." aria-label="رسالتك" />
+      <button id="exochat-send" type="submit">إرسال</button>
+    </form>
+  </section>
+</div>
+
+<script>
+  /* شات EXODIA HUB — مستقل تماماً، مش بيعتمد على أي كود تاني في الصفحة */
+  (function () {
+    if (window.__exochatLoaded) return;
+    window.__exochatLoaded = true;
+
+    /* ==== غيّر السطر ده لرابط الـ Worker بتاعك بعد الـ Deploy ==== */
+    var ENDPOINT = 'https://ex.exodiahub.workers.dev/api/chat';
+
+    var STORE_KEY = 'exochat_v1';
+    var MAX_STORED = 8;      // آخر 8 رسائل محفوظة في المتصفح
+    var MAX_SEND = 8;        // آخر 8 رسائل تتبعت للسيرفر كسياق
+    var WELCOME = 'أهلاً بيك في EXODIA HUB.\nأنا مساعد المتجر: اسألني عن أي قطعة أو سعر، أو إزاي تطلب.';
+    var GENERIC_ERROR = 'معلش، الشات مش راضي يرد دلوقتي. جرّب تاني بعد شوية.';
+    var NETWORK_ERROR = 'معلش، النت قطع أو الشات مش متاح دلوقتي. جرّب تاني.';
+    var WHATSAPP = 'https://wa.me/201102240020';
+
+    var root = document.getElementById('exochat-root');
+    var fab = document.getElementById('exochat-fab');
+    var panel = document.getElementById('exochat-panel');
+    var log = document.getElementById('exochat-log');
+    var form = document.getElementById('exochat-form');
+    var input = document.getElementById('exochat-input');
+    var sendBtn = document.getElementById('exochat-send');
+    var closeBtn = document.getElementById('exochat-close');
+    var chips = document.getElementById('exochat-chips');
+    if (!root || !fab || !panel || !log || !form || !input || !sendBtn) return;
+
+    if (ENDPOINT.indexOf('workers.dev') === -1 && ENDPOINT.indexOf('REPLACE-WITH') !== -1) {
+      console.warn('[exochat] لسه محطتش رابط الـ Worker في المتغير ENDPOINT.');
+    }
+
+    var open = false;
+    var busy = false;
+    var history = loadHistory();
+
+    function loadHistory() {
+      try {
+        var raw = localStorage.getItem(STORE_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        return arr.filter(function (m) {
+          return m && typeof m.text === 'string' && m.text && (m.role === 'user' || m.role === 'bot');
+        }).slice(-MAX_STORED);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(history.slice(-MAX_STORED)));
+      } catch (e) { /* التخزين مقفول، مفيش مشكلة */ }
+    }
+
+    function scrollDown() {
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function addRow(role, text) {
+      var row = document.createElement('div');
+      row.className = 'exochat-row ' + role;
+      var bubble = document.createElement('div');
+      bubble.className = 'exochat-bubble';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      log.appendChild(row);
+      scrollDown();
+      return row;
+    }
+
+    function addTyping() {
+      var row = document.createElement('div');
+      row.className = 'exochat-row bot';
+      var box = document.createElement('div');
+      box.className = 'exochat-bubble exochat-typing';
+      box.innerHTML = '<i></i><i></i><i></i>';
+      box.setAttribute('aria-label', 'بيكتب...');
+      row.appendChild(box);
+      log.appendChild(row);
+      scrollDown();
+      return row;
+    }
+
+    function addError(text) {
+      var row = document.createElement('div');
+      row.className = 'exochat-row err';
+      var line = document.createElement('div');
+      line.className = 'exochat-err-line';
+      line.textContent = text + ' ';
+      var link = document.createElement('a');
+      link.href = WHATSAPP;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'كلمنا على واتساب';
+      line.appendChild(link);
+      row.appendChild(line);
+      log.appendChild(row);
+      scrollDown();
+    }
+
+    function renderRestored() {
+      if (!history.length) {
+        addRow('bot', WELCOME);
+        return;
+      }
+      history.forEach(function (m) {
+        addRow(m.role === 'user' ? 'user' : 'bot', m.text);
+      });
+    }
+
+    function setBusy(next) {
+      busy = next;
+      input.disabled = next;
+      sendBtn.disabled = next;
+      sendBtn.textContent = next ? '...' : 'إرسال';
+    }
+
+    function setOpen(next) {
+      open = next;
+      root.classList.toggle('is-open', next);
+      panel.hidden = !next;
+      fab.setAttribute('aria-expanded', next ? 'true' : 'false');
+      if (next) {
+        scrollDown();
+        if (!busy) {
+          try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+        }
+      } else {
+        fab.focus({ preventScroll: true });
+      }
+    }
+
+    function send(text) {
+      var msg = (text || '').trim();
+      if (!msg || busy) return;
+      if (msg.length > 600) msg = msg.slice(0, 600);
+
+      addRow('user', msg);
+
+      var outgoing = history.slice(-MAX_SEND).map(function (m) {
+        return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text };
+      });
+
+      history.push({ role: 'user', text: msg });
+      saveHistory();
+
+      setBusy(true);
+      var typing = addTyping();
+
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ message: msg, history: outgoing })
+      }).then(function (res) {
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        }).catch(function () {
+          return { ok: false, data: null };
+        });
+      }).then(function (out) {
+        typing.remove();
+        if (out.ok && out.data && typeof out.data.reply === 'string' && out.data.reply.trim()) {
+          var reply = out.data.reply.trim();
+          addRow('bot', reply);
+          history.push({ role: 'bot', text: reply });
+          saveHistory();
+        } else {
+          var line = out.data && typeof out.data.message === 'string' && out.data.message ? out.data.message : GENERIC_ERROR;
+          addError(line);
+        }
+      }).catch(function () {
+        typing.remove();
+        addError(NETWORK_ERROR);
+      }).then(function () {
+        setBusy(false);
+        if (open) {
+          try { input.focus({ preventScroll: true }); } catch (e) {}
+        }
+      });
+    }
+
+    fab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!open);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(false);
+      });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var value = input.value;
+      input.value = '';
+      send(value);
+    });
+
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-q]') : null;
+        if (!btn) return;
+        e.stopPropagation();
+        send(btn.getAttribute('data-q'));
+      });
+    }
+
+    /* عزل الشات عن أي هاندلر عام في الصفحة (الدرج، السلة، الضغط المطوّل...) */
+    root.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    root.addEventListener('click', function (e) { e.stopPropagation(); });
+    root.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Escape' && open) setOpen(false);
+    });
+    root.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    root.addEventListener('keypress', function (e) { e.stopPropagation(); });
+
+    renderRestored();
+  })();
+</script>
+
 </body>
 </html>
