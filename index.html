@@ -464,7 +464,7 @@ nav {
     width: 100%; height: 100vh; height: 100dvh;
     overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     padding: 0 var(--pad) 40px;
-    background: rgba(5, 5, 5, 0.98);
+    background: #050505;
     display: flex; flex-direction: column;
     justify-content: flex-start; align-items: flex-start; gap: 18px;
     transition: right 0.45s cubic-bezier(0.25, 0.8, 0.25, 1); z-index: 1600;
@@ -837,6 +837,16 @@ nav {
     font-weight: 900; font-size: 0.74rem; transition: var(--trans);
 }
 .btn-add-cart:hover { background: var(--primary); border-color: var(--primary); color: #000; }
+.btn-add-cart.is-locked { border-style: dashed; color: #b9b9c0; }
+.btn-add-cart.is-locked:hover { background: transparent; border-color: rgba(255, 255, 255, 0.3); color: #b9b9c0; }
+.active-size-label.is-empty { color: var(--primary); font-weight: 800; }
+.product-card.needs-size .sizes { animation: sizeNudge 0.5s ease; }
+@keyframes sizeNudge {
+    0%, 100% { transform: none; }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .product-card.needs-size .sizes { animation: none; } }
 .btn-eye {
     width: 38px; min-height: 38px;
     border: 1px solid var(--border); color: var(--text-muted);
@@ -1122,6 +1132,10 @@ footer { position: relative; z-index: 2; border-top: 1px solid var(--border); ba
     min-height: 30px; text-transform: uppercase;
 }
 .admin-entry-link:hover { color: var(--primary); border-color: var(--primary); }
+/* أدوات الإدارة مش ظاهرة للزوار — بتتفتح بضغطة مطوّلة على كلمة EXODIA HUB في الفوتر */
+.footer-admin-hold { display: none; gap: 10px; flex-wrap: wrap; align-items: center; }
+.footer-admin-hold.is-open { display: flex; }
+.footer-mark { -webkit-touch-callout: none; touch-action: manipulation; }
 
 /* ---------- ظهور عند التمرير ---------- */
 .motion-reveal {
@@ -1754,6 +1768,10 @@ body.overlay-open { overflow: hidden; }
 .to-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
 .to-top:hover { background: var(--primary); color: #000; }
 @media (min-width: 768px) { .to-top { bottom: 24px; inset-inline-start: 24px; } }
+/* على الموبايل: مساحة تحت آخر سطر في الفوتر عشان زرار «لفوق» ما يغطيهوش */
+@media (max-width: 767px) {
+    .footer-bottom { padding-bottom: 72px; }
+}
 
 .install-btn {
     display: none; align-items: center; gap: 7px;
@@ -2526,11 +2544,12 @@ html.d3-off .card-tilt { transform: none; }
     width: calc(100% + var(--pad) * 2);
     margin-inline: calc(var(--pad) * -1);
     padding: 12px var(--pad);
-    background: rgba(5, 5, 5, 0.97);
+    background: #050505;
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
 }
 .nav-drawer-brand {
+    direction: ltr;
     font-family: var(--font-d); font-size: 1.05rem; letter-spacing: 0.06em;
     font-weight: 900; color: var(--white); line-height: 1;
     display: inline-flex; align-items: baseline; gap: 2px;
@@ -4278,12 +4297,32 @@ html.d3-off .card-tilt { transform: none; }
     <div class="footer-mark display" dir="ltr">EXODIA HUB</div>
 
     <div class="footer-bottom wrap">
-      <span class="label label-dim">© 2026 EXODIA HUB. ALL RIGHTS RESERVED.</span>
+      <span class="label label-dim" dir="ltr">© 2026 EXODIA HUB. ALL RIGHTS RESERVED.</span>
       <span class="label label-dim">BLACK · WHITE · YELLOW</span>
-      <button type="button" class="admin-entry-link" onclick="toggleAdminPanel()">لوحة التحكم</button>
-      <button type="button" class="admin-entry-link" onclick="EXO9.openQuickAdmin()">إضافة قطعة سريعة</button>
+      <div class="footer-admin-hold" id="footerAdminHold">
+        <button type="button" class="admin-entry-link" onclick="toggleAdminPanel()">لوحة التحكم</button>
+        <button type="button" class="admin-entry-link" onclick="EXO9.openQuickAdmin()">إضافة قطعة سريعة</button>
+      </div>
     </div>
   </footer>
+
+  <script>
+    /* أدوات الإدارة: مش معروضة على الزوار. الضغط المطوّل (٦٠٠ مللي) على كلمة EXODIA HUB في الفوتر بيفتحها. */
+    (function () {
+      var mark = document.querySelector(".footer-mark");
+      var hold = document.getElementById("footerAdminHold");
+      if (!mark || !hold) return;
+      var timer = null;
+      function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+      function reveal() {
+        hold.classList.add("is-open");
+        try { if (window.Toast && Toast.show) Toast.show("أدوات الإدارة ظاهرة"); } catch (e) {}
+      }
+      mark.addEventListener("pointerdown", function () { clear(); timer = setTimeout(reveal, 600); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { mark.addEventListener(ev, clear); });
+      mark.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    })();
+  </script>
 
   <!-- ===== V5: كارت القطعة السريع ===== -->
   <div class="qv" id="quickView" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
@@ -4396,11 +4435,11 @@ function exoWaLink(text) {
 function exoProductWaUrl(p) {
     if (!p) return exoWaLink("أهلاً EXODIA HUB");
     var size = "";
-    try { size = (State && State.selectedSizes && State.selectedSizes[p.id]) || "L"; } catch (e) { size = "L"; }
+    try { size = (State && State.selectedSizes && State.selectedSizes[p.id]) || ""; } catch (e) { size = ""; }
     var msg = "أهلاً EXODIA HUB 👋\nعايز أطلب القطعة دي:\n\n" +
         "• " + p.title + " (كود EXO-00" + Number(p.id) + ")\n" +
         "• السعر: " + Number(p.price) + " ج.م\n" +
-        "• المقاس: " + size + "\n\n" +
+        (size ? "• المقاس: " + size + "\n" : "") + "\n" +
         "متوفرة؟ وإيه ميعاد التوصيل؟";
     return exoWaLink(msg);
 }
@@ -5080,6 +5119,20 @@ const Cart = {
         Cart.save();
         Cart.updateUI();
         if (!silent) UI.showToast(`تمت إضافة (${product.title} - ${size}) للسلة.`);
+    },
+    /* من كارت المتجر: الإضافة ممنوعة قبل اختيار المقاس */
+    addFromCard: (id, btn) => {
+        if (!State.selectedSizes[id]) {
+            UI.showToast("اختار المقاس الأول");
+            const card = btn && btn.closest ? btn.closest(".product-card") : null;
+            if (card) {
+                card.classList.add("needs-size");
+                setTimeout(() => card.classList.remove("needs-size"), 700);
+            }
+            return false;
+        }
+        Cart.add(id);
+        return true;
     },
     changeQty: (index, delta) => {
         if (!State.cart[index]) return;
@@ -5818,7 +5871,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
     /* ---------- كارت المنتج (نسخة V5: عنوان بيفتح المعاينة + مقاسات مخلّصة) ---------- */
     function cardMarkup(p) {
         var pid = Number(p.id);
-        var chosenSize = State.selectedSizes[p.id] || "L";
+        var chosenSize = State.selectedSizes[p.id] || "";
         var isWished = State.wishlist.indexOf(p.id) > -1;
         var imgUrl = esc(safeUrl(p.img));
         var soldOut = Array.isArray(p.soldOut) ? p.soldOut : [];
@@ -5837,7 +5890,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                         '<div class="product-code">EXO-00' + pid + "</div>" +
                         '<h3 class="product-title product-title--link" onclick="QuickView.open(' + pid + ')">' + esc(p.title) + "</h3>" +
                         '<div class="product-price">' + esc(p.price) + " ج.م</div>" +
-                        '<div class="active-size-label">المقاس: <strong>' + esc(chosenSize) + "</strong></div>" +
+                        '<div class="active-size-label' + (chosenSize ? "" : " is-empty") + '">' + (chosenSize ? "المقاس: <strong>" + esc(chosenSize) + "</strong>" : "اختار مقاسك") + "</div>" +
                         '<div class="sizes">' +
                             SIZES.map(function (s) {
                                 var off = soldOut.indexOf(s) > -1;
@@ -5848,7 +5901,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                         "</div>" +
                     "</div>" +
                     '<div class="card-btns">' +
-                        '<button type="button" class="btn-add-cart" onclick="Cart.add(' + pid + ')">أضف للسلة</button>' +
+                        '<button type="button" class="btn-add-cart' + (chosenSize ? "" : " is-locked") + '" onclick="Cart.addFromCard(' + pid + ', this)"' + (chosenSize ? "" : ' aria-disabled="true"') + '>أضف للسلة</button>' +
                         '<button type="button" class="btn-eye" onclick="QuickView.open(' + pid + ')" title="معاينة سريعة" aria-label="معاينة سريعة"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>' +
                         '<a class="btn-wa" data-wa-product="' + pid + '" href="' + esc(exoProductWaUrl(p)) + '" target="_blank" rel="noopener" onclick="EXO9.trackWaProduct(' + pid + ')" title="اطلب ' + esc(p.title) + ' على واتساب" aria-label="اطلب ' + esc(p.title) + ' على واتساب"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>' +
                     "</div>" +
@@ -5968,7 +6021,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var p = this.product;
             if (!box || !p) return;
             var images = this.images();
-            var chosen = State.selectedSizes[p.id] || "L";
+            var chosen = State.selectedSizes[p.id] || "";
             var soldOut = Array.isArray(p.soldOut) ? p.soldOut : [];
             var isWished = State.wishlist.indexOf(p.id) > -1;
             var mainSrc = esc(safeUrl(images[this.imgIndex] || p.img));
@@ -6046,6 +6099,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         add: function () {
             if (!this.product) return;
             var id = this.product.id;
+            if (!State.selectedSizes[id]) { UI.showToast("اختار المقاس الأول"); return; }
             Cart.add(id);
             this.close();
             Cart.toggle(true);
@@ -6578,7 +6632,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var first = (list && list.length) ? list[0].id : null;
             if (first !== null) this.select(first, true);
             this.setView("front", true);
-            this.setSize(this.size, true);
+            this.setSize(this.size, true, true);
         },
         product: function () {
             var list = PDB();
@@ -6701,11 +6755,11 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                 self.turning = false;
             }, 430);
         },
-        setSize: function (size, instant) {
+        setSize: function (size, instant, silent) {
             if (!SIZE_SCALE[size]) return;
             this.size = size;
             var st = ST();
-            if (st && st.selectedSizes && this.id !== null) st.selectedSizes[this.id] = size;
+            if (st && st.selectedSizes && this.id !== null && !silent) st.selectedSizes[this.id] = size;
             this.applySizeScale(instant);
             $$(".tryon-size").forEach(function (b) {
                 b.classList.toggle("is-active", b.getAttribute("data-size") === size);
@@ -7833,7 +7887,7 @@ const ExodiaAdmin = (() => {
         const box = boxEl();
         if (!box) return;
         const reasons = {
-            "not-configured": "إعدادات Firebase لسه فاضية في الملف <code>admin.js</code>، فمفيش طريقة آمنة للدخول.",
+            "not-configured": "الإعداد لسه مش مكتمل، فمفيش طريقة آمنة للدخول.",
             "sdk-failed": "مش قادر أحمّل Firebase. اتأكد من النت، ومن إن الدومين مضاف في Authorized domains.",
             "not-allowed": "الإيميل اللي سجلت بيه مش من الإيميلات المسموح لها باللوحة."
         };
@@ -7845,17 +7899,7 @@ const ExodiaAdmin = (() => {
             <div class="adm-locked">
                 <h3>اللوحة مقفولة</h3>
                 <p>${reasons[reason] || reasons["not-configured"]}</p>
-                ${reason === "not-configured" ? `
-                <p style="margin-top:12px;font-weight:800;">اللي محتاج تعمله مرة واحدة:</p>
-                <ol>
-                    <li>افتح Firebase Console واعمل مشروع (مجاني).</li>
-                    <li>Authentication ← Sign-in method ← فعّل <code>Email/Password</code>.</li>
-                    <li>Authentication ← Users ← <code>Add user</code> واكتب إيميلك وباسورد قوية.</li>
-                    <li>Project settings ← Your apps ← Web app ← انسخ <code>firebaseConfig</code>.</li>
-                    <li>الصقها في <code>FIREBASE_CONFIG</code> أول <code>admin.js</code> وارفع الملف.</li>
-                </ol>
-                <p class="adm-note">مفيش أي باسورد مكتوب في كود الموقع. التحقق كله بيحصل عند Firebase، والكود مش بيحتفظ بأسرار.</p>
-                ` : ""}
+                <p class="adm-note">مفيش أي باسورد مكتوب في كود الموقع، والتحقق كله بيحصل عند Firebase.</p>
                 ${lastError ? `<p class="adm-note">تفاصيل تقنية: ${esc(lastError)}</p>` : ""}
             </div>`;
     }
