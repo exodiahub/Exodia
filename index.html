@@ -4984,7 +4984,7 @@ function exoFsValue(v) {
 }
 /* بيبعت الطلب للـ Worker الأول (بيفحص ويسجّل IP)، ولو وقع بيكتب على فايربيز مباشرة */
 function exoSaveOrder(order) {
-    return fetch("https://ex.exodiahub.workers.dev/api/order", {
+    return fetch("https://falling-dust-798b.exodiahub.workers.dev/api/order", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ order: order })
@@ -5008,7 +5008,7 @@ function exoSaveOrderDirect(order) {
 /* زيارة أو مشاهدة قطعة — بتتسجل على السيرفر عشان تبان في اللوحة */
 function exoHit(type, id) {
     try {
-        fetch("https://ex.exodiahub.workers.dev/api/hit", {
+        fetch("https://falling-dust-798b.exodiahub.workers.dev/api/hit", {
             method: "POST",
             headers: { "content-type": "application/json" },
             keepalive: true,
@@ -9274,7 +9274,7 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
     window.__exochatLoaded = true;
 
     /* ==== غيّر السطر ده لرابط الـ Worker بتاعك بعد الـ Deploy ==== */
-    var ENDPOINT = 'https://ex.exodiahub.workers.dev/api/chat';
+    var ENDPOINT = 'https://falling-dust-798b.exodiahub.workers.dev/api/chat';
 
     var STORE_KEY = 'exochat_v1';
     var MAX_STORED = 8;      // آخر 8 رسائل محفوظة في المتصفح
