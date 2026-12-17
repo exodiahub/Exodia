@@ -12,7 +12,7 @@ html,body{height:100%;margin:0;background:#000;color:var(--steel);overflow:hidde
 canvas{position:fixed;inset:0;width:100%;height:100%}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 46%,transparent 45%,rgba(0,0,0,.78) 100%)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.045;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#gate{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:7;transition:opacity .9s ease}
+#gate{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:7;transition:opacity .9s ease;overflow:hidden}
 .gw{display:grid;gap:1.8rem;justify-items:center}
 .gw span{font-size:.8rem;letter-spacing:.6em;padding-inline-start:.6em;color:var(--dim)}
 #gate button{font:inherit;font-size:1rem;color:var(--steel);background:none;border:1px solid rgba(232,235,239,.35);padding:.9rem 2.6rem;cursor:pointer;transition:border-color .3s,background .3s}
@@ -224,8 +224,7 @@ html.embedded body{padding:0}
 }
 
 /* ===== النار الحقيقية حوالين إطار الدخول ===== */
-.firewrap{position:relative;display:grid;place-items:center;padding:112px 58px 46px;margin-top:-.35rem}
-#fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.firewrap{position:relative;display:grid;place-items:center;padding:6px;margin-top:-.35rem}
 #gate #start{
   position:relative;z-index:1;
   border-color:rgba(255,214,120,.95)!important;
@@ -257,6 +256,26 @@ html.embedded body{padding:0}
 #skip::after{content:"\203A";font-size:1.15rem;line-height:1;color:#facc15;transform:translateY(-1px)}
 #skip:hover{color:#fff;border-color:#facc15;box-shadow:0 0 24px rgba(250,204,21,.38),0 6px 20px rgba(0,0,0,.5)}
 #skip:active{transform:scale(.95)}
+
+/* ===== شاشة الدخول: لوحة + نار حوالينها ===== */
+.firewrap{position:relative;display:grid;place-items:center;width:260px;height:114px;padding:0;margin:0}
+#firevid{position:absolute;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);
+ object-fit:cover;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:1;
+ filter:saturate(1.25) brightness(1.35);
+ -webkit-mask-image:radial-gradient(ellipse 56% 52% at 50% 50%,#000 62%,transparent 97%);
+ mask-image:radial-gradient(ellipse 56% 52% at 50% 50%,#000 62%,transparent 97%)}
+#gate #start{
+  position:relative;z-index:3;width:260px;height:112px;display:grid;place-items:center;gap:11px;padding:14px 0;
+  border:1px solid rgba(255,205,110,.85)!important;
+  background:linear-gradient(180deg,rgba(20,13,3,.92),rgba(6,4,1,.96))!important;
+  box-shadow:0 0 22px rgba(255,170,40,.35),inset 0 0 40px rgba(255,140,10,.12)!important;
+  animation:none!important;
+}
+#gate #start::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 200% at 50% 118%,rgba(255,180,50,.13),rgba(255,90,0,0) 68%);filter:none;opacity:1}
+#gate #start::after{display:none}
+#gate #start .ttl{font:700 19px/1 'Times New Roman',serif;letter-spacing:.42em;padding-left:.42em;color:#fff;text-shadow:0 0 18px rgba(255,220,150,.9),0 0 40px rgba(255,150,20,.5)}
+#gate #start .cta{font:700 19px/1 system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 0 16px rgba(255,240,200,.95),0 0 36px rgba(255,160,30,.6)}
+#gate #start.tapped .ttl,#gate #start.tapped .cta{color:#0a0a0a;text-shadow:none}
 </style>
 </head>
 <body>
@@ -270,7 +289,7 @@ html.embedded body{padding:0}
  <div class="fx sweep"><i></i></div><div class="fx spec"><i></i></div><div class="eye"></div><div class="flare"></div><i class="dot"></i><svg class="rg r1" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.55)" stroke-width=".28"/></svg><svg class="rg r2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(200,215,245,.4)" stroke-width=".3" stroke-dasharray="7 3 1 3"/></svg><svg class="rg r3" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44.5" fill="none" stroke="rgba(220,230,255,.5)" stroke-width="1.1" stroke-linecap="round" stroke-dasharray=".25 2.1"/></svg><svg class="rg r4" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs><path d="M9.3 26.5 A47 47 0 0 1 50 3" fill="none" stroke="url(#cg)" stroke-width=".7" stroke-linecap="round"/><circle cx="50" cy="3" r=".9" fill="#fff"/></svg><svg class="rg rp" style="--d:0s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><svg class="rg rp" style="--d:2.2s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><b class="sp" style="left:17%;top:21%;--d:0s"></b><b class="sp" style="left:80.5%;top:37.5%;--d:1.8s"></b><b class="sp" style="left:49%;top:65%;--d:3.3s"></b><b class="sp" style="left:60%;top:28%;--d:4.6s"></b>
 </div></div>
 <button id="enter" type="button">ادخل الموقع</button>
-<div id="gate"><div class="gw"><span class="brandline">EXODIA HUB</span><div class="bolt" aria-hidden="true"><i></i></div><div class="firewrap"><canvas id="fire" aria-hidden="true"></canvas><button id="start" type="button">TAP TO ENTER</button></div></div></div>
+<div id="gate"><div class="gw"><div class="firewrap"><video id="firevid" src="fire.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><button id="start" type="button"><span class="ttl">EXODIA HUB</span><span class="cta">اضغط للدخول</span></button></div></div></div>
 <div id="out"></div>
 <script>
 try{if(window.parent&&window.parent!==window)document.documentElement.classList.add("embedded")}catch(e){}
@@ -332,88 +351,20 @@ addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.c
 </script>
 
 <script>
-/* نار كانفس حوالين زرّي الدخول */
+/* فيديو النار: تشغيل + إيقاف عند الخروج */
 (function(){
-  function makeFire(cv, target, mode, padTop, padX, padBottom){
-    if(!cv || !cv.getContext || !target) return;
-    var ctx = cv.getContext('2d');
-    var W=1,H=1,DPR=1,rect={x:0,y:0,w:0,h:0},parts=[],raf=0;
-    function size(){
-      DPR = Math.min(2, window.devicePixelRatio || 1);
-      var tr = target.getBoundingClientRect();
-      if (mode === 'fixed'){
-        W = Math.round(tr.width + padX*2);
-        H = Math.round(tr.height + padTop + padBottom);
-        cv.style.left = (tr.left - padX) + 'px';
-        cv.style.top  = (tr.top - padTop) + 'px';
-        cv.style.width = W + 'px';
-        cv.style.height = H + 'px';
-        rect = {x:padX, y:padTop, w:tr.width, h:tr.height};
-      } else {
-        var wr = cv.parentNode.getBoundingClientRect();
-        W = cv.parentNode.clientWidth || 1;
-        H = cv.parentNode.clientHeight || 1;
-        rect = {x:tr.left-wr.left, y:tr.top-wr.top, w:tr.width, h:tr.height};
-      }
-      cv.width  = Math.round(W*DPR);
-      cv.height = Math.round(H*DPR);
-      ctx.setTransform(DPR,0,0,DPR,0,0);
-    }
-    function rnd(a,b){ return a + Math.random()*(b-a); }
-    function spawn(){
-      var r = Math.random(), x, y;
-      if (r < 0.50){ x = rnd(rect.x, rect.x+rect.w); y = rect.y+rect.h+rnd(-2,4); }
-      else if (r < 0.70){ x = rect.x+rnd(-6,3); y = rect.y+rnd(0,rect.h); }
-      else if (r < 0.90){ x = rect.x+rect.w+rnd(-3,6); y = rect.y+rnd(0,rect.h); }
-      else { x = rnd(rect.x, rect.x+rect.w); y = rect.y+rnd(-4,2); }
-      parts.push({x:x, y:y, vx:rnd(-0.3,0.3), vy:rnd(-1.7,-0.75), r:rnd(8,21), life:0, max:rnd(26,56)});
-    }
-    function step(){
-      ctx.clearRect(0,0,W,H);
-      ctx.globalCompositeOperation = 'lighter';
-      for (var i=0;i<5;i++) spawn();
-      for (var j=parts.length-1;j>=0;j--){
-        var p = parts[j];
-        p.life++;
-        p.x += p.vx + Math.sin((p.life+p.r)*0.15)*0.34;
-        p.y += p.vy;
-        p.vy -= 0.011;
-        var t = p.life/p.max;
-        if (t>=1){ parts.splice(j,1); continue; }
-        var rad = p.r*(1+t*0.8);
-        var a = Math.pow(1-t,0.85)*0.88;
-        var c1,c2;
-        if (t<0.38){ c1='rgba(255,250,225,'+a+')'; c2='rgba(255,205,70,0)'; }
-        else if (t<0.70){ c1='rgba(255,178,30,'+(a*0.92)+')'; c2='rgba(255,95,0,0)'; }
-        else { c1='rgba(226,70,0,'+(a*0.78)+')'; c2='rgba(110,18,0,0)'; }
-        ctx.save();
-        ctx.translate(p.x,p.y);
-        var g = ctx.createRadialGradient(0,0,0,0,0,rad);
-        g.addColorStop(0,c1); g.addColorStop(1,c2);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(0,0,rad*0.72,rad*1.3,0,0,6.2832);
-        ctx.fill();
-        ctx.restore();
-      }
-      if (parts.length > 190) parts.splice(0, parts.length-260);
-      raf = requestAnimationFrame(step);
-    }
-    size();
-    window.addEventListener('resize', size);
-    setTimeout(size, 350);
-    setTimeout(size, 1400);
-    step();
-    return {resize:size};
-  }
-  try {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var f1=document.getElementById('fire');
-      if(f1) f1.style.display='none';
-      return;
-    }
-  } catch(e){}
-  makeFire(document.getElementById('fire'), document.getElementById('start'), 'wrap', 0, 0, 0);
+  var v=document.getElementById('firevid');
+  if(!v) return;
+  v.muted=true;
+  function play(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  play();
+  document.getElementById('start').addEventListener('click',function(){
+    setTimeout(function(){ try{ v.pause(); }catch(e){} }, 900);
+  },{passive:true});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ try{v.pause()}catch(e){} }
+    else if(!document.body.classList.contains('on')){ play(); }
+  });
 })();
 </script>
 </body>
