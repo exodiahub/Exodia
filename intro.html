@@ -169,8 +169,8 @@ html.embedded body{padding:0}
 .gw .bolt{position:relative;display:block;width:min(80vw,360px);height:16px}
 .gw .bolt::before,.gw .bolt::after{
   content:"";position:absolute;top:50%;height:1px;width:calc(50% - 18px);transform:translateY(-50%);
-  background:linear-gradient(90deg,rgba(255,205,90,0),#ffd977 60%,#fff8dc 100%);
-  box-shadow:0 0 8px rgba(255,200,70,.9),0 0 22px rgba(255,150,20,.5);
+  background:linear-gradient(90deg,rgba(255,215,120,0),#ffe9a8 55%,#ffffff 100%);
+  box-shadow:0 0 10px rgba(255,220,120,1),0 0 30px rgba(255,170,40,.75),0 0 70px rgba(255,140,0,.35);
 }
 .gw .bolt::before{left:0}
 .gw .bolt::after{right:0;transform:translateY(-50%) scaleX(-1)}
@@ -219,6 +219,44 @@ html.embedded body{padding:0}
 @media (prefers-reduced-motion:reduce){
   .gw .bolt i,#gate #start::before,#gate #start::after{animation:none}
 }
+
+/* ===== النار الحقيقية حوالين إطار الدخول ===== */
+.firewrap{position:relative;display:grid;place-items:center;padding:112px 58px 46px;margin-top:-.35rem}
+#fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#gate #start{
+  position:relative;z-index:1;
+  border-color:rgba(255,214,120,.95)!important;
+  background-color:rgba(18,11,2,.86);
+  box-shadow:
+    0 0 16px rgba(255,205,90,.55),
+    0 0 56px rgba(255,140,20,.38),
+    0 0 110px rgba(255,110,0,.22),
+    inset 0 0 0 1px rgba(255,232,170,.30),
+    inset 0 0 44px rgba(255,150,20,.26);
+}
+#gate #start::before{
+  background:radial-gradient(120% 210% at 50% 116%,rgba(255,190,40,.34),rgba(255,90,0,.10) 55%,rgba(255,80,0,0) 74%);
+  filter:blur(3px);
+}
+#gate #start::after{display:none}
+
+/* ===== زر تخطي فخم ===== */
+#skip{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.5rem 1.15rem;border-radius:999px;
+  border:1px solid rgba(250,204,21,.42);
+  background:linear-gradient(180deg,rgba(30,23,8,.85),rgba(8,7,3,.85));
+  color:#f7e6b4;letter-spacing:.08em;font-size:.82rem;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 6px 20px rgba(0,0,0,.5),0 0 18px rgba(250,204,21,.12);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:color .25s,border-color .25s,box-shadow .25s,transform .15s;
+}
+#skip::after{content:"\203A";font-size:1.15rem;line-height:1;color:#facc15;transform:translateY(-1px)}
+#skip:hover{color:#fff;border-color:#facc15;box-shadow:0 0 24px rgba(250,204,21,.38),0 6px 20px rgba(0,0,0,.5)}
+#skip:active{transform:scale(.95)}
+/* ===== نار زر «ادخل الموقع» ===== */
+#fire2{position:fixed;left:0;top:0;z-index:8;pointer-events:none;display:none}
+.on #fire2{display:block}
 </style>
 </head>
 <body>
@@ -232,7 +270,8 @@ html.embedded body{padding:0}
  <div class="fx sweep"><i></i></div><div class="fx spec"><i></i></div><div class="eye"></div><div class="flare"></div><i class="dot"></i><svg class="rg r1" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.55)" stroke-width=".28"/></svg><svg class="rg r2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(200,215,245,.4)" stroke-width=".3" stroke-dasharray="7 3 1 3"/></svg><svg class="rg r3" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44.5" fill="none" stroke="rgba(220,230,255,.5)" stroke-width="1.1" stroke-linecap="round" stroke-dasharray=".25 2.1"/></svg><svg class="rg r4" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs><path d="M9.3 26.5 A47 47 0 0 1 50 3" fill="none" stroke="url(#cg)" stroke-width=".7" stroke-linecap="round"/><circle cx="50" cy="3" r=".9" fill="#fff"/></svg><svg class="rg rp" style="--d:0s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><svg class="rg rp" style="--d:2.2s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><b class="sp" style="left:17%;top:21%;--d:0s"></b><b class="sp" style="left:80.5%;top:37.5%;--d:1.8s"></b><b class="sp" style="left:49%;top:65%;--d:3.3s"></b><b class="sp" style="left:60%;top:28%;--d:4.6s"></b>
 </div></div>
 <button id="enter" type="button">ادخل الموقع</button>
-<div id="gate"><div class="gw"><span class="brandline">EXODIA HUB</span><div class="bolt" aria-hidden="true"><i></i></div><button id="start" type="button">TAP TO ENTER</button></div></div>
+<canvas id="fire2" aria-hidden="true"></canvas>
+<div id="gate"><div class="gw"><span class="brandline">EXODIA HUB</span><div class="bolt" aria-hidden="true"><i></i></div><div class="firewrap"><canvas id="fire" aria-hidden="true"></canvas><button id="start" type="button">TAP TO ENTER</button></div></div></div>
 <div id="out"></div>
 <script>
 try{if(window.parent&&window.parent!==window)document.documentElement.classList.add("embedded")}catch(e){}
@@ -291,6 +330,93 @@ addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.c
   var b=document.getElementById(id);
   if(b) b.addEventListener("click",function(){b.classList.add("tapped")},{passive:true});
 });
+</script>
+
+<script>
+/* نار كانفس حوالين زرّي الدخول */
+(function(){
+  function makeFire(cv, target, mode, padTop, padX, padBottom){
+    if(!cv || !cv.getContext || !target) return;
+    var ctx = cv.getContext('2d');
+    var W=1,H=1,DPR=1,rect={x:0,y:0,w:0,h:0},parts=[],raf=0;
+    function size(){
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      var tr = target.getBoundingClientRect();
+      if (mode === 'fixed'){
+        W = Math.round(tr.width + padX*2);
+        H = Math.round(tr.height + padTop + padBottom);
+        cv.style.left = (tr.left - padX) + 'px';
+        cv.style.top  = (tr.top - padTop) + 'px';
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        rect = {x:padX, y:padTop, w:tr.width, h:tr.height};
+      } else {
+        var wr = cv.parentNode.getBoundingClientRect();
+        W = cv.parentNode.clientWidth || 1;
+        H = cv.parentNode.clientHeight || 1;
+        rect = {x:tr.left-wr.left, y:tr.top-wr.top, w:tr.width, h:tr.height};
+      }
+      cv.width  = Math.round(W*DPR);
+      cv.height = Math.round(H*DPR);
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    function rnd(a,b){ return a + Math.random()*(b-a); }
+    function spawn(){
+      var r = Math.random(), x, y;
+      if (r < 0.50){ x = rnd(rect.x, rect.x+rect.w); y = rect.y+rect.h+rnd(-2,4); }
+      else if (r < 0.70){ x = rect.x+rnd(-6,3); y = rect.y+rnd(0,rect.h); }
+      else if (r < 0.90){ x = rect.x+rect.w+rnd(-3,6); y = rect.y+rnd(0,rect.h); }
+      else { x = rnd(rect.x, rect.x+rect.w); y = rect.y+rnd(-4,2); }
+      parts.push({x:x, y:y, vx:rnd(-0.3,0.3), vy:rnd(-1.7,-0.75), r:rnd(9,26), life:0, max:rnd(26,56)});
+    }
+    function step(){
+      ctx.clearRect(0,0,W,H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (var i=0;i<6;i++) spawn();
+      for (var j=parts.length-1;j>=0;j--){
+        var p = parts[j];
+        p.life++;
+        p.x += p.vx + Math.sin((p.life+p.r)*0.15)*0.34;
+        p.y += p.vy;
+        p.vy -= 0.011;
+        var t = p.life/p.max;
+        if (t>=1){ parts.splice(j,1); continue; }
+        var rad = p.r*(1+t*0.8);
+        var a = Math.pow(1-t,0.85)*0.88;
+        var c1,c2;
+        if (t<0.38){ c1='rgba(255,250,225,'+a+')'; c2='rgba(255,205,70,0)'; }
+        else if (t<0.70){ c1='rgba(255,178,30,'+(a*0.92)+')'; c2='rgba(255,95,0,0)'; }
+        else { c1='rgba(226,70,0,'+(a*0.78)+')'; c2='rgba(110,18,0,0)'; }
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        var g = ctx.createRadialGradient(0,0,0,0,0,rad);
+        g.addColorStop(0,c1); g.addColorStop(1,c2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(0,0,rad*0.72,rad*1.3,0,0,6.2832);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (parts.length > 260) parts.splice(0, parts.length-260);
+      raf = requestAnimationFrame(step);
+    }
+    size();
+    window.addEventListener('resize', size);
+    setTimeout(size, 350);
+    setTimeout(size, 1400);
+    step();
+    return {resize:size};
+  }
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var f1=document.getElementById('fire'), f2=document.getElementById('fire2');
+      if(f1) f1.style.display='none'; if(f2) f2.style.display='none';
+      return;
+    }
+  } catch(e){}
+  makeFire(document.getElementById('fire'), document.getElementById('start'), 'wrap', 0, 0, 0);
+  makeFire(document.getElementById('fire2'), document.getElementById('enter'), 'fixed', 70, 46, 40);
+})();
 </script>
 </body>
 </html>
