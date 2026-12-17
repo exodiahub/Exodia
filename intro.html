@@ -130,6 +130,9 @@ html.embedded body{padding:0}
   transition:background-color .28s,color .28s,border-color .28s,text-shadow .28s;
 }
 #enter{
+  background-image:radial-gradient(120% 230% at 50% 120%,rgba(255,196,0,.30),rgba(255,96,0,.10) 52%,rgba(255,96,0,0) 76%)!important;
+  background-repeat:no-repeat!important;
+  box-shadow:0 0 26px rgba(250,204,21,.20),0 0 74px rgba(255,120,0,.12),inset 0 0 30px rgba(255,150,20,.14)!important;
   border-color:rgba(250,204,21,.6)!important;
   color:#fff!important;
   text-shadow:0 0 12px rgba(250,204,21,.45);
@@ -254,9 +257,6 @@ html.embedded body{padding:0}
 #skip::after{content:"\203A";font-size:1.15rem;line-height:1;color:#facc15;transform:translateY(-1px)}
 #skip:hover{color:#fff;border-color:#facc15;box-shadow:0 0 24px rgba(250,204,21,.38),0 6px 20px rgba(0,0,0,.5)}
 #skip:active{transform:scale(.95)}
-/* ===== نار زر «ادخل الموقع» ===== */
-#fire2{position:fixed;left:0;top:0;z-index:8;pointer-events:none;display:none}
-.on #fire2{display:block}
 </style>
 </head>
 <body>
@@ -270,7 +270,6 @@ html.embedded body{padding:0}
  <div class="fx sweep"><i></i></div><div class="fx spec"><i></i></div><div class="eye"></div><div class="flare"></div><i class="dot"></i><svg class="rg r1" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.55)" stroke-width=".28"/></svg><svg class="rg r2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(200,215,245,.4)" stroke-width=".3" stroke-dasharray="7 3 1 3"/></svg><svg class="rg r3" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44.5" fill="none" stroke="rgba(220,230,255,.5)" stroke-width="1.1" stroke-linecap="round" stroke-dasharray=".25 2.1"/></svg><svg class="rg r4" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs><path d="M9.3 26.5 A47 47 0 0 1 50 3" fill="none" stroke="url(#cg)" stroke-width=".7" stroke-linecap="round"/><circle cx="50" cy="3" r=".9" fill="#fff"/></svg><svg class="rg rp" style="--d:0s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><svg class="rg rp" style="--d:2.2s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(225,235,255,.5)" stroke-width=".2"/></svg><b class="sp" style="left:17%;top:21%;--d:0s"></b><b class="sp" style="left:80.5%;top:37.5%;--d:1.8s"></b><b class="sp" style="left:49%;top:65%;--d:3.3s"></b><b class="sp" style="left:60%;top:28%;--d:4.6s"></b>
 </div></div>
 <button id="enter" type="button">ادخل الموقع</button>
-<canvas id="fire2" aria-hidden="true"></canvas>
 <div id="gate"><div class="gw"><span class="brandline">EXODIA HUB</span><div class="bolt" aria-hidden="true"><i></i></div><div class="firewrap"><canvas id="fire" aria-hidden="true"></canvas><button id="start" type="button">TAP TO ENTER</button></div></div></div>
 <div id="out"></div>
 <script>
@@ -367,12 +366,12 @@ addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.c
       else if (r < 0.70){ x = rect.x+rnd(-6,3); y = rect.y+rnd(0,rect.h); }
       else if (r < 0.90){ x = rect.x+rect.w+rnd(-3,6); y = rect.y+rnd(0,rect.h); }
       else { x = rnd(rect.x, rect.x+rect.w); y = rect.y+rnd(-4,2); }
-      parts.push({x:x, y:y, vx:rnd(-0.3,0.3), vy:rnd(-1.7,-0.75), r:rnd(9,26), life:0, max:rnd(26,56)});
+      parts.push({x:x, y:y, vx:rnd(-0.3,0.3), vy:rnd(-1.7,-0.75), r:rnd(8,21), life:0, max:rnd(26,56)});
     }
     function step(){
       ctx.clearRect(0,0,W,H);
       ctx.globalCompositeOperation = 'lighter';
-      for (var i=0;i<6;i++) spawn();
+      for (var i=0;i<5;i++) spawn();
       for (var j=parts.length-1;j>=0;j--){
         var p = parts[j];
         p.life++;
@@ -397,7 +396,7 @@ addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.c
         ctx.fill();
         ctx.restore();
       }
-      if (parts.length > 260) parts.splice(0, parts.length-260);
+      if (parts.length > 190) parts.splice(0, parts.length-260);
       raf = requestAnimationFrame(step);
     }
     size();
@@ -409,13 +408,12 @@ addEventListener("pointermove",e=>{$("stage").style.transform=`translate(${-(e.c
   }
   try {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var f1=document.getElementById('fire'), f2=document.getElementById('fire2');
-      if(f1) f1.style.display='none'; if(f2) f2.style.display='none';
+      var f1=document.getElementById('fire');
+      if(f1) f1.style.display='none';
       return;
     }
   } catch(e){}
   makeFire(document.getElementById('fire'), document.getElementById('start'), 'wrap', 0, 0, 0);
-  makeFire(document.getElementById('fire2'), document.getElementById('enter'), 'fixed', 70, 46, 40);
 })();
 </script>
 </body>
