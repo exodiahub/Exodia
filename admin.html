@@ -456,7 +456,8 @@ function saveProducts(){
 }
 function saveOrders(){
   lsSet(K.orders, state.orders.slice(0, 60));
-  Cloud.pushAll('orders');
+  /* مش بنرفع الطلبات كلها للسحابة هنا: ده كان بيرجّع الطلبات الممسوحة.
+     كل تغيير على طلب بيتحدّث لوحده في مكانه. */
 }
 function saveCustomers(){
   lsSet(K.customers, state.customers);
@@ -509,6 +510,7 @@ var Cloud = {
   init:async function(){
     if (!this.isConfigured()) return false;
     if (this.mods) return true;
+    if (state.mode !== 'cloud') state.mode = 'checking';
     var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
     var m = await Promise.all([
       import(base + 'firebase-app.js'),
@@ -521,6 +523,7 @@ var Cloud = {
     catch(e){ app = appMod.initializeApp(this.cfg()); }
     this.mods = {app:appMod, auth:authMod, fs:fsMod};
     this.auth = authMod.getAuth(app);
+    try { await authMod.setPersistence(this.auth, authMod.browserLocalPersistence); } catch(e){}
     this.db = fsMod.getFirestore(app);
     var self = this;
     return new Promise(function(resolve){
@@ -528,7 +531,7 @@ var Cloud = {
         self.user = u || null;
         state.cloudUser = u ? (u.email || '') : null;
         if (u) { self.pull().then(function(){ resolve(true); }); }
-        else resolve(true);
+        else { if (state.mode === 'checking') state.mode = 'local'; resolve(true); }
       }, function(){ resolve(false); });
     });
   },
@@ -580,7 +583,7 @@ var Cloud = {
       ]);
       var prods = [], ords = [], custs = [];
       snap[0].forEach(function(d){ var v = d.data(); v.id = v.id || d.id; prods.push(v); });
-      snap[1].forEach(function(d){ var v = d.data(); v.id = v.id || d.id; ords.push(v); });
+      snap[1].forEach(function(d){ var v = d.data(); v.id = v.id || d.id; v._doc = d.id; ords.push(v); });
       snap[2].forEach(function(d){ custs.push(d.data()); });
       if (prods.length) state.products = prods.map(normProduct).sort(function(a,b){ return a.id-b.id; });
       if (ords.length) state.orders = ords;
@@ -613,17 +616,17 @@ var Cloud = {
     });
     if (self.user) state.mode = 'cloud';
   },
-  pushOne:function(col, id, data){
+  pushOne:function(col, id, data, docId){
     if (!this.db || !this.user) return;
     var fs = this.mods.fs;
-    fs.setDoc(fs.doc(this.db, col, String(id)), JSON.parse(JSON.stringify(data))).catch(function(e){
+    fs.setDoc(fs.doc(this.db, col, String(docId || id)), JSON.parse(JSON.stringify(data))).catch(function(e){
       toast('مقدرتش أرفع للسحابة: ' + ((e && e.message) || 'خطأ'));
     });
   },
-  remove:function(col, id){
+  remove:function(col, id, docId){
     if (!this.db || !this.user) return;
     var fs = this.mods.fs;
-    fs.deleteDoc(fs.doc(this.db, col, String(id))).catch(function(){});
+    fs.deleteDoc(fs.doc(this.db, col, String(docId || id))).catch(function(){});
   },
   pushConfig:function(){
     if (!this.db || !this.user) return;
@@ -1387,6 +1390,7 @@ var Order = {
     if (Number(k) === 0) o.status = 'cancelled'; else delete o.status;
     o.updatedAt = new Date().toISOString();
     saveOrders();
+    Cloud.pushOne('orders', o.id, o, o._doc);
     render();
     this.open(o.id);
     toast('الحالة: ' + s.label);
@@ -1396,6 +1400,7 @@ var Order = {
     var el = $('oNote');
     o.note = el ? el.value : '';
     saveOrders();
+    Cloud.pushOne('orders', o.id, o, o._doc);
     toast('اتحفظت الملاحظة');
   },
   copy:function(){
@@ -1407,7 +1412,7 @@ var Order = {
     if (!window.confirm('نحذف الطلب ' + o.id + ' من السجل؟')) return;
     state.orders = state.orders.filter(function(x){ return String(x.id) !== String(o.id); });
     saveOrders();
-    Cloud.remove('orders', o.id);
+    Cloud.remove('orders', o.id, o._doc);
     Sheet.close(); render(); toast('اتحذف الطلب');
   }
 };
@@ -1678,6 +1683,7 @@ var LoginCard = {
   },
   html:function(){
     if (state.mode === 'cloud') return '';
+    if (state.mode === 'checking') return '<div class="card" style="margin-bottom:14px"><div class="tiny mut">بنتأكد من الدخول…</div></div>';
     return '<div class="card" style="margin-bottom:14px;border-color:rgba(250,204,21,.35)">' +
       '<div style="font-size:13px;font-weight:900;margin-bottom:3px">تسجيل الدخول</div>' +
       '<div class="tiny mut" style="line-height:1.7;margin-bottom:11px">سجّل دخولك عشان الطلبات والمنتجات تتزامن مع السحابة وتظهر هنا.</div>' +
