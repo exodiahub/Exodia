@@ -204,6 +204,35 @@ main{flex:1;padding:14px 14px 24px;max-width:640px;width:100%;margin:0 auto}
   font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .step>div{flex:1;min-width:0;font-size:11.5px;line-height:1.75}
 .step .code{font-size:10.5px;padding:7px 8px;margin-top:5px;color:#d4d4d8;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+
+/* ---------- لوحة التحكم ---------- */
+.dash-hi{margin:2px 0 14px}
+.dash-hi__t{font-size:19px;font-weight:900;letter-spacing:-.2px}
+.dash-hi__s{font-size:11.5px;color:var(--mut);margin-top:3px}
+.dash-tabs{display:flex;gap:6px;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.dash-tabs button{flex:1;font:inherit;font-size:12px;font-weight:800;padding:9px 0;border:0;background:none;color:var(--mut);border-radius:9px;cursor:pointer}
+.dash-tabs button.on{background:var(--y);color:#000}
+.dash-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dash-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.dash-kpi.hi{border-color:rgba(250,204,21,.4);background:linear-gradient(160deg,rgba(250,204,21,.1),var(--card) 62%)}
+.dash-kpi span{display:block;font-size:10.5px;font-weight:800;color:var(--mut);margin-bottom:6px}
+.dash-kpi b{font-size:20px;font-weight:900;letter-spacing:-.5px;display:inline-block;direction:ltr}
+.dash-kpi i{font-style:normal;font-size:10px;color:var(--mut);margin-inline-start:4px}
+.dash-chart{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:8px}
+.dash-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.dash-bar{width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#facc15,#8a6108);min-height:3px}
+.dash-bar.zero{background:#1c1c22}
+.dash-col span{font-size:8px;color:var(--mut);font-weight:700}
+.dash-top{margin-bottom:9px}
+.dash-top__h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.dash-top__h b{color:var(--y)}
+.dash-top__bar{height:6px;background:#17171c;border-radius:4px;overflow:hidden}
+.dash-top__bar i{display:block;height:100%;background:linear-gradient(90deg,#facc15,#b8860b);border-radius:4px}
+.dash-ord{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #16161b}
+.dash-ord:last-child{border-bottom:0}
+.dash-ord__m b{display:block;font-size:12.5px;font-weight:800}
+.todo-row{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-bottom:1px solid #16161b;padding:10px 0;cursor:pointer;color:inherit;font:inherit}
+.todo-row:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -339,6 +368,46 @@ function statusOf(o){
   return STATUS[0];
 }
 
+/* ---------- طرق الدفع ---------- */
+var PAYS = [
+  {k:'cod',      label:'عند الاستلام'},
+  {k:'cash',     label:'كاش'},
+  {k:'instapay', label:'إنستاباي'},
+  {k:'vodafone', label:'فودافون كاش'},
+  {k:'card',     label:'كارت'},
+  {k:'other',    label:'مش محدد'}
+];
+function payKind(o){
+  var m = String((o && o.payMethod) || '');
+  for (var i=0;i<PAYS.length;i++) if (PAYS[i].k === m) return m;
+  var s = String((o && o.pay) || '').toLowerCase().replace(/[أإآ]/g, 'ا');
+  if (/انستا|insta/.test(s)) return 'instapay';
+  if (/فودافون|vodafone/.test(s)) return 'vodafone';
+  if (/كارت|بطاق|card/.test(s)) return 'card';
+  if (/عند الاستلام|cod/.test(s)) return 'cod';
+  if (/كاش|cash/.test(s)) return 'cash';
+  return 'other';
+}
+function payInfo(o){
+  var k = payKind(o), meta = PAYS[5];
+  for (var i=0;i<PAYS.length;i++) if (PAYS[i].k === k) meta = PAYS[i];
+  var st = statusOf(o).k;
+  var def = (k === 'cod') ? (st === 4) : (k === 'other' ? true : (k === 'cash'));
+  var paid = (o && typeof o.paid === 'boolean') ? o.paid : def;
+  return {k:k, label:meta.label, paid:paid, due:!paid};
+}
+function payStats(list){
+  var r = {paidSum:0, dueSum:0, paidN:0, dueN:0, rows:[]}, map = {};
+  (list||[]).forEach(function(o){
+    var pi = payInfo(o), t = Number(o.total)||0;
+    if (pi.paid){ r.paidSum += t; r.paidN++; } else { r.dueSum += t; r.dueN++; }
+    if (!map[pi.k]) map[pi.k] = {k:pi.k, label:pi.label, n:0, v:0};
+    map[pi.k].n++; map[pi.k].v += t;
+  });
+  r.rows = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return b.v - a.v; });
+  return r;
+}
+
 /* ---------- أدوات ---------- */
 function $(id){ return document.getElementById(id); }
 function esc(v){
@@ -406,7 +475,7 @@ function dayKey(d){
 }
 /* ---------- الحالة ---------- */
 var state = {
-  tab:'home', mode:'local',
+  tab:'home', mode:'local', dashPeriod:'today',
   products:[], orders:[], customers:[], analytics:{}, visits:[],
   settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
   q:'', filter:'all', orderFilter:'all', custQ:'',
@@ -802,115 +871,199 @@ function render(){
   if (typeof afterRender === 'function') afterRender();
 }
 /* ---------- نظرة عامة ---------- */
+function dashFrom(period){
+  if (period === 'today'){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  if (period === 'week') return Date.now() - 7*86400000;
+  return Date.now() - 30*86400000;
+}
+function dashList(period){
+  var from = dashFrom(period);
+  return state.orders.filter(function(o){
+    if (statusOf(o).k === 0) return false;
+    var t = Number(o.createdAt) || new Date(o.date).getTime();
+    return isFinite(t) && t >= from;
+  });
+}
+function dashBuckets(list, period){
+  var vals = [], labels = [];
+  if (period === 'today'){
+    for (var h=0; h<24; h+=2){ vals.push(0); labels.push((h<10?'0':'') + h); }
+    list.forEach(function(o){
+      var d = new Date(Number(o.createdAt) || o.date);
+      if (isNaN(d.getTime())) return;
+      var i = Math.floor(d.getHours()/2);
+      if (i >= 0 && i < vals.length) vals[i] += Number(o.total)||0;
+    });
+  } else {
+    var n = period === 'week' ? 7 : 30;
+    for (var i=n-1;i>=0;i--){ vals.push(0); var dd = new Date(Date.now()-i*86400000); labels.push(String(dd.getDate())); }
+    list.forEach(function(o){
+      var d = new Date(Number(o.createdAt) || o.date);
+      if (isNaN(d.getTime())) return;
+      var diff = Math.floor((Date.now() - d.getTime())/86400000);
+      var idx = n-1-diff;
+      if (idx >= 0 && idx < n) vals[idx] += Number(o.total)||0;
+    });
+  }
+  return { vals: vals, labels: labels };
+}
+function greeting(){
+  var h = new Date().getHours();
+  if (h < 12) return 'صباح الخير';
+  if (h < 18) return 'مساء الخير';
+  return 'مساء الخير';
+}
 function viewHome(){
-  var st = computeStats();
-  var loginHtml = LoginCard.html();
-  var low = lowStockList();
-  var maxDay = Math.max.apply(null, st.days.map(function(d){ return d.v; }).concat([1]));
-  var an = state.analytics || {};
-  var addTotal = 0;
-  Object.keys(an.addToCarts || {}).forEach(function(k){ addTotal += Number(an.addToCarts[k])||0; });
+  var period = state.dashPeriod || 'today';
+  var list = dashList(period);
+  var revenue = list.reduce(function(a,o){ return a + (Number(o.total)||0); }, 0);
+  var count = list.length;
+  var aov = count ? Math.round(revenue/count) : 0;
+  var delivered = list.filter(function(o){ return Number(o.step) === 4; }).length;
+  var newCount = state.orders.filter(function(o){ return statusOf(o).k === 1; }).length;
+  var vs = visitStats();
+
+  var byProd = {};
+  list.forEach(function(o){
+    (Array.isArray(o.items)?o.items:[]).forEach(function(it){
+      var k = String(it.id || it.title);
+      if (!byProd[k]) byProd[k] = { id: it.id, title: it.title, qty: 0, rev: 0 };
+      byProd[k].qty += Math.max(1, Number(it.qty)||1);
+      byProd[k].rev += (Number(it.price)||0) * Math.max(1, Number(it.qty)||1);
+    });
+  });
+  var top = Object.keys(byProd).map(function(k){ return byProd[k]; })
+    .sort(function(a,b){ return b.qty - a.qty; }).slice(0,5);
+  var topMax = top.length ? top[0].qty : 1;
+
+  var bk = dashBuckets(list, period);
+  var bkMax = Math.max.apply(null, bk.vals.concat([1]));
+  var ps = payStats(list);
+
+  var periodLabel = period === 'today' ? 'النهاردة' : period === 'week' ? 'آخر ٧ أيام' : 'آخر ٣٠ يوم';
+  var tabs = [['today','اليوم'],['week','الأسبوع'],['month','الشهر']];
+
   var h = '';
-  h += loginHtml;
+  h += LoginCard.html();
+
+  /* تحية */
+  var today = new Date();
+  h += '<div class="dash-hi">' +
+    '<div class="dash-hi__t">' + greeting() + ' يا مدير</div>' +
+    '<div class="dash-hi__s">' + today.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long', day:'numeric', month:'long'}) + '</div>' +
+  '</div>';
 
   if (state.mode !== 'cloud') {
-    h += '<div class="card" style="border-color:rgba(245,158,11,.3);background:linear-gradient(150deg,rgba(245,158,11,.08),var(--card) 65%)">' +
+    h += '<div class="card" style="border-color:rgba(245,158,11,.3);background:linear-gradient(150deg,rgba(245,158,11,.08),var(--card) 65%);margin-bottom:14px">' +
       '<div class="row" style="align-items:flex-start">' +
         '<svg class="ic" style="color:#fbbf24;margin-top:2px"><use href="#i-alert"/></svg>' +
         '<div style="flex:1">' +
           '<div style="font-size:13px;font-weight:900;margin-bottom:3px">وضع محلي — البيانات على الجهاز ده بس</div>' +
-          '<div class="tiny mut" style="line-height:1.7">مفيش سحابة متوصلة، فمفيش نسخة على النت ولا قفل بكلمة سر. ' +
-          'التعديلات بتتزامن مع المتجر لو التطبيق مفتوح من نفس دومين الموقع.</div>' +
-          '<button class="btn ghost sm2" style="margin-top:9px" type="button" onclick="Views.goto(\'settings\')">إعداد Firebase والنسخ الاحتياطي</button>' +
+          '<div class="tiny mut" style="line-height:1.7">مفيش سحابة متوصلة، فالطلبات والمنتجات مش هتتزامن مع الموقع.</div>' +
+          '<button class="btn ghost sm2" style="margin-top:9px" type="button" onclick="Views.goto(\'settings\')">إعداد Firebase</button>' +
         '</div>' +
       '</div></div>';
   }
 
-  h += '<div class="kpis" style="margin-bottom:14px">' +
-    '<div class="kpi hi"><span>إجمالي المبيعات</span><b>' + money(st.sales) + '</b><em>ج.م · بدون الطلبات الملغية</em></div>' +
-    '<div class="kpi"><span>الطلبات</span><b>' + money(st.count) + '</b><em>' + (st.newCount ? st.newCount + ' جديد محتاج متابعة' : 'مفيش جديد') + '</em></div>' +
-    '<div class="kpi"><span>متوسط الطلب</span><b>' + money(st.aov) + '</b><em>ج.م للطلب</em></div>' +
-    '<div class="kpi"><span>قطع مبيعة</span><b>' + money(st.units) + '</b><em>من أصل ' + money(state.products.length) + ' منتج</em></div>' +
+  /* تبويب الفترة */
+  h += '<div class="dash-tabs">' + tabs.map(function(t){
+    return '<button type="button" class="' + (period === t[0] ? 'on' : '') + '" onclick="state.dashPeriod=\'' + t[0] + '\';render()">' + t[1] + '</button>';
+  }).join('') + '</div>';
+
+  /* كروت الأرقام */
+  h += '<div class="dash-kpis">' +
+    '<div class="dash-kpi hi"><span>إيراد ' + (period === 'today' ? 'اليوم' : periodLabel) + '</span><b>' + money(revenue) + '</b><i>ج.م</i></div>' +
+    '<div class="dash-kpi"><span>الطلبات</span><b>' + money(count) + '</b><i>' + (newCount ? newCount + ' جديد' : 'مفيش جديد') + '</i></div>' +
+    '<div class="dash-kpi"><span>متوسط الفاتورة</span><b>' + money(aov) + '</b><i>ج.م</i></div>' +
+    '<div class="dash-kpi"><span>اتسلم</span><b>' + money(delivered) + '</b><i>من ' + money(count) + '</i></div>' +
   '</div>';
 
+  /* الفلوس */
   h += '<div class="card" style="margin-bottom:14px">' +
-    '<div class="row" style="justify-content:space-between;margin-bottom:2px">' +
-      '<div style="font-size:12.5px;font-weight:800">آخر ٧ أيام</div>' +
-      '<div class="tiny mut">' + money(st.days.reduce(function(s,d){ return s+d.v; },0)) + ' ج.م</div>' +
+    '<div style="font-size:12.5px;font-weight:800;margin-bottom:10px">الفلوس — ' + periodLabel + '</div>' +
+    '<div class="row" style="gap:8px;margin-bottom:12px">' +
+      '<div style="flex:1;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:9px 11px">' +
+        '<div class="tiny mut">متحصل</div><div class="num" style="font-size:15px;color:#4ade80">' + money(ps.paidSum) + '</div>' +
+        '<div class="tiny mut">' + ps.paidN + ' طلب</div></div>' +
+      '<div style="flex:1;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:12px;padding:9px 11px">' +
+        '<div class="tiny mut">لسه مستحق</div><div class="num" style="font-size:15px;color:#f87171">' + money(ps.dueSum) + '</div>' +
+        '<div class="tiny mut">' + ps.dueN + ' طلب</div></div>' +
     '</div>' +
-    '<div class="chart">' + st.days.map(function(d){
-      var pct = d.v ? Math.max(6, Math.round(d.v / maxDay * 100)) : 0;
-      return '<div class="col"><div class="bar' + (d.v?'':' zero') + '" style="height:' + (pct||3) + '%"></div>' +
-        '<div class="cl">' + d.d.toLocaleDateString('ar-EG',{weekday:'short'}).replace('،','') + '</div></div>';
+    (ps.rows.length ? ps.rows.map(function(p){
+      var mx = Math.max.apply(null, ps.rows.map(function(x){ return x.v; }).concat([1]));
+      return '<div class="dash-top"><div class="dash-top__h"><span>' + esc(p.label) + ' <span class="tiny mut">(' + p.n + ')</span></span><b>' + money(p.v) + '</b></div>' +
+        '<div class="dash-top__bar"><i style="width:' + Math.max(6, Math.round(p.v/mx*100)) + '%"></i></div></div>';
+    }).join('') : '<div class="tiny mut">مفيش طلبات في الفترة دي.</div>') +
+  '</div>';
+
+  /* الرسم */
+  h += '<div class="card" style="margin-bottom:14px">' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:6px">' +
+      '<div style="font-size:12.5px;font-weight:800">' + (period === 'today' ? 'الإيراد بالساعة' : 'الإيراد باليوم') + '</div>' +
+      '<div class="tiny mut">' + money(revenue) + ' ج.م</div>' +
+    '</div>' +
+    '<div class="dash-chart">' + bk.vals.map(function(v,i){
+      var pct = v ? Math.max(8, Math.round(v/bkMax*100)) : 3;
+      return '<div class="dash-col"><div class="dash-bar' + (v ? '' : ' zero') + '" style="height:' + pct + '%"></div><span>' + bk.labels[i] + '</span></div>';
     }).join('') + '</div></div>';
 
-  h += '<div class="sect"><div class="sect-h"><h2>محتاج تصرف</h2></div>';
-  var todos = [];
-  if (st.newCount) todos.push({t:st.newCount + ' طلب جديد مستني تأكيد', s:'افتح الطلبات وحرّك حالتها', act:'Views.goto(\'orders\')', ic:'i-bag'});
-  if (low.length) todos.push({t:low.length + ' منتج مخزونه قرب يخلص', s:low.slice(0,2).map(function(p){ return p.title; }).join(' · '), act:'Views.goto(\'products\')', ic:'i-box'});
-  if (!state.products.length) todos.push({t:'مفيش منتجات مسجلة هنا', s:'ضيف منتج أو استورد قطع المتجر', act:'Views.goto(\'products\')', ic:'i-plus'});
-  if (!todos.length) todos.push({t:'مفيش حاجة مستنية', s:'الطلبات والمخزون تحت السيطرة', act:'', ic:'i-check'});
-  h += todos.map(function(x){
-    return '<button class="card" style="width:100%;text-align:start;display:flex;gap:11px;align-items:center" type="button" ' +
-      (x.act ? 'onclick="' + x.act + '"' : '') + '>' +
-      '<span style="width:34px;height:34px;border-radius:10px;background:var(--ydim);display:flex;align-items:center;justify-content:center;flex:none">' +
-      '<svg class="ic" style="color:var(--y);width:17px;height:17px"><use href="#' + x.ic + '"/></svg></span>' +
-      '<span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:800">' + esc(x.t) + '</span>' +
-      '<span class="tiny mut" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.s) + '</span></span>' +
-      (x.act ? '<svg class="ic" style="color:#3f3f46;width:16px;height:16px"><use href="#i-back"/></svg>' : '') +
-    '</button>';
-  }).join('');
-  h += '</div>';
+  /* الأكثر مبيعًا */
+  h += '<div class="card" style="margin-bottom:14px">' +
+    '<div style="font-size:12.5px;font-weight:800;margin-bottom:10px">الأكثر مبيعًا</div>' +
+    (top.length ? top.map(function(t){
+      return '<div class="dash-top"><div class="dash-top__h"><span>' + esc(t.title || t.id) + '</span><b>' + money(t.qty) + '</b></div>' +
+        '<div class="dash-top__bar"><i style="width:' + Math.max(6, Math.round(t.qty/topMax*100)) + '%"></i></div></div>';
+    }).join('') : '<div class="tiny mut">مفيش مبيعات في الفترة دي لسه.</div>') +
+  '</div>';
 
-  if (st.top.length) {
-    h += '<div class="sect"><div class="sect-h"><h2>أعلى القطع</h2></div><div class="card">' +
-      st.top.map(function(t, i){
-        return (i ? '<div class="hr" style="margin:9px 0"></div>' : '') +
-        '<div class="row"><span class="num" style="color:var(--y);width:16px;font-size:12px">' + (i+1) + '</span>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.title) + '</div>' +
-        '<div class="tiny mut">' + money(t.qty) + ' قطعة</div></div>' +
-        '<div class="num" style="font-size:12.5px">' + money(t.rev) + '</div></div>';
+  /* آخر الطلبات */
+  var recent = list.slice().sort(function(a,b){ return (Number(b.createdAt)||0)-(Number(a.createdAt)||0); }).slice(0,4);
+  h += '<div class="card" style="margin-bottom:14px">' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:8px">' +
+      '<div style="font-size:12.5px;font-weight:800">آخر الطلبات</div>' +
+      '<button type="button" class="tiny mut" style="background:none;border:0;cursor:pointer" onclick="Views.goto(\'orders\')">الكل</button>' +
+    '</div>' +
+    (recent.length ? recent.map(function(o){
+      var st = statusOf(o);
+      return '<div class="dash-ord"><div class="dash-ord__m"><b>' + esc(o.name || 'بدون اسم') + '</b>' +
+        '<span class="tiny mut">' + esc(o.gov || '') + ' · ' + esc(fmtDate(o.createdAt || o.date) || '') + '</span></div>' +
+        '<div style="text-align:end"><div class="num" style="font-size:12.5px">' + money(o.total) + '</div>' +
+        '<span class="badge ' + st.cls + '" style="margin-top:4px">' + st.label + '</span></div></div>';
+    }).join('') : '<div class="tiny mut">مفيش طلبات لسه.</div>') +
+  '</div>';
+
+  /* زيارات */
+  h += '<div class="card" style="margin-bottom:14px">' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:6px">' +
+      '<div style="font-size:12.5px;font-weight:800">زيارات الموقع</div>' +
+      '<div class="tiny mut">' + money(vs.today) + ' النهاردة</div>' +
+    '</div>' +
+    '<div class="dash-chart">' + vs.days.map(function(d){
+      var maxv = Math.max.apply(null, vs.days.map(function(x){ return x.n; }).concat([1]));
+      var pct = d.n ? Math.max(8, Math.round(d.n/maxv*100)) : 3;
+      return '<div class="dash-col"><div class="dash-bar' + (d.n?'':' zero') + '" style="height:' + pct + '%"></div><span>' + d.label + '</span></div>';
+    }).join('') + '</div>' +
+    '<div class="hint">بتتحسب على السيرفر لكل الزوار.</div>' +
+  '</div>';
+
+  /* محتاج تصرف */
+  var todos = [];
+  if (newCount) todos.push({t: newCount + ' طلب جديد مستني تأكيد', s:'افتح الطلبات وحرّك حالتها', act:'orders', ic:'i-bag'});
+  if (ps.dueN) todos.push({t: ps.dueN + ' طلب لسه متحصلش', s:'مستحق ' + money(ps.dueSum) + ' ج.م', act:'orders', ic:'i-bag'});
+  var low = lowStockList();
+  if (low.length) todos.push({t: low.length + ' قطعة قربت تخلص', s:'راجع المخزون', act:'products', ic:'i-box'});
+  if (todos.length) {
+    h += '<div class="sect"><div class="sect-h"><h2>محتاج تصرف</h2></div><div class="card">' +
+      todos.map(function(x){
+        return '<button class="todo-row" type="button" onclick="Views.goto(\'' + x.act + '\')">' +
+          '<svg class="ic" style="color:var(--y);width:17px;height:17px"><use href="#' + x.ic + '"/></svg>' +
+          '<span style="flex:1;text-align:start"><span style="display:block;font-size:13px;font-weight:800">' + esc(x.t) + '</span>' +
+          '<span class="tiny mut">' + esc(x.s) + '</span></span></div>';
       }).join('') + '</div></div>';
   }
 
-  var recent = state.orders.slice(0,3);
-  h += '<div class="sect"><div class="sect-h"><h2>آخر الطلبات</h2>' +
-    (state.orders.length ? '<button type="button" onclick="Views.goto(\'orders\')">الكل</button>' : '') + '</div>';
-  h += recent.length ? '<div class="plist">' + recent.map(orderRow).join('') + '</div>'
-    : '<div class="card empty" style="padding:22px"><svg class="ic"><use href="#i-bag"/></svg>مفيش طلبات لسه.<br><span class="tiny">الطلبات اللي تتبعت من المتجر على نفس الجهاز بتظهر هنا لوحدها.</span></div>';
-  h += '</div>';
-
-  h += '<div class="sect"><div class="sect-h"><h2>حركة المتجر على الجهاز</h2></div>' +
-    '<div class="card"><div class="row" style="justify-content:space-between;text-align:center">' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(an.visits||0) + '</div><div class="tiny mut">زيارات</div></div>' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(addTotal) + '</div><div class="tiny mut">إضافة للسلة</div></div>' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(an.whatsappCheckouts||0) + '</div><div class="tiny mut">طلبات واتساب</div></div>' +
-    '</div><div class="hint">أرقام المتصفح ده بس — المتجر بيحسبها محليًا ومفيش تحليلات على السيرفر.</div></div></div>';
-
-  var vs = visitStats();
-  h += '<div class="sect"><div class="sect-h"><h2>زيارات الموقع</h2>' +
-    (state.mode === 'cloud' ? '' : '<span class="badge warn">سجّل دخول</span>') + '</div>' +
-    '<div class="card">' +
-    '<div class="row" style="justify-content:space-between;text-align:center">' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.today) + '</div><div class="tiny mut">النهاردة</div></div>' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.total) + '</div><div class="tiny mut">آخر 1500 زيارة</div></div>' +
-    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.products) + '</div><div class="tiny mut">مشاهدة قطعة</div></div>' +
-    '</div>' +
-    '<div class="chart">' + vs.days.map(function(d){
-      var maxv = Math.max.apply(null, vs.days.map(function(x){ return x.n; }).concat([1]));
-      var pct = d.n ? Math.max(6, Math.round(d.n / maxv * 100)) : 0;
-      return '<div class="col"><div class="bar' + (d.n?'':' zero') + '" style="height:' + (pct||3) + '%"></div>' +
-        '<div class="cl">' + d.label + '</div></div>';
-    }).join('') + '</div>' +
-    (vs.top.length ? '<div class="hr"></div>' + vs.top.map(function(t){
-      var p = state.products.filter(function(x){ return String(x.id) === String(t.id); })[0];
-      return '<div class="row" style="justify-content:space-between"><span class="sm">' + esc(p ? p.title : t.id) + '</span><span class="tiny mut">' + t.n + ' مشاهدة</span></div>';
-    }).join('') : '') +
-    '<div class="hint">بتتحسب على السيرفر لكل الزوار، مش من موبايلك بس.</div></div></div>';
-
   return h;
 }
-/* ---------- المنتجات ---------- */
 function viewProducts(){
   var h = '<div class="search"><svg class="ic"><use href="#i-search"/></svg>' +
     '<input id="pq" type="search" placeholder="دوّر على منتج أو كود" value="' + esc(state.q) + '" ' +
@@ -1323,14 +1476,16 @@ function visitStats(){
 function viewOrders(){
   var counts = {all: state.orders.length, 1:0, 2:0, 3:0, 4:0, 0:0};
   state.orders.forEach(function(o){ var k = statusOf(o).k; counts[k] = (counts[k]||0) + 1; });
+  var dueN = state.orders.filter(function(o){ return statusOf(o).k !== 0 && payInfo(o).due; }).length;
   var chips = [{k:'all', t:'الكل', n:counts.all}].concat(STATUS.map(function(s){
     return {k:String(s.k), t:s.label, n:counts[s.k]||0};
-  }));
+  })).concat([{k:'due', t:'لسه متحصلش', n:dueN}]);
   var h = '<div class="filters">' + chips.map(function(c){
     return '<button class="chip' + (String(state.orderFilter)===String(c.k)?' on':'') + '" type="button" ' +
       'onclick="state.orderFilter=\'' + c.k + '\';render()">' + c.t + ' <span class="c">' + c.n + '</span></button>';
   }).join('') + '</div>';
   var list = state.orders.filter(function(o){
+    if (state.orderFilter === 'due') return statusOf(o).k !== 0 && payInfo(o).due;
     return state.orderFilter === 'all' || String(statusOf(o).k) === String(state.orderFilter);
   });
   h += list.length ? '<div class="plist">' + list.map(orderRow).join('') + '</div>'
@@ -1350,6 +1505,9 @@ function orderRow(o){
     '<div class="top"><span class="oid">' + esc(o.id) + '</span><span class="amt">' + money(o.total) + ' ج.م</span></div>' +
     '<div class="meta"><span class="badge ' + s.cls + '">' + s.label + '</span>' +
       (suspicion(o).length ? '<span class="badge bad">مشبوه</span>' : '') +
+      (function(){ var pi = payInfo(o), off = String(s.k) === '0';
+        return '<span class="badge ' + (off ? 'mut' : pi.due ? 'bad' : 'ok') + '">' +
+          esc(pi.label) + (off ? '' : pi.due ? ' · مستحق' : ' ✓') + '</span>'; })() +
       '<span>' + esc(o.name || 'بدون اسم') + '</span><span class="dot"></span>' +
       '<span>' + esc(o.gov || '—') + '</span></div>' +
     '<div class="meta"><span>' + qty + ' قطعة</span><span class="dot"></span><span>' +
@@ -1413,6 +1571,23 @@ var Order = {
       '<div class="row" style="justify-content:space-between;margin-top:7px"><span class="sm" style="font-weight:800">الإجمالي</span><span class="num" style="color:var(--y)">' + egp(o.total) + '</span></div>' +
       '</div></div>';
 
+    var pi = payInfo(o);
+    body += '<div class="sect"><div class="sect-h"><h2>الدفع</h2></div><div class="card">' +
+      '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:9px">' +
+        '<div><div style="font-size:13px;font-weight:800">' + esc(pi.label) + '</div>' +
+        '<div class="tiny mut">' + (pi.paid ? 'اتحصل ✓' : 'لسه متحصلش') + '</div></div>' +
+        '<div class="num" style="font-size:15px;color:' + (pi.paid ? '#4ade80' : '#f87171') + '">' + egp(o.total) + '</div>' +
+      '</div>' +
+      '<div class="row" style="gap:5px;flex-wrap:wrap">' + PAYS.filter(function(x){ return x.k !== 'other'; }).map(function(x){
+        var on = x.k === pi.k;
+        return '<button class="chip' + (on?' on':'') + '" type="button" style="flex:1;justify-content:center;white-space:nowrap;font-size:11.5px;padding:0 6px" ' +
+          'onclick="Order.setPay(\'' + x.k + '\')">' + x.label + '</button>';
+      }).join('') + '</div>' +
+      '<button class="btn ' + (pi.paid ? 'ghost' : '') + '" type="button" style="margin-top:10px" onclick="Order.togglePaid()">' +
+        (pi.paid ? 'رجّعه مستحق' : 'علّمه اتحصل') + '</button>' +
+      (String(o.pay || '') ? '<div class="hint">العميل اختار من المتجر: ' + esc(o.pay) + '</div>' : '') +
+      '</div></div>';
+
     body += '<div class="fld"><label>ملاحظات داخلية</label>' +
       '<textarea id="oNote" class="area" style="min-height:64px" placeholder="مثال: العميل طلب تأجيل التسليم لبعد المغرب">' + esc(o.note || '') + '</textarea></div>';
 
@@ -1447,6 +1622,29 @@ var Order = {
     saveOrders();
     Cloud.pushOne('orders', o.id, o, o._doc);
     toast('اتحفظت الملاحظة');
+  },
+  setPay:function(k){
+    var o = this.cur; if (!o) return;
+    o.payMethod = k;
+    if (k === 'cod') delete o.paid; else o.paid = (k === 'cash');
+    o.updatedAt = new Date().toISOString();
+    saveOrders();
+    Cloud.pushOne('orders', o.id, o, o._doc);
+    render();
+    this.open(o.id);
+    toast('طريقة الدفع: ' + payInfo(o).label);
+  },
+  togglePaid:function(){
+    var o = this.cur; if (!o) return;
+    var pi = payInfo(o);
+    o.paid = !pi.paid;
+    o.paidAt = o.paid ? new Date().toISOString() : '';
+    o.updatedAt = new Date().toISOString();
+    saveOrders();
+    Cloud.pushOne('orders', o.id, o, o._doc);
+    render();
+    this.open(o.id);
+    toast(o.paid ? 'اتحسب متحصل' : 'اتحسب مستحق');
   },
   copy:function(){
     var o = this.cur; if (!o) return;
