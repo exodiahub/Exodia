@@ -4471,10 +4471,11 @@ if (!Array.isArray(State.orders)) State.orders = [];
 const Analytics = {
     data: safeParse("exodia_analytics", { visits: 0, productViews: {}, addToCarts: {}, whatsappCheckouts: 0 }),
     save() { localStorage.setItem("exodia_analytics", JSON.stringify(this.data)); },
-    trackVisit() { this.data.visits += 1; this.save(); },
+    trackVisit() { this.data.visits += 1; this.save(); try { exoHit("page"); } catch (e) {} },
     trackView(id) {
         if (!this.data.productViews) this.data.productViews = {};
         this.data.productViews[id] = (this.data.productViews[id] || 0) + 1;
+        try { exoHit("product", id); } catch (e) {}
         this.save();
     },
     trackAdd(id) {
@@ -4981,7 +4982,17 @@ function exoFsValue(v) {
     Object.keys(v).forEach((k) => { if (v[k] !== undefined) fields[k] = exoFsValue(v[k]); });
     return { mapValue: { fields: fields } };
 }
+/* بيبعت الطلب للـ Worker الأول (بيفحص ويسجّل IP)، ولو وقع بيكتب على فايربيز مباشرة */
 function exoSaveOrder(order) {
+    return fetch("https://ex.exodiahub.workers.dev/api/order", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ order: order })
+    }).then((r) => (r.ok ? r.json().then((j) => !!(j && j.ok)).catch(() => false) : false))
+      .catch(() => false)
+      .then((ok) => (ok ? true : exoSaveOrderDirect(order)));
+}
+function exoSaveOrderDirect(order) {
     try {
         const url = "https://firestore.googleapis.com/v1/projects/" + EXO_FB.projectId +
             "/databases/(default)/documents/orders?key=" + EXO_FB.apiKey;
@@ -4993,6 +5004,17 @@ function exoSaveOrder(order) {
             body: JSON.stringify({ fields: fields })
         }).then((r) => r.ok).catch(() => false);
     } catch (e) { return Promise.resolve(false); }
+}
+/* زيارة أو مشاهدة قطعة — بتتسجل على السيرفر عشان تبان في اللوحة */
+function exoHit(type, id) {
+    try {
+        fetch("https://ex.exodiahub.workers.dev/api/hit", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({ type: type || "page", id: id || "", ref: document.referrer || "" })
+        }).catch(function () {});
+    } catch (e) {}
 }
 
 const Cart = {

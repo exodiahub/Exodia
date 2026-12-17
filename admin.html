@@ -402,7 +402,7 @@ function dayKey(d){
 /* ---------- الحالة ---------- */
 var state = {
   tab:'home', mode:'local',
-  products:[], orders:[], customers:[], analytics:{},
+  products:[], orders:[], customers:[], analytics:{}, visits:[],
   settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
   q:'', filter:'all', orderFilter:'all', custQ:'',
   cloudUser:null, cloudBusy:false, cloudErr:'',
@@ -575,7 +575,8 @@ var Cloud = {
         fs.getDocs(fs.collection(db,'products')),
         fs.getDocs(fs.collection(db,'orders')),
         fs.getDocs(fs.collection(db,'customers')),
-        fs.getDoc(fs.doc(db,'config','store'))
+        fs.getDoc(fs.doc(db,'config','store')),
+        fs.getDocs(fs.query(fs.collection(db,'visits'), fs.orderBy('ts','desc'), fs.limit(1500))).catch(function(){ return { forEach:function(){} }; })
       ]);
       var prods = [], ords = [], custs = [];
       snap[0].forEach(function(d){ var v = d.data(); v.id = v.id || d.id; prods.push(v); });
@@ -584,6 +585,9 @@ var Cloud = {
       if (prods.length) state.products = prods.map(normProduct).sort(function(a,b){ return a.id-b.id; });
       if (ords.length) state.orders = ords;
       if (custs.length) state.customers = custs;
+      var vis = [];
+      try { snap[4].forEach(function(d){ vis.push(d.data()); }); } catch(e){}
+      state.visits = vis;
       if (snap[3] && snap[3].exists && snap[3].exists()) {
         var cfg = snap[3].data() || {};
         state.settings = Object.assign(state.settings, cfg);
@@ -841,6 +845,27 @@ function viewHome(){
     '<div style="flex:1"><div class="num" style="font-size:17px">' + money(addTotal) + '</div><div class="tiny mut">إضافة للسلة</div></div>' +
     '<div style="flex:1"><div class="num" style="font-size:17px">' + money(an.whatsappCheckouts||0) + '</div><div class="tiny mut">طلبات واتساب</div></div>' +
     '</div><div class="hint">أرقام المتصفح ده بس — المتجر بيحسبها محليًا ومفيش تحليلات على السيرفر.</div></div></div>';
+
+  var vs = visitStats();
+  h += '<div class="sect"><div class="sect-h"><h2>زيارات الموقع</h2>' +
+    (state.mode === 'cloud' ? '' : '<span class="badge warn">سجّل دخول</span>') + '</div>' +
+    '<div class="card">' +
+    '<div class="row" style="justify-content:space-between;text-align:center">' +
+    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.today) + '</div><div class="tiny mut">النهاردة</div></div>' +
+    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.total) + '</div><div class="tiny mut">آخر 1500 زيارة</div></div>' +
+    '<div style="flex:1"><div class="num" style="font-size:17px">' + money(vs.products) + '</div><div class="tiny mut">مشاهدة قطعة</div></div>' +
+    '</div>' +
+    '<div class="chart">' + vs.days.map(function(d){
+      var maxv = Math.max.apply(null, vs.days.map(function(x){ return x.n; }).concat([1]));
+      var pct = d.n ? Math.max(6, Math.round(d.n / maxv * 100)) : 0;
+      return '<div class="col"><div class="bar' + (d.n?'':' zero') + '" style="height:' + (pct||3) + '%"></div>' +
+        '<div class="cl">' + d.label + '</div></div>';
+    }).join('') + '</div>' +
+    (vs.top.length ? '<div class="hr"></div>' + vs.top.map(function(t){
+      var p = state.products.filter(function(x){ return String(x.id) === String(t.id); })[0];
+      return '<div class="row" style="justify-content:space-between"><span class="sm">' + esc(p ? p.title : t.id) + '</span><span class="tiny mut">' + t.n + ' مشاهدة</span></div>';
+    }).join('') : '') +
+    '<div class="hint">بتتحسب على السيرفر لكل الزوار، مش من موبايلك بس.</div></div></div>';
 
   return h;
 }
@@ -1194,6 +1219,58 @@ function compressImage(file, maxW, q){
     reader.readAsDataURL(file);
   });
 }
+/* ---------- فحص الطلبات المشبوهة ---------- */
+function dayKey(ts){
+  var d = ts ? new Date(Number(ts)) : new Date();
+  if (isNaN(d.getTime())) d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function sameDay(a, b){ return dayKey(a) === dayKey(b); }
+function phoneOrdersToday(o){
+  var p = String(o.phone||'').replace(/[\s-]/g,'');
+  return state.orders.filter(function(x){
+    return String(x.phone||'').replace(/[\s-]/g,'') === p && sameDay(x.createdAt, o.createdAt);
+  }).length;
+}
+function ipOrders(o){
+  if (!o.ip) return 0;
+  return state.orders.filter(function(x){ return x.ip && x.ip === o.ip; }).length;
+}
+function suspicion(o){
+  var reasons = [];
+  var byPhone = phoneOrdersToday(o);
+  var byIp = ipOrders(o);
+  if (byPhone >= 3) reasons.push(byPhone + ' طلبات من نفس الرقم النهاردة');
+  if (byIp >= 3) reasons.push(byIp + ' طلبات من نفس الجهاز');
+  if (o.country && o.country !== 'EG') reasons.push('الطلب جاي من بره مصر (' + o.country + ')');
+  var phone = String(o.phone||'');
+  if (phone && !/^01\d{9}$/.test(phone)) reasons.push('رقم مش مصري سليم');
+  return reasons;
+}
+
+/* ---------- زيارات السيرفر ---------- */
+function visitStats(){
+  var v = Array.isArray(state.visits) ? state.visits : [];
+  var today = dayKey(Date.now());
+  var perDay = {};
+  var pages = 0, products = 0, topP = {};
+  v.forEach(function(x){
+    var k = x.day || dayKey(x.ts);
+    perDay[k] = (perDay[k]||0) + 1;
+    if (x.t === 'product') { products++; if (x.p) topP[x.p] = (topP[x.p]||0)+1; }
+    else pages++;
+  });
+  var days = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(Date.now() - i*86400000);
+    var k = dayKey(d.getTime());
+    days.push({ k:k, label: d.toLocaleDateString('ar-EG',{weekday:'short'}), n: perDay[k]||0 });
+  }
+  var top = Object.keys(topP).sort(function(a,b){ return topP[b]-topP[a]; }).slice(0,5)
+    .map(function(id){ return { id:id, n:topP[id] }; });
+  return { total:v.length, today: perDay[today]||0, pages:pages, products:products, days:days, top:top };
+}
+
 /* ---------- الطلبات ---------- */
 function viewOrders(){
   var counts = {all: state.orders.length, 1:0, 2:0, 3:0, 4:0, 0:0};
@@ -1224,6 +1301,7 @@ function orderRow(o){
   return '<button class="orow" type="button" onclick="Order.open(\'' + esc(o.id) + '\')">' +
     '<div class="top"><span class="oid">' + esc(o.id) + '</span><span class="amt">' + money(o.total) + ' ج.م</span></div>' +
     '<div class="meta"><span class="badge ' + s.cls + '">' + s.label + '</span>' +
+      (suspicion(o).length ? '<span class="badge bad">مشبوه</span>' : '') +
       '<span>' + esc(o.name || 'بدون اسم') + '</span><span class="dot"></span>' +
       '<span>' + esc(o.gov || '—') + '</span></div>' +
     '<div class="meta"><span>' + qty + ' قطعة</span><span class="dot"></span><span>' +
