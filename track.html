@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#050505" />
+<meta name="robots" content="noindex,follow" />
+<title>تتبع طلبك — EXODIA HUB</title>
+<meta name="description" content="اعرف حالة طلبك من EXODIA HUB برقم الطلب ورقم الموبايل." />
+<link rel="icon" href="./logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" />
+<style>
+  :root{
+    --bg:#050505; --card:#0a0a0b; --soft:#101012; --line:#1c1c1f;
+    --y:#facc15; --white:#fff; --muted:#8b8b93; --dim:#d0d0d6;
+    --red:#f87171; --green:#4ade80;
+    --font-d:'Anton','Archivo Narrow','Arial Narrow',Impact,sans-serif;
+    --font-b:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--white); font-family:var(--font-b);
+    min-height:100vh; -webkit-text-size-adjust:100%;
+    background-image:radial-gradient(120% 55% at 50% -10%, rgba(250,204,21,.10), transparent 62%);
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px 40px}
+  header.top{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-bottom:1px solid var(--line);
+    background:rgba(5,5,5,.86);backdrop-filter:blur(10px);
+  }
+  .brand{font-family:var(--font-d);font-size:1.25rem;letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+  .brand i{width:7px;height:7px;background:var(--y);display:inline-block;border-radius:50%}
+  .back{font-size:.8rem;font-weight:800;color:var(--muted);border:1px solid var(--line);padding:7px 12px}
+  .back:active{color:var(--white);border-color:var(--y)}
+  .kicker{font-family:var(--font-d);font-size:.72rem;letter-spacing:.28em;color:var(--y);margin:26px 0 6px}
+  h1{font-size:1.9rem;line-height:1.15;margin:0 0 8px;font-weight:900}
+  .sub{margin:0 0 18px;color:var(--muted);font-size:.88rem;line-height:1.7}
+  .card{border:1px solid var(--line);background:var(--card);padding:18px}
+  label{display:block;font-size:.78rem;font-weight:800;color:var(--dim);margin:0 0 6px}
+  .fld{margin-bottom:14px}
+  input{
+    width:100%;padding:14px 13px;font-size:16px;font-family:inherit;color:var(--white);
+    background:var(--soft);border:1px solid var(--line);outline:none;border-radius:0;
+  }
+  input::placeholder{color:#5c5c64}
+  input:focus{border-color:var(--y)}
+  #orderId{direction:ltr;text-align:start;letter-spacing:.06em;font-weight:800}
+  #orderPhone{direction:ltr;text-align:start;letter-spacing:.08em}
+  button.go{
+    width:100%;padding:15px;border:0;background:var(--y);color:#000;font-family:inherit;
+    font-size:1rem;font-weight:900;cursor:pointer;letter-spacing:.02em;
+  }
+  button.go:disabled{opacity:.6}
+  .msg{min-height:1.2em;margin:12px 0 0;font-size:.82rem;font-weight:800;color:var(--y);line-height:1.7}
+  .msg.err{color:var(--red)}
+  .result{margin-top:16px}
+  .result[hidden]{display:none}
+  .rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+  .rhead .lbl{display:block;font-size:.7rem;color:var(--muted);font-weight:800;margin-bottom:3px}
+  #outId{font-family:var(--font-d);font-size:1.15rem;letter-spacing:.05em;color:var(--y);direction:ltr}
+  #outStatus{font-size:.92rem;font-weight:900;text-align:start;max-width:58%;line-height:1.5}
+  .steps{list-style:none;margin:0;padding:0}
+  .step{position:relative;padding:0 40px 18px 0}
+  .step:last-child{padding-bottom:0}
+  .step::after{content:"";position:absolute;right:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+  .step:last-child::after{display:none}
+  .step .dot{
+    position:absolute;right:0;top:0;width:28px;height:28px;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;
+    color:var(--muted);background:var(--soft);
+  }
+  .step b{display:block;font-size:.9rem;color:var(--muted);font-weight:800}
+  .step small{display:block;font-size:.75rem;color:#6b6b73;margin-top:2px}
+  .step.done .dot{border-color:var(--y);background:var(--y);color:#000}
+  .step.done::after{background:rgba(250,204,21,.4)}
+  .step.done b{color:var(--white)}
+  .step.done small{color:var(--dim)}
+  .step.cancel .dot{border-color:var(--red);background:rgba(248,113,113,.12);color:var(--red)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--dim)}
+  .facts b{color:var(--white);font-weight:800}
+  .items{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+  .items li{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:#060607;padding:9px 11px;font-size:.8rem;color:var(--dim)}
+  .items li b{color:var(--white);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .items li span{color:var(--muted);white-space:nowrap}
+  .wa{
+    display:block;text-align:center;margin-top:18px;padding:13px;border:1px solid var(--y);
+    color:var(--y);font-weight:900;font-size:.86rem;
+  }
+  .help{margin:18px 0 0;font-size:.82rem;color:var(--muted);text-align:center;line-height:1.8}
+  .help a{color:var(--y);font-weight:800;border-bottom:1px solid rgba(250,204,21,.4)}
+  .note{margin:14px 0 0;font-size:.72rem;color:#6b6b73;line-height:1.8;text-align:center}
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:.7rem;color:#5c5c64;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><i></i>EXODIA HUB</a>
+  <a class="back" href="./">المتجر</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">ORDER TRACKING</p>
+  <h1>تتبع طلبك</h1>
+  <p class="sub">اكتب رقم الطلب اللي وصلك على واتساب، ورقم الموبايل اللي طلبت بيه. الحالة بتظهر لصاحب الطلب بس.</p>
+
+  <form class="card" id="trackForm" novalidate>
+    <div class="fld">
+      <label for="orderId">رقم الطلب</label>
+      <input id="orderId" name="orderId" type="text" placeholder="EXO-123456" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="trackMsg" />
+    </div>
+    <div class="fld">
+      <label for="orderPhone">رقم الموبايل</label>
+      <input id="orderPhone" name="orderPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" />
+    </div>
+    <button class="go" id="trackBtn" type="submit">اعرض حالة الطلب</button>
+    <p class="msg" id="trackMsg" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="card result" id="trackResult" hidden aria-live="polite">
+    <div class="rhead">
+      <div>
+        <span class="lbl">رقم الطلب</span>
+        <strong id="outId">—</strong>
+      </div>
+      <div id="outStatus">—</div>
+    </div>
+
+    <ol class="steps" id="steps">
+      <li class="step" id="step-1"><span class="dot">1</span><div><b>تم التأكيد</b><small>الطلب وصلنا واتأكد</small></div></li>
+      <li class="step" id="step-2"><span class="dot">2</span><div><b>اتسلم للشحن</b><small>الشحنة مع شركة الشحن</small></div></li>
+      <li class="step" id="step-3"><span class="dot">3</span><div><b>مع المندوب</b><small>خرج للتوصيل</small></div></li>
+      <li class="step" id="step-4"><span class="dot">4</span><div><b>اتسلم</b><small>وصل لباب البيت</small></div></li>
+    </ol>
+
+    <div class="facts" id="outFacts"></div>
+    <ul class="items" id="outItems"></ul>
+    <a class="wa" id="waHelp" href="https://wa.me/201102240020" target="_blank" rel="noopener">كلّمنا على واتساب بخصوص الطلب</a>
+  </section>
+
+  <p class="help">مش لاقي طلبك؟ <a href="https://wa.me/201102240020?text=%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AD%D8%A7%D9%84%D8%A9%20%D8%B7%D9%84%D8%A8%D9%8A" target="_blank" rel="noopener">كلّمنا على واتساب</a> ونجيبهولك.</p>
+  <p class="note">الحالة بتتحدث من المتجر أول ما الطلب يتحرك. رقم الطلب والموبايل لازم يكونوا بتوع نفس الطلب.</p>
+
+  <footer>EXODIA HUB · جميع الحقوق محفوظة</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var PROJECT = "exodiahub1";
+  var API_KEY = "AIzaSyCsaM-bZzvWc68fok5f9H6vyXtc4TmxTYQ";
+  var BRAND_WA = "201102240020";
+  var LABELS = { 1: "تم تأكيد الطلب وجاري التجهيز", 2: "تم تسليم الشحنة لشركة الشحن", 3: "خرج للتوصيل مع المندوب", 4: "تم التسليم بنجاح" };
+
+  /* ---------- أدوات ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function normPhone(v) {
+    var d = String(v || "").replace(/[^\d]/g, "");
+    if (d.indexOf("0020") === 0) d = d.slice(4);
+    else if (d.indexOf("20") === 0 && d.length === 12) d = d.slice(2);
+    return d;
+  }
+  /* نسخة احتياطية من SHA-256 لو المتصفح مش بيدعم Web Crypto */
+  function shaSoft(str) {
+    function rr(n, x) { return (x >>> n) | (x << (32 - n)); }
+    function isPrime(n) { for (var i = 2; i * i <= n; i++) { if (n % i === 0) return false; } return true; }
+    var K = [], H = [], i;
+    for (i = 2; K.length < 64; i++) {
+      if (!isPrime(i)) continue;
+      if (H.length < 8) H.push((Math.pow(i, 0.5) % 1 * 4294967296) | 0);
+      K.push((Math.pow(i, 1 / 3) % 1 * 4294967296) | 0);
+    }
+    var bytes = new TextEncoder().encode(str), len = bytes.length;
+    var total = ((len + 9 + 63) >> 6) << 6;
+    var buf = new Uint8Array(total);
+    buf.set(bytes); buf[len] = 0x80;
+    var dv = new DataView(buf.buffer);
+    dv.setUint32(total - 4, (len * 8) >>> 0, false);
+    dv.setUint32(total - 8, Math.floor(len / 536870912), false);
+    var w = new Array(64), a, b, c, d, e, f, g, h, s0, s1, t1, t2, ch, mj;
+    for (var off = 0; off < total; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (i = 16; i < 64; i++) {
+        s0 = rr(7, w[i - 15]) ^ rr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+        s1 = rr(17, w[i - 2]) ^ rr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (i = 0; i < 64; i++) {
+        s1 = rr(6, e) ^ rr(11, e) ^ rr(25, e);
+        ch = (e & f) ^ (~e & g);
+        t1 = (h + s1 + ch + K[i] + w[i]) | 0;
+        s0 = rr(2, a) ^ rr(13, a) ^ rr(22, a);
+        mj = (a & b) ^ (a & c) ^ (b & c);
+        t2 = (s0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+  }
+  function shaHex(str) {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str))
+        .then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        })
+        .catch(function () { return shaSoft(str); });
+    }
+    return Promise.resolve(shaSoft(str));
+  }
+  function trackKey(orderId, phone) {
+    return shaHex("exo-track-v1|" + String(orderId || "").toUpperCase().replace(/\s+/g, "") + "|" + normPhone(phone));
+  }
+  function fsToJs(v) {
+    if (!v || typeof v !== "object") return null;
+    if ("stringValue" in v) return v.stringValue;
+    if ("integerValue" in v) return Number(v.integerValue);
+    if ("doubleValue" in v) return Number(v.doubleValue);
+    if ("booleanValue" in v) return !!v.booleanValue;
+    if ("nullValue" in v) return null;
+    if (v.arrayValue) return (v.arrayValue.values || []).map(fsToJs);
+    if (v.mapValue) {
+      var out = {}, f = v.mapValue.fields || {};
+      Object.keys(f).forEach(function (k) { out[k] = fsToJs(f[k]); });
+      return out;
+    }
+    return null;
+  }
+  function parseId(raw) {
+    var v = String(raw || "").trim().toUpperCase().replace(/[\s\u2013\u2014]/g, "-").replace(/-+/g, "-");
+    if (/^\d{4,8}$/.test(v)) v = "EXO-" + v;
+    return /^EXO-\d{4,8}$/.test(v) ? v : "";
+  }
+
+  /* ---------- الشاشة ---------- */
+  var busy = false;
+  var tries = 0, firstTry = 0;
+
+  function msg(text, bad) {
+    var el = $("trackMsg");
+    el.textContent = text || "";
+    el.className = "msg" + (bad ? " err" : "");
+  }
+
+  function render(d) {
+    var rawStep = Number(d.step);
+    var step = isFinite(rawStep) ? Math.max(0, Math.min(4, rawStep)) : 1;
+    $("outId").textContent = d.id || "—";
+    $("outStatus").textContent = step === 0 ? "تم إلغاء الطلب" : (d.statusText || LABELS[step] || "جاري التجهيز");
+    for (var i = 1; i <= 4; i++) {
+      var el = $("step-" + i);
+      el.classList.toggle("done", step >= i && step > 0);
+      el.classList.toggle("cancel", step === 0);
+    }
+    var rows = [];
+    if (d.date) rows.push("التاريخ: <b>" + esc(d.date) + "</b>");
+    if (d.gov) rows.push("المحافظة: <b>" + esc(d.gov) + "</b>");
+    if (Number(d.total)) rows.push("الإجمالي: <b>" + Number(d.total) + " ج.م</b>");
+    if (Number(d.updatedAt)) rows.push("آخر تحديث: <b>" + new Date(Number(d.updatedAt)).toLocaleDateString("ar-EG", { day: "2-digit", month: "short" }) + "</b>");
+    $("outFacts").innerHTML = rows.join("");
+
+    var items = Array.isArray(d.items) ? d.items : [];
+    $("outItems").innerHTML = items.map(function (it) {
+      return "<li><b>" + esc(it.title || "قطعة") + "</b><span>مقاس " + esc(it.size || "-") + " × " + (Number(it.qty) || 1) + "</span></li>";
+    }).join("");
+    $("outItems").hidden = !items.length;
+
+    $("waHelp").href = "https://wa.me/" + BRAND_WA + "?text=" + encodeURIComponent("بخصوص طلب " + (d.id || ""));
+    $("trackResult").hidden = false;
+    msg(step === 0 ? "الطلب ملغي — كلّمنا لو محتاج تعرف أكتر." : "", step === 0);
+  }
+
+  function lookup(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (busy) return;
+    var id = parseId($("orderId").value);
+    var phone = normPhone($("orderPhone").value);
+    $("trackResult").hidden = true;
+    if (!id) return msg("رقم الطلب ناقص أو شكله غلط — زي EXO-123456", true);
+    if (!/^01\d{9}$/.test(phone)) return msg("رقم الموبايل لازم 11 رقم ويبدأ بـ 01", true);
+
+    /* حماية بسيطة: 6 محاولات في الدقيقة وبعدها استنى شوية */
+    var now = Date.now();
+    if (!firstTry || now - firstTry > 60000) { firstTry = now; tries = 0; }
+    if (++tries > 6) return msg("محاولات كتير ورا بعض. استنى دقيقة وجرّب تاني.", true);
+
+    busy = true;
+    $("trackBtn").disabled = true;
+    $("trackBtn").textContent = "بندوّر...";
+    msg("بندوّر على الطلب...");
+
+    trackKey(id, phone).then(function (key) {
+      var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
+        "/databases/(default)/documents/track/" + key + "?key=" + API_KEY;
+      return fetch(url, { cache: "no-store" }).then(function (r) {
+        if (r.status === 404) {
+          msg("مفيش طلب بالرقم والموبايل دول. راجع الرقمين — رقم الطلب زي EXO-123456، والموبايل اللي طلبت بيه.", true);
+          return;
+        }
+        if (r.status === 403) {
+          msg("خدمة التتبع لسه مش متفعّلة على المتجر. كلّمنا على واتساب ونجيبلك حالة الطلب.", true);
+          return;
+        }
+        if (!r.ok) throw new Error("http-" + r.status);
+        return r.json().then(function (j) {
+          var d = fsToJs({ mapValue: { fields: (j && j.fields) || {} } }) || {};
+          if (!d.id) throw new Error("empty");
+          render(d);
+        });
+      });
+    }).catch(function (err) {
+      if (window.console && console.error) console.error("track-lookup-failed", err && (err.message || err));
+      msg("مش قادر أوصل للسيرفر. جرّب تاني بعد شوية أو كلّمنا على واتساب.", true);
+    }).then(function () {
+      busy = false;
+      $("trackBtn").disabled = false;
+      $("trackBtn").textContent = "اعرض حالة الطلب";
+    });
+  }
+
+  $("trackForm").addEventListener("submit", lookup);
+
+  /* لو اللينك جاي من رسالة واتساب: track.html?o=EXO-123456 */
+  try {
+    var q = new URLSearchParams(location.search);
+    var pre = parseId(q.get("o") || q.get("order") || "");
+    if (pre) { $("orderId").value = pre; $("orderPhone").focus(); }
+  } catch (err) {}
+})();
+</script>
+</body>
+</html>
