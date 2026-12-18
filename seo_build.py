@@ -28,7 +28,7 @@ import sys
 import urllib.request
 
 SITE = "https://exodiahub.github.io/Exodia"
-VERSION = "4"  # v4: العميل هو اللي بيدفع شحن الاستبدال
+VERSION = "6"  # v6: نص الشحن بقى 20 محافظة بدل «كل المحافظات»
 TODAY = datetime.date.today().isoformat()
 WHATSAPP = "https://wa.me/201102240020"
 CAT_AR = {"jackets": "جواكت", "pants": "بناطيل", "other": "قطع", "hoodies": "هودي"}
@@ -168,16 +168,16 @@ def description_for(p):
     if p["desc"]:
         return p["desc"]
     bits = ["%s من EXODIA HUB." % p["title"]]
-    bits.append("الدفع عند الاستلام والشحن لكل المحافظات.")
+    bits.append(ship_text() + ".")
     if p["avail"]:
         bits.append("المقاسات المتاحة: %s." % " و ".join(p["avail"]))
     return " ".join(bits)
 
 
 def meta_description(p):
-    d = "%s — %d ج.م. الدفع عند الاستلام والشحن لكل المحافظات." % (p["title"], p["price"])
+    d = "%s — %d ج.م. %s." % (p["title"], p["price"], ship_text())
     if p["desc"]:
-        d = "%s %s" % (p["desc"], "الدفع عند الاستلام والشحن لكل المحافظات.")
+        d = "%s %s." % (p["desc"], ship_text())
     return d[:300]
 
 
@@ -282,9 +282,9 @@ def top_bar():
 def footer_block():
     return """<footer><div class="wrap">
 <a href="../">الرئيسية</a><a href="index.html">كل القطع</a><a href="../#shop">المتجر</a><a href="../#track">تتبع شحنتك</a><a href="%s" rel="noopener">واتساب</a>
-<div style="margin-top:12px">EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في كل المحافظات.</div>
+<div style="margin-top:12px">EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في %d محافظة.</div>
 </div></footer>
-""" % WHATSAPP
+""" % (WHATSAPP, len(SHIPPING_RATES))
 
 
 SIZE_CHART = """<h2>جدول المقاسات</h2>
@@ -297,18 +297,55 @@ SIZE_CHART = """<h2>جدول المقاسات</h2>
 </tbody></table>"""
 
 
-# أسعار الشحن الحقيقية اللي في المتجر + مدة استبدال المقاس
-SHIPPING_RATES = [
+# أسعار الشحن الاحتياطية (لو مقدرناش نقراها من صفحة المتجر)
+FALLBACK_SHIPPING = [
     ("القاهرة", 50),
     ("الجيزة", 50),
     ("الإسكندرية", 65),
-    ("محافظات الوجه البحري", 70),
-    ("محافظات الصعيد", 80),
+    ("القليوبية", 70),
+    ("الشرقية", 70),
+    ("الدقهلية", 70),
+    ("البحيرة", 70),
+    ("المنوفية", 70),
+    ("الغربية", 70),
+    ("كفر الشيخ", 70),
+    ("دمياط", 70),
+    ("بورسعيد", 70),
+    ("الإسماعيلية", 70),
+    ("السويس", 70),
+    ("شمال سيناء", 70),
+    ("جنوب سيناء", 70),
+    ("بني سويف", 70),
+    ("الفيوم", 70),
+    ("المنيا", 70),
+    ("مطروح", 70),
 ]
+
+# بتتظبط في main() من صفحة المتجر
+SHIPPING_RATES = list(FALLBACK_SHIPPING)
+
+
+def load_shipping_rates():
+    """أسعار الشحن بتتقرا من SHIPPING_RATES اللي في index.html نفسه،
+
+    عشان بيانات جوجل تفضل مطابقة للمحافظات والأسعار اللي في الشيك أوت.
+    """
+    idx = read("index.html")
+    m = re.search(r"SHIPPING_RATES\s*=\s*\{(.*?)\}", idx, re.S)
+    if m:
+        pairs = re.findall(r'"([^"]+)"\s*:\s*(\d+)', m.group(1))
+        if pairs:
+            return [(k, int(v)) for k, v in pairs]
+    return list(FALLBACK_SHIPPING)
 FREE_SHIPPING_OVER = 1500
 RETURN_DAYS = 14
 DELIVERY_MIN_DAYS = 1  # التوصيل من يوم لـ 3 أيام
 DELIVERY_MAX_DAYS = 3
+
+
+def ship_text():
+    """جملة الشحن اللي بتظهر في الصفحات — عدد المحافظات بيتحسب من أسعار الشحن نفسها."""
+    return "الدفع عند الاستلام والشحن لـ%d محافظة" % len(SHIPPING_RATES)
 
 
 def shipping_details():
@@ -340,7 +377,7 @@ def return_policy():
     """استبدال المقاس خلال 14 يوم، والعميل هو اللي بيدفع شحن الاستبدال.
 
     جوجل عايز رقم واحد لشحن الاستبدال، وسعر الشحن عندنا بيختلف بالمحافظة
-    (50 إلى 80)، فبنحط أرخص سعر وهو 50 ج.م.
+    (من 50 لـ 80)، فبنحط أرخص سعر وهو 50 ج.م.
     """
     return {
         "@type": "MerchantReturnPolicy",
@@ -351,7 +388,7 @@ def return_policy():
         "returnFees": "https://schema.org/ReturnShippingFees",
         "returnShippingFeesAmount": {
             "@type": "MonetaryAmount",
-            "value": str(SHIPPING_RATES[0][1]),
+            "value": str(min(r for _, r in SHIPPING_RATES)),
             "currency": "EGP",
         },
         "description": "استبدال المقاس خلال %d يوم، وشحن الاستبدال على العميل" % RETURN_DAYS,
@@ -440,9 +477,9 @@ def product_page(p, products):
     body += ('<div class="cta"><a class="btn btn-main" href="../#shop">شوفه في المتجر</a>'
              '<a class="btn btn-ghost" href="%s" rel="noopener" data-order="%s">اطلبه على واتساب</a></div>'
              % (WHATSAPP, esc(p["title"])))
-    body += ('<ul class="perks"><li>الدفع عند الاستلام في كل المحافظات</li>'
+    body += ('<ul class="perks"><li>الدفع عند الاستلام في %d محافظة</li>'
              '<li>شحن مجاني فوق 1500 ج.م</li>'
-             '<li>استبدال المقاس خلال 14 يوم</li></ul>')
+             '<li>استبدال المقاس خلال 14 يوم</li></ul>') % len(SHIPPING_RATES)
     body += '</div></div>'
     body += chart
     if related:
@@ -481,12 +518,12 @@ def index_page(products):
     body = top_bar()
     body += '<main class="wrap"><div class="crumbs"><a href="../">الرئيسية</a> / كل القطع</div>'
     body += '<h1 style="margin:18px 0 6px">كل قطع EXODIA HUB</h1>'
-    body += '<p class="desc">التشكيلة الحالية: %d قطع. الدفع عند الاستلام والشحن لكل المحافظات.</p>' % len(products)
+    body += '<p class="desc">التشكيلة الحالية: %d قطع. %s.</p>' % (len(products), ship_text())
     body += '<div class="cards" style="padding-bottom:30px">%s</div></main>' % cards
     body += footer_block()
     body += "</body>\n</html>\n"
     extra = '<script type="application/ld+json">%s</script>' % json.dumps(items, ensure_ascii=False)
-    return head_block("كل القطع | EXODIA HUB", "كل قطع EXODIA HUB — أسعار ومقاسات وتفاصيل كل قطعة. الدفع عند الاستلام والشحن لكل المحافظات.",
+    return head_block("كل القطع | EXODIA HUB", "كل قطع EXODIA HUB — أسعار ومقاسات وتفاصيل كل قطعة. " + ship_text() + ".",
                       SITE + "/p/", SITE + "/og-cover.jpg", extra) + body
 
 
@@ -562,6 +599,9 @@ def main():
     if not os.path.exists("index.html"):
         sys.exit("شغّل السكربت من جوه فولدر الموقع (اللي فيه index.html).")
 
+    global SHIPPING_RATES
+    SHIPPING_RATES = load_shipping_rates()
+
     products = fetch_products()
     if not products:
         sys.exit("مفيش منتجات راجعة من فايربيز — مش هكتب حاجة.")
@@ -578,6 +618,11 @@ def main():
     print("  - %d صفحة منتج في p/" % len(products))
     print("  - p/index.html")
     print("  - sitemap.xml و robots.txt")
+    print("  - الشحن: %d محافظة (من %s لـ %s ج.م)" % (
+        len(SHIPPING_RATES),
+        min(r for _, r in SHIPPING_RATES),
+        max(r for _, r in SHIPPING_RATES),
+    ))
     print("  - index.html: %s" % ("اتحدّث" if changed else "مش محتاج تغيير"))
     for p in products:
         print("    %s  %s  %d ج.م  %s" % ("EXO-%03d" % p["id"], p["title"], p["price"], page_url(p)))
