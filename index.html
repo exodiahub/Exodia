@@ -4857,7 +4857,7 @@ html.d3-off .card-tilt { transform: none; }
           </details>
           <details class="faq-item">
             <summary>الشحن بكام؟</summary>
-            <div class="faq-a">الشحن حسب المحافظة (من 50 ج.م لـ 80 ج.م)، وأي طلب فوق <strong>1500 ج.م</strong> شحنه مجاني. الإجمالي بيظهر في السلة قبل ما تبعت.</div>
+            <div class="faq-a">الشحن للمحافظات المتاحة في فورم الطلب (من 50 ج.م لـ 70 ج.م)، والطلبات من <strong>1500 ج.م</strong> شحنها مجاني. الإجمالي بيظهر في السلة قبل ما تبعت.</div>
           </details>
           <details class="faq-item">
             <summary>لو المقاس طلع مش مظبوط؟</summary>
@@ -4988,9 +4988,8 @@ html.d3-off .card-tilt { transform: none; }
       <ul>
         <li>القاهرة والجيزة: 50 ج.م</li>
         <li>الإسكندرية: 65 ج.م</li>
-        <li>محافظات الوجه البحري: 70 ج.م</li>
-        <li>محافظات الصعيد: 80 ج.م</li>
-        <li>شحن مجاني على الطلبات اللي فوق 1500 ج.م.</li>
+        <li>باقي المحافظات المتاحة في فورم الطلب: 70 ج.م</li>
+        <li>شحن مجاني للطلبات من 1500 ج.م.</li>
       </ul>
       <p>ميعاد التوصيل: <strong>[تُحدَّد من المتجر]</strong> يوم عمل من تأكيد الطلب، وبيختلف حسب المحافظة. لو الشحنة رجعت بسبب عنوان غلط أو رفض الاستلام، <strong>[تُحدَّد من المتجر: هل بيتحسب شحن رجوع؟]</strong>.</p>
 
@@ -5047,11 +5046,27 @@ html.d3-off .card-tilt { transform: none; }
       <div class="form-group"><input type="tel" id="orderPhone" class="form-control" placeholder="رقم الموبايل (واتساب)" aria-label="رقم الموبايل" /></div>
       <div class="form-group">
         <select id="orderGov" class="form-control" onchange="Cart.updateUI()" aria-label="المحافظة">
+          <option value="" selected disabled>اختار المحافظة</option>
           <option value="القاهرة">القاهرة (شحن 50 ج.م)</option>
           <option value="الجيزة">الجيزة (شحن 50 ج.م)</option>
           <option value="الإسكندرية">الإسكندرية (شحن 65 ج.م)</option>
-          <option value="محافظات الوجه البحري">محافظات الوجه البحري (شحن 70 ج.م)</option>
-          <option value="محافظات الصعيد">محافظات الصعيد (شحن 80 ج.م)</option>
+          <option value="القليوبية">القليوبية (شحن 70 ج.م)</option>
+          <option value="الشرقية">الشرقية (شحن 70 ج.م)</option>
+          <option value="الدقهلية">الدقهلية (شحن 70 ج.م)</option>
+          <option value="الغربية">الغربية (شحن 70 ج.م)</option>
+          <option value="المنوفية">المنوفية (شحن 70 ج.م)</option>
+          <option value="البحيرة">البحيرة (شحن 70 ج.م)</option>
+          <option value="كفر الشيخ">كفر الشيخ (شحن 70 ج.م)</option>
+          <option value="دمياط">دمياط (شحن 70 ج.م)</option>
+          <option value="بورسعيد">بورسعيد (شحن 70 ج.م)</option>
+          <option value="الإسماعيلية">الإسماعيلية (شحن 70 ج.م)</option>
+          <option value="السويس">السويس (شحن 70 ج.م)</option>
+          <option value="شمال سيناء">شمال سيناء (شحن 70 ج.م)</option>
+          <option value="جنوب سيناء">جنوب سيناء (شحن 70 ج.م)</option>
+          <option value="مطروح">مطروح (شحن 70 ج.م)</option>
+          <option value="الفيوم">الفيوم (شحن 70 ج.م)</option>
+          <option value="بني سويف">بني سويف (شحن 70 ج.م)</option>
+          <option value="المنيا">المنيا (شحن 70 ج.م)</option>
         </select>
       </div>
       <div class="form-group"><input type="text" id="orderAddress" class="form-control" placeholder="العنوان بالتفصيل" aria-label="العنوان بالتفصيل" /></div>
@@ -5092,11 +5107,27 @@ html.d3-off .card-tilt { transform: none; }
           <div class="form-group"><input type="tel" id="regPhone" class="form-control" placeholder="رقم الموبايل (01xxxxxxxxx)" aria-label="رقم الموبايل" inputmode="tel" autocomplete="tel" required /></div>
           <div class="form-group">
             <select id="regGov" class="form-control" aria-label="المحافظة">
+              <option value="" selected disabled>اختار المحافظة</option>
               <option value="القاهرة">القاهرة</option>
               <option value="الجيزة">الجيزة</option>
               <option value="الإسكندرية">الإسكندرية</option>
-              <option value="محافظات الوجه البحري">محافظات الوجه البحري</option>
-              <option value="محافظات الصعيد">محافظات الصعيد</option>
+              <option value="القليوبية">القليوبية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الغربية">الغربية</option>
+              <option value="المنوفية">المنوفية</option>
+              <option value="البحيرة">البحيرة</option>
+              <option value="كفر الشيخ">كفر الشيخ</option>
+              <option value="دمياط">دمياط</option>
+              <option value="بورسعيد">بورسعيد</option>
+              <option value="الإسماعيلية">الإسماعيلية</option>
+              <option value="السويس">السويس</option>
+              <option value="شمال سيناء">شمال سيناء</option>
+              <option value="جنوب سيناء">جنوب سيناء</option>
+              <option value="مطروح">مطروح</option>
+              <option value="الفيوم">الفيوم</option>
+              <option value="بني سويف">بني سويف</option>
+              <option value="المنيا">المنيا</option>
             </select>
           </div>
           <button type="submit" class="btn-checkout">حفظ البيانات</button>
@@ -5361,9 +5392,27 @@ const SHIPPING_RATES = {
     "القاهرة": 50,
     "الجيزة": 50,
     "الإسكندرية": 65,
-    "محافظات الوجه البحري": 70,
-    "محافظات الصعيد": 80
+    "القليوبية": 70,
+    "الشرقية": 70,
+    "الدقهلية": 70,
+    "الغربية": 70,
+    "المنوفية": 70,
+    "البحيرة": 70,
+    "كفر الشيخ": 70,
+    "دمياط": 70,
+    "بورسعيد": 70,
+    "الإسماعيلية": 70,
+    "السويس": 70,
+    "شمال سيناء": 70,
+    "جنوب سيناء": 70,
+    "مطروح": 70,
+    "الفيوم": 70,
+    "بني سويف": 70,
+    "المنيا": 70
 };
+function hasShippingGovernorate(gov) {
+    return Object.prototype.hasOwnProperty.call(SHIPPING_RATES, gov);
+}
 
 
 /* ============================================================
@@ -5822,7 +5871,10 @@ const UI = {
         const n = document.getElementById("orderName"), p = document.getElementById("orderPhone"), g = document.getElementById("orderGov");
         if (n && !n.value) n.value = State.user.name || "";
         if (p && !p.value) p.value = State.user.phone || "";
-        if (g && State.user.gov) g.value = State.user.gov;
+        if (g && !g.value && hasShippingGovernorate(State.user.gov)) {
+            g.value = State.user.gov;
+            Cart.updateUI();
+        }
     }
 };
 
@@ -6056,7 +6108,7 @@ const Auth = {
             const n = document.getElementById("regName"), p = document.getElementById("regPhone"), g = document.getElementById("regGov");
             if (n) n.value = State.user.name || "";
             if (p) p.value = State.user.phone || "";
-            if (g) g.value = State.user.gov || "القاهرة";
+            if (g) g.value = hasShippingGovernorate(State.user.gov) ? State.user.gov : "";
         }
         UI.openModal("authModal");
     },
@@ -6065,8 +6117,9 @@ const Auth = {
         e.preventDefault();
         const name = (document.getElementById("regName")?.value || "").trim();
         const phone = (document.getElementById("regPhone")?.value || "").trim();
-        const gov = document.getElementById("regGov")?.value || "القاهرة";
+        const gov = document.getElementById("regGov")?.value || "";
         if (name.length < 3 || !/^(010|011|012|015)\d{8}$/.test(phone)) return UI.showToast("تأكد من الاسم ورقم الموبايل الصحيح.");
+        if (!hasShippingGovernorate(gov)) return UI.showToast("اختار المحافظة من القائمة.");
         const userObj = { name, phone, gov };
         State.user = userObj;
         localStorage.setItem("exodia_user", JSON.stringify(userObj));
@@ -6214,9 +6267,10 @@ const Cart = {
         const totalQty = State.cart.reduce((sum, i) => sum + i.qty, 0);
         const subtotal = State.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
         const discount = subtotal > 0 ? Math.round(subtotal * State.promoRate) : 0;
-        const gov = document.getElementById("orderGov")?.value || "القاهرة";
+        const gov = document.getElementById("orderGov")?.value || "";
         const isFreeShip = subtotal >= FREE_SHIPPING_THRESHOLD;
-        const shipping = subtotal > 0 ? (isFreeShip ? 0 : (SHIPPING_RATES[gov] ?? 60)) : 0;
+        const needsGov = subtotal > 0 && !isFreeShip && !hasShippingGovernorate(gov);
+        const shipping = subtotal > 0 && !isFreeShip && !needsGov ? SHIPPING_RATES[gov] : 0;
         const finalTotal = Math.max(0, subtotal - discount + shipping);
 
         if (shipText && shipFill) {
@@ -6235,8 +6289,8 @@ const Cart = {
         }
         if (subEl) { subEl.innerText = `${subtotal} ج.م`; pulseSubtleHighlight(subEl); }
         if (disEl) { disEl.innerText = `${discount} ج.م`; pulseSubtleHighlight(disEl); }
-        if (shipEl) { shipEl.innerText = isFreeShip && subtotal > 0 ? "مجاني" : `${shipping} ج.م`; pulseSubtleHighlight(shipEl); }
-        if (totalEl) { totalEl.innerText = `${finalTotal} ج.م`; pulseSubtleHighlight(totalEl); }
+        if (shipEl) { shipEl.innerText = needsGov ? "اختار المحافظة" : isFreeShip && subtotal > 0 ? "مجاني" : `${shipping} ج.م`; pulseSubtleHighlight(shipEl); }
+        if (totalEl) { totalEl.innerText = needsGov ? `${finalTotal} ج.م + الشحن` : `${finalTotal} ج.م`; pulseSubtleHighlight(totalEl); }
         if (!container) return;
 
         if (State.cart.length === 0) {
@@ -6267,6 +6321,10 @@ const Cart = {
               gov = document.getElementById("orderGov").value,
               address = document.getElementById("orderAddress").value.trim();
         if (!name || !phone || !address) return UI.showToast("يرجى إدخال الاسم ورقم الموبايل والعنوان.");
+        if (!hasShippingGovernorate(gov)) {
+            document.getElementById("orderGov").focus();
+            return UI.showToast("اختار المحافظة من القائمة.");
+        }
         /* راجع الرقم قبل ما الطلب يتبعت: رقم غلط = طلب تايه */
         const phoneClean = phone.replace(/[\s-]/g, "");
         if (!/^01\d{9}$/.test(phoneClean)) return UI.showToast("راجع رقم الموبايل — لازم يبدأ بـ 01 ويكون 11 رقم.");
@@ -6274,7 +6332,7 @@ const Cart = {
         const subtotal = State.cart.reduce((s, i) => s + i.price * i.qty, 0);
         const discount = Math.round(subtotal * State.promoRate);
         const isFreeShip = subtotal >= FREE_SHIPPING_THRESHOLD;
-        const shipping = isFreeShip ? 0 : (SHIPPING_RATES[gov] ?? 60);
+        const shipping = isFreeShip ? 0 : SHIPPING_RATES[gov];
         const total = Math.max(0, subtotal - discount + shipping);
         let orderId = "";
         for (let tries = 0; tries < 20; tries++) {
