@@ -3,7 +3,7 @@
    الفكرة: كل حاجة بتتحمّل من الشبكة الأول (عشان أي تعديل تنزله يظهر فورًا)،
    ولو مفيش نت بيرجع من الكاش. مفيش أي بيانات عميل بتتخزن هنا.
    ============================================================ */
-const CACHE_NAME = "exodia-hub-v9";
+const CACHE_NAME = "exodia-hub-v10";
 const CORE_ASSETS = [
     "./",
     "./index.html",
@@ -60,4 +60,47 @@ self.addEventListener("fetch", (event) => {
                 })
             )
     );
+});
+
+
+/* ============================================================
+   إشعارات الطلبات (Web Push) — بتيجي من الوركر
+   ============================================================ */
+self.addEventListener("push", (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (e) {
+        data = { title: "EXODIA HUB", body: event.data ? event.data.text() : "" };
+    }
+    const title = data.title || "EXODIA HUB";
+    const options = {
+        body: data.body || "",
+        icon: "./icon-192.png",
+        badge: "./icon-192.png",
+        tag: data.tag || "exo-order",
+        renotify: true,
+        dir: "rtl",
+        lang: "ar",
+        vibrate: [120, 60, 120],
+        data: { url: data.url || "./admin.html" }
+    };
+    event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const target = (event.notification.data && event.notification.data.url) || "./admin.html";
+    event.waitUntil((async () => {
+        const isExternal = /^https?:\/\//.test(target) && target.indexOf(self.location.origin) !== 0;
+        if (!isExternal) {
+            const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+            for (const c of all) {
+                if (c.url.indexOf("admin.html") > -1) {
+                    try { await c.focus(); return; } catch (e) {}
+                }
+            }
+        }
+        try { await self.clients.openWindow(target); } catch (e) {}
+    })());
 });

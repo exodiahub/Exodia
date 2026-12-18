@@ -896,6 +896,158 @@ function renderSyncChip(){
   else { chip.classList.remove('live'); txt.textContent = 'محلي'; }
 }
 
+/* ============================================================
+   إشعارات الطلبات على الموبايل (Web Push) + طلبات التقييم
+   ============================================================ */
+var EXO_WORKER = 'https://falling-dust-798b.exodiahub.workers.dev';
+
+function pushUrlB64(s) {
+  var p = '='.repeat((4 - (s.length % 4)) % 4);
+  var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+  var o = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i);
+  return o;
+}
+
+var Push = {
+  on: function () { return lsGet('exodia_push_on', '') === 'on'; },
+  supported: function () {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  },
+  call: async function (path, body, auth) {
+    var headers = { 'content-type': 'application/json' };
+    if (auth) headers.Authorization = 'Bearer ' + auth;
+    var res = await fetch(EXO_WORKER + path, {
+      method: body ? 'POST' : 'GET',
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    return res.json().catch(function () { return {}; });
+  },
+  token: async function () {
+    if (!Cloud.user) throw new Error('سجّل دخول Firebase الأول من الإعدادات');
+    if (typeof Cloud.user.getIdToken !== 'function') throw new Error('الدخول لسه مش جاهز');
+    return Cloud.user.getIdToken();
+  },
+  enable: async function () {
+    try {
+      if (!this.supported()) return toast('المتصفح ده مش بيدعم الإشعارات');
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') return toast('الإشعارات مرفوضة — افتح إعدادات الموبايل واسمح للموقع');
+      var info = await this.call('/api/push/key');
+      if (!info || !info.configured) { toast('مفاتيح الإشعارات مش متظبطة على الوركر'); return this.keySheet(); }
+      var reg = await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushUrlB64(info.key) });
+      }
+      var tk = await this.token();
+      var r = await this.call('/api/push/subscribe', { subscription: sub.toJSON() }, tk);
+      if (!r || !r.ok) return toast('الاشتراك مرفوض — اتأكد من القواعد وإعدادات الوركر');
+      lsSet('exodia_push_on', 'on');
+      toast('✅ الإشعارات اتفعّلت على الجهاز ده');
+      render();
+    } catch (e) {
+      toast('مش عارف أفعّل الإشعارات: ' + ((e && e.message) || e));
+    }
+  },
+  off: async function () {
+    try {
+      var reg = await navigator.serviceWorker.getRegistration();
+      var sub = reg && (await reg.pushManager.getSubscription());
+      if (sub) await sub.unsubscribe();
+      lsSet('exodia_push_on', '');
+      toast('الإشعارات اتقفلت على الجهاز ده');
+      render();
+    } catch (e) { toast('حصلت مشكلة: ' + ((e && e.message) || e)); }
+  },
+  test: async function () {
+    try {
+      var tk = await this.token();
+      var r = await this.call('/api/push/test', {}, tk);
+      if (r && r.ok) toast('اتبعت إشعار تجربة — استنى ثانية');
+      else toast('مفيش جهاز مشترك أو الوركر مش متظبط');
+    } catch (e) { toast('مش عارف أبعت: ' + ((e && e.message) || e)); }
+  },
+  makeKey: async function () {
+    var kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+    var jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    return JSON.stringify({ kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d });
+  },
+  keySheet: function () {
+    var self = this;
+    Sheet.open({
+      title: 'مفاتيح الإشعارات',
+      body: '<div class="hint" style="margin-bottom:10px">المفاتيح دي بتتولد على جهازك ومحدش يشوفها غيرك. ' +
+        'انسخها وحطها في Cloudflare: الوركر → Settings → Variables and Secrets → Add → Secret، الاسم <b dir="ltr">VAPID_PRIVATE</b>، ' +
+        'وبعدها اعمل Deploy.</div>' +
+        '<button class="btn" type="button" onclick="Push.genKey()">توليد مفاتيح جديدة</button>' +
+        '<div id="pushKeyBox" style="margin-top:10px"></div>',
+      foot: '<button class="btn ghost" type="button" onclick="Sheet.close()">إغلاق</button>'
+    });
+  },
+  genKey: async function () {
+    var box = $('pushKeyBox');
+    if (!box) return;
+    box.innerHTML = '<div class="hint">بستنى...</div>';
+    try {
+      var k = await this.makeKey();
+      box.innerHTML = '<textarea class="area" id="pushKeyVal" readonly style="min-height:120px;direction:ltr;font-size:11px">' + esc(k) + '</textarea>' +
+        '<button class="btn ghost" type="button" style="margin-top:8px" onclick="Push.copyKey()">نسخ المفاتيح</button>';
+    } catch (e) { box.innerHTML = '<div class="hint" style="color:#f87171">' + esc((e && e.message) || String(e)) + '</div>'; }
+  },
+  copyKey: function () {
+    var el = $('pushKeyVal');
+    if (!el) return;
+    el.select();
+    try { document.execCommand('copy'); toast('اتنسخت — الصقها في Cloudflare'); }
+    catch (e) { toast('انسخها بإيدك من الصندوق'); }
+  }
+};
+
+/* ---------- طلبات التقييم ---------- */
+function reviewMessage(o) {
+  var items = Array.isArray(o.items) ? o.items.slice(0, 3) : [];
+  var names = items.map(function (it) { return String(it.title || 'قطعة'); }).join(' + ');
+  return 'مساء الخير ' + (o.name || '') + ' 👋\n' +
+    'شكرًا لطلبك من EXODIA HUB' + (names ? ' (' + names + ')' : '') + '.\n' +
+    'لو القطعة عجبتك، اكتب لنا تقييمك من ١ لـ ٥ بالرد على الرسالة دي — ده بيساعد غيرك يختار صح.\n' +
+    'ولو في أي مشكلة في المقاس أو القطعة، قوللي وهنحلها على طول.\n' +
+    'تسلم، EXODIA HUB';
+}
+
+function reviewDue() {
+  var now = Date.now();
+  return (state.orders || []).filter(function (o) {
+    if (!o || !o.phone || statusOf(o).k !== 4) return false;
+    var t = Number(o.deliveredAt) || 0;
+    return t > 0 && now - t >= 2 * 86400000;
+  }).slice(0, 20);
+}
+
+function daysAgoText(t) {
+  var d = Math.floor((Date.now() - Number(t)) / 86400000);
+  if (d <= 0) return 'النهارده';
+  if (d === 1) return 'من يوم';
+  if (d === 2) return 'من يومين';
+  if (d <= 10) return 'من ' + d + ' أيام';
+  return 'من ' + d + ' يوم';
+}
+
+function reviewSend(id) {
+  var o = (state.orders || []).filter(function (x) { return String(x.id) === String(id); })[0];
+  if (!o) return;
+  var url = waLink(reviewMessage(o), o.phone);
+  var w = window.open(url, '_blank', 'noopener');
+  if (!w) window.location.href = url;
+  o.reviewPingedAt = Date.now();
+  saveOrders();
+  Cloud.pushOne('orders', o.id, o, o._doc);
+  render();
+  toast('رسالة التقييم جاهزة على واتساب — ابعتها إنت');
+}
+
 var Views = {
   goto:function(tab){
     state.tab = tab;
@@ -1691,6 +1843,18 @@ function viewOrders(){
     '<input type="search" placeholder="دوّر برقم الطلب أو الاسم أو الموبايل" value="' + esc(state.orderQ||'') + '" ' +
     'oninput="state.orderQ=this.value;document.getElementById(\'olist\').innerHTML=orderRows()"></div>';
 
+  var dueRev = reviewDue();
+  if (dueRev.length) {
+    h += '<div class="card" style="margin-bottom:13px;border-color:rgba(250,204,21,.45)">' +
+      '<div style="font-size:13px;font-weight:900;margin-bottom:9px">⭐ طلبات جاهزة للتقييم (' + dueRev.length + ')</div>' +
+      dueRev.map(function(o){
+        return '<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:9px">' +
+          '<div style="font-size:12.5px">' + esc(o.id) + ' — ' + esc(o.name || '') +
+          '<div class="tiny mut">اتسلم ' + daysAgoText(o.deliveredAt) + '</div></div>' +
+          '<button class="btn ghost sm2" type="button" onclick="reviewSend(\'' + esc(o.id) + '\')">رسالة التقييم</button></div>';
+      }).join('') + '</div>';
+  }
+
   h += '<div class="filters">' + chips.map(function(c){
     return '<button class="chip' + (String(state.orderFilter)===String(c.k)?' on':'') + '" type="button" ' +
       'onclick="state.orderFilter=\'' + c.k + '\';render()">' + c.t + ' <span class="c">' + c.n + '</span></button>';
@@ -1964,6 +2128,8 @@ var Order = {
     }
     o.step = Number(k);
     o.statusText = s.store;
+    if (Number(k) === 4 && !o.deliveredAt) o.deliveredAt = Date.now();
+    if (Number(k) !== 4 && Number(k) !== 0) delete o.deliveredAt;
     if (Number(k) === 0) o.status = 'cancelled'; else delete o.status;
     o.updatedAt = new Date().toISOString();
     saveOrders();
@@ -2227,6 +2393,19 @@ function viewSettings(){
         'التعديلات بتوصل للمتجر لو التطبيق مفتوح من نفس دومين الموقع.') + '</div>' +
     (state.cloudErr ? '<div class="hint" style="color:#f87171">' + esc(state.cloudErr) + '</div>' : '') +
   '</div>';
+
+  /* إشعارات الطلبات */
+  h += '<div class="sect"><div class="sect-h"><h2>إشعارات الطلبات</h2>' +
+    '<span class="badge ' + (Push.on()?'ok':'warn') + '">' + (Push.on()?'مفعّلة على الجهاز ده':'مقفولة') + '</span></div>' +
+    '<div class="card">' +
+    '<div class="hint">لما يجيلك طلب جديد، إشعار يظهر على موبايلك حتى لو الصفحة مقفولة. محتاج تكون مسجّل دخول Firebase.</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn" type="button" onclick="Push.enable()">تشغيل الإشعارات</button>' +
+      '<button class="btn ghost" type="button" onclick="Push.test()">إشعار تجربة</button>' +
+      '<button class="btn ghost" type="button" onclick="Push.keySheet()">مفاتيح الإشعارات</button>' +
+    '</div>' +
+    (Push.on() ? '<button class="btn ghost" type="button" style="margin-top:8px" onclick="Push.off()">إيقاف على الجهاز ده</button>' : '') +
+    '</div></div>';
 
   /* المتجر */
   h += '<div class="sect"><div class="sect-h"><h2>المتجر</h2></div><div class="card">' +
@@ -2705,7 +2884,7 @@ function boot(){
       var sh = document.getElementById('sheet');
       if (sh && sh.classList.contains('on')) return;
       Cloud.pull().then(function(){ cacheLocal(); render(); Notifier.check(); }).catch(function(){});
-    }, 90000);
+    }, 30000);
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js').catch(function(){ /* مش مشكلة */ });
