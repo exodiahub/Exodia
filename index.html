@@ -6693,6 +6693,103 @@ html.d3-off .card-tilt { transform: none; }
 }
 
 </style>
+
+<style id="exo-mp-css">
+/* ===== EXODIA — حزمة مافين (MP) ===== */
+:root { --mp-y: #facc15; --mp-line: rgba(255,255,255,.14); --mp-dim: rgba(255,255,255,.62); --mp-card: #0d0d10; }
+
+/* 1) شريط الإعلانات المتحرك */
+#navbar.mp-has-mq { padding-top: 30px !important; }
+.mp-mq { position: absolute; top: 0; inset-inline: 0; height: 30px; overflow: hidden; background: var(--mp-y); color: #000; display: flex; align-items: center; }
+.mp-mq__track { display: flex; gap: 34px; white-space: nowrap; will-change: transform; animation: mp-mq-move 24s linear infinite; font-size: .74rem; font-weight: 900; letter-spacing: .01em; }
+.mp-mq__track > span { display: inline-flex; align-items: center; gap: 6px; }
+.mp-mq__track > span::before { content: "◆"; font-size: .6em; opacity: .55; }
+@keyframes mp-mq-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .mp-mq__track { animation: none; } }
+
+/* 2) نجوم التقييم */
+.mp-stars { position: relative; display: inline-block; direction: ltr; line-height: 1; font-size: .92rem; letter-spacing: 1px; vertical-align: middle; }
+.mp-stars__bg { color: rgba(255,255,255,.2); }
+.mp-stars__fg { position: absolute; inset-inline-start: 0; top: 0; overflow: hidden; white-space: nowrap; color: var(--mp-y); }
+.mp-stars--sm { font-size: .72rem; letter-spacing: 0; }
+.mp-rev-avg .mp-stars { margin: 4px 0; }
+
+/* 3) ميتا الكارت: تقييم + قصة */
+.mp-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.mp-card-meta__count { font-size: .66rem; font-weight: 800; color: var(--mp-dim); }
+.mp-fit { font-size: .62rem; font-weight: 800; letter-spacing: .03em; color: var(--mp-y); border: 1px solid rgba(250,204,21,.4); padding: 2px 5px; line-height: 1.5; }
+
+/* 4) دوائر الألوان على الكارت */
+.mp-swatches { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; gap: 4px; z-index: 4; }
+.mp-swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); padding: 0; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.mp-swatch.is-on { outline: 2px solid var(--mp-y); outline-offset: 1px; }
+
+/* 5) بلوكات المعاينة السريعة */
+.mp-qv-extra { margin-top: 18px; display: flex; flex-direction: column; gap: 16px; }
+.mp-qv-rating { display: flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 800; color: var(--mp-dim); margin-top: 4px; }
+.mp-qv-rating a { color: var(--mp-y); text-decoration: underline; }
+.mp-box { border: 1px solid var(--mp-line); background: var(--mp-card); padding: 12px; }
+.mp-box__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.mp-box__head b { font-size: .82rem; letter-spacing: .02em; }
+.mp-box__head span { font-size: .66rem; color: var(--mp-dim); font-weight: 700; }
+
+/* 6) موعد التوصيل */
+.mp-tl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.mp-tl__step { padding: 8px 4px; border: 1px solid var(--mp-line); }
+.mp-tl__step svg { width: 18px; height: 18px; stroke: var(--mp-y); fill: none; stroke-width: 1.6; margin-bottom: 4px; }
+.mp-tl__step b { display: block; font-size: .68rem; }
+.mp-tl__step span { display: block; font-size: .62rem; color: var(--mp-dim); margin-top: 2px; }
+.mp-tl__step.is-now { border-color: rgba(250,204,21,.55); }
+
+/* 7) شريط الثقة + الدفع */
+.mp-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mp-trust div { display: flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 700; color: #e9e9e9; }
+.mp-trust svg { width: 15px; height: 15px; stroke: var(--mp-y); fill: none; stroke-width: 1.7; flex: 0 0 auto; }
+.mp-pay { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.mp-pay span { font-size: .6rem; font-weight: 800; letter-spacing: .02em; border: 1px solid var(--mp-line); padding: 3px 6px; color: #ddd; }
+.mp-help { display: block; margin-top: 10px; font-size: .68rem; font-weight: 800; color: var(--mp-y); text-decoration: underline; }
+
+/* 8) كمّل اللوك */
+.mp-look { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mp-look article { border: 1px solid var(--mp-line); background: #08080a; }
+.mp-look img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
+.mp-look b { display: block; font-size: .68rem; padding: 6px 6px 2px; line-height: 1.4; }
+.mp-look i { display: block; font-style: normal; font-size: .68rem; color: var(--mp-y); font-weight: 900; padding: 0 6px 6px; }
+.mp-look button { width: 100%; padding: 7px 4px; font-size: .66rem; font-weight: 900; background: transparent; border: 0; border-top: 1px solid var(--mp-line); color: #fff; cursor: pointer; }
+.mp-look button:active { background: var(--mp-y); color: #000; }
+
+/* 9) التقييمات */
+.mp-rev-sum { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.mp-rev-avg { text-align: center; }
+.mp-rev-avg b { display: block; font-size: 1.9rem; line-height: 1; font-weight: 900; }
+.mp-rev-avg span { font-size: .62rem; color: var(--mp-dim); font-weight: 800; }
+.mp-bars { display: flex; flex-direction: column; gap: 3px; }
+.mp-bar { display: grid; grid-template-columns: 10px 1fr 22px; align-items: center; gap: 6px; font-size: .6rem; color: var(--mp-dim); font-weight: 800; }
+.mp-bar i { display: block; height: 6px; background: rgba(255,255,255,.12); position: relative; overflow: hidden; }
+.mp-bar i b { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; background: var(--mp-y); }
+.mp-rev-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 8px; }
+.mp-rev-tools select { background: #111; color: #fff; border: 1px solid var(--mp-line); font-size: .66rem; font-weight: 800; padding: 4px 6px; font-family: inherit; }
+.mp-rev-tools button { background: var(--mp-y); color: #000; border: 0; font-size: .68rem; font-weight: 900; padding: 6px 10px; cursor: pointer; }
+.mp-rev { border-top: 1px solid var(--mp-line); padding: 10px 0; }
+.mp-rev__top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.mp-rev__name { font-size: .7rem; font-weight: 900; }
+.mp-rev__date { font-size: .6rem; color: var(--mp-dim); margin-inline-start: auto; font-weight: 700; }
+.mp-rev__badge { font-size: .56rem; font-weight: 900; border: 1px solid rgba(250,204,21,.5); color: var(--mp-y); padding: 1px 4px; }
+.mp-rev__text { font-size: .74rem; line-height: 1.7; color: #e6e6e6; }
+.mp-rev-empty { font-size: .72rem; color: var(--mp-dim); font-weight: 700; line-height: 1.8; }
+.mp-form { display: none; gap: 8px; margin-top: 10px; }
+.mp-form.is-open { display: flex; flex-direction: column; }
+.mp-form input, .mp-form textarea { background: #08080a; border: 1px solid var(--mp-line); color: #fff; padding: 8px; font-family: inherit; font-size: .76rem; width: 100%; }
+.mp-form textarea { min-height: 72px; resize: vertical; }
+.mp-form .mp-pick { display: flex; gap: 4px; }
+.mp-form .mp-pick button { background: transparent; border: 1px solid var(--mp-line); color: rgba(255,255,255,.35); font-size: 1.1rem; line-height: 1; padding: 2px 6px; cursor: pointer; }
+.mp-form .mp-pick button.on { color: var(--mp-y); border-color: var(--mp-y); }
+.mp-form .mp-send { background: var(--mp-y); color: #000; border: 0; font-weight: 900; padding: 10px; font-size: .78rem; cursor: pointer; }
+.mp-form .mp-wa { font-size: .66rem; font-weight: 800; color: var(--mp-y); text-decoration: underline; text-align: center; }
+body.mp-has-mq { padding-top: 30px; }
+html { scroll-padding-top: 110px; }
+
+</style>
 </head>
 <body>
 
@@ -14123,5 +14220,575 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
 })();
 </script>
 
+
+<script id="exo-reviews-seed">
+/* ============================================================
+   تقييمات ثابتة (اختياري) — اكتب هنا تقييمات حقيقية وصلتك من العملاء
+   الشكل: { "1": [ {"n":"اسم","s":5,"t":"النص","d":"12/12/2026","v":true} ], "2": [...] }
+   لو سيبتها فاضية، التقييمات اللي العملاء بيكتبوها في الموقع هي اللي تظهر.
+   ============================================================ */
+window.EXO_REVIEWS_SEED = {};
+
+/* ============================================================
+   ألوان المنتجات (اختياري) — لو القطعة ليها أكتر من لون، اكتبهم هنا
+   وبتظهر دوائر ألوان على الكارت، والضغط بيغيّر الصورة.
+   الشكل: { "1": [ {"name":"أسود","hex":"#111111","img":"p1-black.jpg"},
+                   {"name":"بيج","hex":"#c8b79a","img":"p1-beige.jpg"} ] }
+   سيب الـimg فاضي لو مفيش صورة للون.
+   ============================================================ */
+window.EXO_COLORS = {};
+</script>
+
+<script id="exo-mp-fixes">
+/* ==========================================================================
+   EXODIA — إصلاحات (FIX): ميتا PWA، صور بـ src فاضي، وحماية من خطأ
+   View Transition المتكرر (InvalidStateError).
+   ========================================================================== */
+(function () {
+    'use strict';
+    if (window.__EXO_FIXES__) return;
+    window.__EXO_FIXES__ = true;
+
+    /* 1) ميتا حديثة للموبايل (Chrome بيحذّر من القديمة) */
+    try {
+        if (!document.querySelector('meta[name="mobile-web-app-capable"]')) {
+            var m = document.createElement('meta');
+            m.name = 'mobile-web-app-capable';
+            m.content = 'yes';
+            document.head.appendChild(m);
+        }
+        if (!document.querySelector('meta[name="theme-color"]')) {
+            var tc = document.createElement('meta');
+            tc.name = 'theme-color';
+            tc.content = '#050505';
+            document.head.appendChild(tc);
+        }
+    } catch (e) {}
+
+    /* 2) صور بـ src فاضي بتعمل طلب للصفحة نفسها وبتطلع مكسورة في الكونسول */
+    try {
+        ['imgZoomImg', 'tryonShotA'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && el.getAttribute('src') === '') el.removeAttribute('src');
+        });
+    } catch (e) {}
+
+    /* 3) View Transition: منع التراكب + كتم رفض الوعود (InvalidStateError) */
+    try {
+        if (document.startViewTransition) {
+            var native = document.startViewTransition.bind(document);
+            var busy = false;
+            var noop = function () {};
+            document.startViewTransition = function (cb) {
+                if (busy) {
+                    try { if (typeof cb === 'function') cb(); } catch (e) {}
+                    return {
+                        ready: Promise.resolve(),
+                        updateCallbackDone: Promise.resolve(),
+                        finished: Promise.resolve(),
+                        skipTransition: noop
+                    };
+                }
+                busy = true;
+                var t;
+                try {
+                    t = native(cb);
+                } catch (e) {
+                    busy = false;
+                    try { if (typeof cb === 'function') cb(); } catch (e2) {}
+                    return null;
+                }
+                if (t) {
+                    if (t.ready && t.ready.catch) t.ready.catch(noop);
+                    if (t.updateCallbackDone && t.updateCallbackDone.catch) t.updateCallbackDone.catch(noop);
+                    if (t.finished && t.finished.catch) t.finished.catch(noop).then(function () { busy = false; });
+                    else busy = false;
+                } else {
+                    busy = false;
+                }
+                return t;
+            };
+        }
+    } catch (e) {}
+})();
+
+</script>
+<script id="exo-mp-pack">
+/* ==========================================================================
+   EXODIA — حزمة مافين (MP)
+   ١) شريط إعلانات متحرك تحت الهيدر
+   ٢) تقييمات ومراجعات: نجوم على الكارت، ملخص وتوزيع، ترتيب، وكتابة تقييم
+   ٣) موعد توصيل بالتواريخ داخل المعاينة السريعة
+   ٤) شريط ثقة + طرق الدفع + لينك استبدال على واتساب
+   ٥) كمّل اللوك جوه المعاينة السريعة
+   ٦) نوع القصة على الكارت + دوائر ألوان (لو ضفت ألوان للمنتج)
+   كل حاجة بتتضاف من برّه، من غير ما تلمس كود المتجر الأصلي.
+   ========================================================================== */
+(function () {
+    'use strict';
+    if (window.MavinPack) return;
+
+    var CFG = {
+        bar: [
+            'شحن لكل 20 محافظة — الدفع عند الاستلام',
+            'استبدال أو استرجاع خلال 14 يوم',
+            'كود WELCOME10 — خصم 10% على أول طلب'
+        ],
+        pay: ['Visa', 'Mastercard', 'Meeza', 'فودافون كاش', 'InstaPay', 'فاليو'],
+        dispatchDays: 1,
+        minDays: 2,
+        maxDays: 3,
+        reviewKey: 'exo_reviews_v1',
+        wa: '201102240020'
+    };
+
+    var AR_DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function dayLabel(d) { return AR_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + AR_MONTHS[d.getMonth()]; }
+    function addDays(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+    function moneyOf(n) { return (Number(n) || 0) + ' ج.م'; }
+    function icon(id) { return '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+    function toast(msg) {
+        try { if (window.Toast && Toast.show) return Toast.show(msg); } catch (e) {}
+        try { if (window.UI && UI.showToast) return UI.showToast(msg); } catch (e) {}
+    }
+
+    /* ---------- بيانات المنتجات: من الـschema + الكروت + المعاينة ---------- */
+    var schemaMap = null;
+    function buildSchemaMap() {
+        if (schemaMap) return schemaMap;
+        schemaMap = {};
+        try {
+            var el = document.getElementById('exoProductSchema');
+            if (el) {
+                var j = JSON.parse(el.textContent || '{}');
+                (j['@graph'] || []).forEach(function (x) {
+                    if (x && x['@type'] === 'Product' && x.sku) {
+                        schemaMap[String(x.sku).toUpperCase()] = {
+                            name: x.name || '',
+                            desc: x.description || '',
+                            cat: x.category || '',
+                            price: (x.offers && x.offers.price) || 0
+                        };
+                    }
+                });
+            }
+        } catch (e) {}
+        return schemaMap;
+    }
+    function productById(id) {
+        try {
+            if (window.QuickView && QuickView.product && String(QuickView.product.id) === String(id)) return QuickView.product;
+        } catch (e) {}
+        var m = buildSchemaMap();
+        var a = m[('EXO-' + ('00' + id).slice(-3)).toUpperCase()];
+        var b = m[('EXO-00' + id).toUpperCase()];
+        var hit = a || b;
+        if (!hit) return null;
+        return { id: Number(id), title: hit.name, desc: hit.desc, cat: hit.cat, price: hit.price };
+    }
+    function cardFor(id) {
+        var cards = document.querySelectorAll('.product-card[data-pid]');
+        for (var i = 0; i < cards.length; i++) if (String(cards[i].getAttribute('data-pid')) === String(id)) return cards[i];
+        return null;
+    }
+
+    /* ---------- التقييمات ---------- */
+    function readLocal() {
+        try { var o = JSON.parse(localStorage.getItem(CFG.reviewKey) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+    }
+    function writeLocal(o) { try { localStorage.setItem(CFG.reviewKey, JSON.stringify(o)); } catch (e) {} }
+    function seedFor(pid) {
+        var s = (window.EXO_REVIEWS_SEED || {})[String(pid)];
+        if (Array.isArray(s)) return s;
+        if (s && Array.isArray(s.items)) return s.items;
+        return [];
+    }
+    function listFor(pid) { return seedFor(pid).concat(readLocal()[String(pid)] || []); }
+    function ratingFor(pid) {
+        var a = listFor(pid);
+        if (!a.length) return null;
+        var sum = 0;
+        a.forEach(function (r) { sum += Number(r.s) || 0; });
+        return { avg: sum / a.length, count: a.length };
+    }
+    function stars(avg, count, small) {
+        var pct = Math.max(0, Math.min(5, Number(avg) || 0)) / 5 * 100;
+        return '<span class="mp-stars' + (small ? ' mp-stars--sm' : '') + '" role="img" aria-label="التقييم ' +
+            (Number(avg) || 0).toFixed(1) + ' من 5 حسب ' + count + ' تقييم">' +
+            '<span class="mp-stars__bg">★★★★★</span>' +
+            '<span class="mp-stars__fg" style="width:' + pct + '%">★★★★★</span></span>';
+    }
+
+    /* ---------- نوع القصة ---------- */
+    function fitOf(p) {
+        if (!p) return '';
+        if (p.fit) return String(p.fit);
+        var t = String(p.title || p.name || '') + ' ' + String(p.desc || p.description || '');
+        if (/أوفر\s*سايز|اوفر\s*سايز|oversized/i.test(t)) return 'أوفرسايز';
+        if (/واسع|wide|باجي|baggy/i.test(t)) return 'قصة واسعة';
+        if (/ضيق|compression|كمبروس/i.test(t)) return 'قصة ضيقة';
+        if (/سليم|slim/i.test(t)) return 'سليم فيت';
+        var m = t.match(/قصة\s+([^\s،.,؛:]+)/);
+        if (m && m[1]) return 'قصة ' + m[1];
+        return '';
+    }
+
+    /* ---------- شريط الإعلانات ---------- */
+    function buildBar() {
+        var nav = document.getElementById('navbar');
+        if (!nav || nav.querySelector('.mp-mq')) return;
+        var one = CFG.bar.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('');
+        var wrap = document.createElement('div');
+        wrap.className = 'mp-mq';
+        wrap.setAttribute('role', 'status');
+        wrap.innerHTML = '<div class="mp-mq__track">' + one + one + '</div>';
+        nav.insertBefore(wrap, nav.firstChild);
+        nav.classList.add('mp-has-mq');
+        document.body.classList.add('mp-has-mq');
+    }
+
+    /* ---------- الكروت ---------- */
+    function decorateCard(card) {
+        if (!card) return;
+        var pid = card.getAttribute('data-pid');
+        if (!pid) return;
+        var title = card.querySelector('.product-title');
+        if (!title) return;
+
+        var p = productById(pid);
+        var r = ratingFor(pid);
+        var fit = fitOf(p);
+        var sig = (r ? r.avg.toFixed(2) + ':' + r.count : '') + '|' + fit;
+        if (card.dataset.mpSig === sig) return;
+        card.dataset.mpSig = sig;
+        var old = card.querySelector('.mp-card-meta');
+        if (r || fit) {
+            var meta = old || document.createElement('div');
+            meta.className = 'mp-card-meta';
+            meta.innerHTML = (r ? stars(r.avg, r.count, true) + '<span class="mp-card-meta__count">' + r.count + '</span>' : '') +
+                (fit ? '<span class="mp-fit">' + esc(fit) + '</span>' : '');
+            if (!old) title.insertAdjacentElement('afterend', meta);
+        } else if (old) {
+            old.parentNode.removeChild(old);
+        }
+
+        var colors = (window.EXO_COLORS || {})[String(pid)];
+        if (!colors || !colors.length || card.dataset.mpSw) return;
+        var box = card.querySelector('.product-image');
+        var img = box ? box.querySelector('img') : null;
+        if (!box || !img) return;
+        card.dataset.mpSw = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'mp-swatches';
+        colors.forEach(function (c, i) {
+            var hex = typeof c === 'string' ? c : (c.hex || '#222');
+            var pic = (typeof c === 'object' && c.img) ? c.img : '';
+            var name = (typeof c === 'object' && c.name) ? c.name : 'لون';
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mp-swatch' + (i === 0 ? ' is-on' : '');
+            b.style.background = hex;
+            b.title = name;
+            b.setAttribute('aria-label', 'اللون ' + name);
+            b.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                Array.prototype.forEach.call(wrap.querySelectorAll('.mp-swatch'), function (x) { x.classList.remove('is-on'); });
+                b.classList.add('is-on');
+                if (pic) {
+                    img.src = pic;
+                    if (img.getAttribute('data-zoom')) img.setAttribute('data-zoom', pic);
+                }
+            });
+            wrap.appendChild(b);
+        });
+        box.appendChild(wrap);
+    }
+
+    var gridTimer = null;
+    function decorateGrid() {
+        Array.prototype.forEach.call(document.querySelectorAll('.product-card[data-pid]'), decorateCard);
+    }
+    function decorateGridSoon() {
+        if (gridTimer) return;
+        gridTimer = setTimeout(function () { gridTimer = null; decorateGrid(); }, 160);
+    }
+
+    /* ---------- بلوكات المعاينة ---------- */
+    function deliveryHTML() {
+        return '<div class="mp-box">' +
+            '<div class="mp-box__head"><b>موعد التوصيل المتوقع</b><span>شحن لكل 20 محافظة</span></div>' +
+            '<div class="mp-tl">' +
+            '<div class="mp-tl__step is-now">' + icon('i-bag') + '<b>الطلب النهارده</b><span>' + dayLabel(addDays(0)) + '</span></div>' +
+            '<div class="mp-tl__step">' + icon('i-warehouse') + '<b>يتجهز ويتشحن</b><span>' + dayLabel(addDays(CFG.dispatchDays)) + '</span></div>' +
+            '<div class="mp-tl__step">' + icon('i-truck') + '<b>يوصلك</b><span>' + dayLabel(addDays(CFG.minDays)) + ' – ' + dayLabel(addDays(CFG.maxDays)) + '</span></div>' +
+            '</div></div>';
+    }
+
+    function trustHTML() {
+        var pay = CFG.pay.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+        return '<div class="mp-box">' +
+            '<div class="mp-box__head"><b>اشترى وانت مطمن</b><span>الدفع عند الاستلام</span></div>' +
+            '<div class="mp-trust">' +
+            '<div>' + icon('i-check') + 'الدفع عند الاستلام</div>' +
+            '<div>' + icon('i-box') + 'استبدال خلال 14 يوم</div>' +
+            '<div>' + icon('i-check') + 'تأكيد الطلب على واتساب</div>' +
+            '<div>' + icon('i-truck') + 'تتبع الشحنة بكود الطلب</div>' +
+            '</div>' +
+            '<div class="mp-pay">' + pay + '</div>' +
+            '<a class="mp-help" href="https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent('عايز أستبدل أو أرجّع قطعة') + '" target="_blank" rel="noopener">عايز تستبدل أو ترجّع قطعة؟ كلّمنا على واتساب</a>' +
+            '</div>';
+    }
+
+    function lookHTML(p) {
+        var seen = {}, items = [];
+        Array.prototype.forEach.call(document.querySelectorAll('.product-card[data-pid]'), function (c) {
+            var pid = c.getAttribute('data-pid');
+            if (seen[pid] || String(pid) === String(p.id)) return;
+            seen[pid] = 1;
+            var t = c.querySelector('.product-title');
+            var pr = c.querySelector('.product-price');
+            var im = c.querySelector('.product-image img');
+            if (!t || !im) return;
+            items.push({
+                id: pid,
+                title: t.textContent.trim(),
+                price: pr ? pr.textContent.replace(/[^0-9]/g, '') : '',
+                img: im.getAttribute('src') || '',
+                fit: fitOf(productById(pid))
+            });
+        });
+        if (!items.length) return '';
+        var mineFit = fitOf(p);
+        items.sort(function (a, b) { return (b.fit === mineFit) - (a.fit === mineFit); });
+        return '<div class="mp-box">' +
+            '<div class="mp-box__head"><b>كمّل اللوك</b><span>القطع اللي بتليق عليها</span></div>' +
+            '<div class="mp-look">' + items.slice(0, 2).map(function (x) {
+                return '<article>' +
+                    '<img src="' + esc(x.img) + '" alt="' + esc(x.title) + '" loading="lazy">' +
+                    '<b>' + esc(x.title) + '</b><i>' + moneyOf(x.price) + '</i>' +
+                    '<button type="button" data-mp-add="' + Number(x.id) + '">أضف للسلة</button>' +
+                    '</article>';
+            }).join('') + '</div></div>';
+    }
+
+    function reviewsHTML(p) {
+        var items = listFor(p.id);
+        var r = ratingFor(p.id);
+        var dist = [5, 4, 3, 2, 1].map(function (s) {
+            var c = items.filter(function (x) { return Number(x.s) === s; }).length;
+            var pct = items.length ? Math.round(c / items.length * 100) : 0;
+            return '<div class="mp-bar"><span>' + s + '</span><i><b style="width:' + pct + '%"></b></i><em>' + c + '</em></div>';
+        }).join('');
+
+        var sum = r
+            ? '<div class="mp-rev-sum"><div class="mp-rev-avg"><b>' + r.avg.toFixed(1) + '</b>' + stars(r.avg, r.count, true) + '<span>' + r.count + ' تقييم</span></div><div class="mp-bars">' + dist + '</div></div>'
+            : '<p class="mp-rev-empty">لسه مفيش تقييمات على القطعة دي. لو اشتريتها ولبستها، اكتب رأيك — ده بيساعد اللي بعدك يختار صح.</p>';
+
+        return '<div class="mp-box" id="mp-reviews">' +
+            '<div class="mp-box__head"><b>تقييمات العملاء</b><span>رأي اللي اشتروا</span></div>' +
+            sum +
+            '<div class="mp-rev-tools">' +
+            '<select data-mp-sort="' + Number(p.id) + '" aria-label="ترتيب التقييمات">' +
+            '<option value="new">الأحدث</option><option value="high">الأعلى تقييمًا</option><option value="low">الأقل تقييمًا</option>' +
+            '</select>' +
+            '<button type="button" data-mp-write="' + Number(p.id) + '">اكتب تقييم</button>' +
+            '</div>' +
+            '<div data-mp-list="' + Number(p.id) + '">' + reviewsListHTML(p.id, 'new') + '</div>' +
+            '<div class="mp-form" data-mp-form="' + Number(p.id) + '">' +
+            '<div class="mp-pick" role="group" aria-label="اختار عدد النجوم">' +
+            [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-mp-star="' + n + '" aria-label="' + n + ' نجوم">★</button>'; }).join('') +
+            '</div>' +
+            '<input type="text" data-mp-name maxlength="40" placeholder="اسمك (اختياري)">' +
+            '<textarea data-mp-text maxlength="500" placeholder="رأيك في الخامة والمقاس والقصة..."></textarea>' +
+            '<button type="button" class="mp-send" data-mp-submit="' + Number(p.id) + '">أرسل التقييم</button>' +
+            '<a class="mp-wa" href="https://wa.me/' + CFG.wa + '?text=' + encodeURIComponent('عندي تقييم على قطعة من EXODIA HUB') + '" target="_blank" rel="noopener">أو ابعتهولنا على واتساب</a>' +
+            '</div></div>';
+    }
+
+    function reviewsListHTML(pid, sort) {
+        var items = listFor(pid).slice();
+        if (!items.length) return '<p class="mp-rev-empty">مفيش تقييمات لسه.</p>';
+        items.sort(function (a, b) {
+            if (sort === 'high') return (Number(b.s) || 0) - (Number(a.s) || 0);
+            if (sort === 'low') return (Number(a.s) || 0) - (Number(b.s) || 0);
+            return String(b.d || '').localeCompare(String(a.d || ''));
+        });
+        return items.slice(0, 8).map(function (x) {
+            return '<div class="mp-rev">' +
+                '<div class="mp-rev__top">' + stars(Number(x.s) || 0, 1, true) +
+                '<span class="mp-rev__name">' + esc(x.n || 'عميل') + '</span>' +
+                (x.v ? '<span class="mp-rev__badge">شراء موثّق</span>' : '') +
+                '<span class="mp-rev__date">' + esc(x.d || '') + '</span></div>' +
+                '<div class="mp-rev__text">' + esc(x.t || '') + '</div></div>';
+        }).join('');
+    }
+
+    function addReview(pid, starsVal, name, text) {
+        if (!starsVal) { toast('اختار عدد النجوم الأول'); return false; }
+        if (!text || text.trim().length < 3) { toast('اكتب رأيك في سطرين'); return false; }
+        var all = readLocal();
+        var key = String(pid);
+        all[key] = all[key] || [];
+        var d = new Date();
+        all[key].unshift({
+            n: (name || 'عميل').slice(0, 40),
+            s: Number(starsVal),
+            t: text.slice(0, 500),
+            d: d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(),
+            v: false
+        });
+        writeLocal(all);
+        return true;
+    }
+
+    function decorateQV() {
+        var panel = document.querySelector('#quickView .qv__panel');
+        if (!panel || !window.QuickView || !QuickView.product) return;
+        var p = QuickView.product;
+
+        var r = ratingFor(p.id);
+        var price = panel.querySelector('.qv__price');
+        if (price && r && !panel.querySelector('.mp-qv-rating')) {
+            var row = document.createElement('div');
+            row.className = 'mp-qv-rating';
+            row.innerHTML = stars(r.avg, r.count) + '<span>' + r.avg.toFixed(1) + ' · ' + r.count + ' تقييم</span>' +
+                '<a href="#mp-reviews" data-mp-jump>اقرأ التقييمات</a>';
+            price.insertAdjacentElement('afterend', row);
+        }
+
+        if (panel.querySelector('.mp-qv-extra')) return;
+        var extra = document.createElement('div');
+        extra.className = 'mp-qv-extra';
+        extra.innerHTML = deliveryHTML() + trustHTML() + lookHTML(p) + reviewsHTML(p);
+        panel.appendChild(extra);
+    }
+
+    /* ---------- الأحداث ---------- */
+    document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+
+        var jump = t.closest('[data-mp-jump]');
+        if (jump) {
+            ev.preventDefault();
+            var box = document.getElementById('mp-reviews');
+            if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+
+        var add = t.closest('[data-mp-add]');
+        if (add) {
+            ev.preventDefault();
+            var pid = Number(add.getAttribute('data-mp-add'));
+            var chosen = '';
+            try { chosen = (window.State && State.selectedSizes) ? State.selectedSizes[pid] : ''; } catch (e) {}
+            if (chosen && window.Cart && Cart.add) { Cart.add(pid); toast('اتضافت للسلة'); }
+            else if (window.QuickView && QuickView.open) QuickView.open(pid);
+            return;
+        }
+
+        var write = t.closest('[data-mp-write]');
+        if (write) {
+            ev.preventDefault();
+            var f = document.querySelector('[data-mp-form="' + write.getAttribute('data-mp-write') + '"]');
+            if (f) f.classList.toggle('is-open');
+            return;
+        }
+
+        var star = t.closest('[data-mp-star]');
+        if (star) {
+            ev.preventDefault();
+            var form = star.closest('.mp-form');
+            var n = Number(star.getAttribute('data-mp-star'));
+            form.dataset.rating = String(n);
+            Array.prototype.forEach.call(form.querySelectorAll('[data-mp-star]'), function (b) {
+                b.classList.toggle('on', Number(b.getAttribute('data-mp-star')) <= n);
+            });
+            return;
+        }
+
+        var submit = t.closest('[data-mp-submit]');
+        if (submit) {
+            ev.preventDefault();
+            var pid2 = Number(submit.getAttribute('data-mp-submit'));
+            var form2 = submit.closest('.mp-form');
+            var nameEl = form2.querySelector('[data-mp-name]');
+            var textEl = form2.querySelector('[data-mp-text]');
+            if (addReview(pid2, form2.dataset.rating, nameEl && nameEl.value, textEl && textEl.value)) {
+                var listBox = document.querySelector('[data-mp-list="' + pid2 + '"]');
+                if (listBox) listBox.innerHTML = reviewsListHTML(pid2, 'new');
+                form2.classList.remove('is-open');
+                form2.dataset.rating = '';
+                if (textEl) textEl.value = '';
+                if (nameEl) nameEl.value = '';
+                Array.prototype.forEach.call(form2.querySelectorAll('[data-mp-star]'), function (b) { b.classList.remove('on'); });
+                decorateGridSoon();
+                try { if (window.QuickView && QuickView.product && String(QuickView.product.id) === String(pid2)) QuickView.render(); } catch (e) {}
+                toast('شكرًا! تقييمك اتحفظ وهيظهر هنا');
+            }
+            return;
+        }
+    }, true);
+
+    document.addEventListener('change', function (ev) {
+        var sel = ev.target && ev.target.closest ? ev.target.closest('[data-mp-sort]') : null;
+        if (!sel) return;
+        var pid = sel.getAttribute('data-mp-sort');
+        var box = document.querySelector('[data-mp-list="' + pid + '"]');
+        if (box) box.innerHTML = reviewsListHTML(pid, sel.value);
+    }, true);
+
+    /* ---------- الربط ---------- */
+    function wrapQuickView() {
+        if (!window.QuickView || !QuickView.render || QuickView.__mp) return;
+        var orig = QuickView.render;
+        QuickView.render = function () {
+            var out = orig.apply(this, arguments);
+            try { decorateQV(); } catch (e) {}
+            return out;
+        };
+        QuickView.__mp = true;
+    }
+
+    function start() {
+        buildBar();
+        wrapQuickView();
+        decorateGrid();
+        var grid = document.getElementById('productGrid');
+        if (grid && window.MutationObserver) {
+            new MutationObserver(function () { decorateGridSoon(); }).observe(grid, { childList: true });
+        }
+        var qv = document.getElementById('quickView');
+        if (qv && window.MutationObserver) {
+            new MutationObserver(function () {
+                if (qv.classList.contains('open') && !qv.querySelector('.mp-qv-extra')) decorateQV();
+            }).observe(qv, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+        }
+    }
+
+    window.MavinPack = {
+        config: CFG,
+        addReview: addReview,
+        ratingFor: ratingFor,
+        refresh: function () { decorateGrid(); try { if (window.QuickView && QuickView.product) QuickView.render(); } catch (e) {} }
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+    window.addEventListener('load', function () {
+        setTimeout(start, 800);
+        setTimeout(decorateGrid, 2200);
+    });
+})();
+
+</script>
 </body>
 </html>
