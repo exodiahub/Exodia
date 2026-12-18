@@ -1,7 +1,7 @@
 {
   "name": "EXODIA HUB — WEAR THE DIFFERENCE",
   "short_name": "EXODIA",
-  "description": "ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في كل المحافظات.",
+  "description": "ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في 20 محافظة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,13 +11,52 @@
   "background_color": "#050505",
   "theme_color": "#050505",
   "id": "./",
-  "categories": ["shopping", "lifestyle"],
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
   "shortcuts": [
-    { "name": "المتجر", "short_name": "المتجر", "url": "./#shop" },
-    { "name": "قيسها على المانيكان", "short_name": "قيسها", "url": "./#tryon" },
-    { "name": "تتبع شحنتك", "short_name": "تتبع", "url": "./#track" }
+    {
+      "name": "المتجر",
+      "short_name": "المتجر",
+      "url": "./#shop",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "تتبع الطلب",
+      "short_name": "تتبع",
+      "url": "./track.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ],
   "icons": [
-    { "src": "./logo.jpg", "sizes": "1254x1254", "type": "image/jpeg", "purpose": "any" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

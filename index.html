@@ -32,7 +32,9 @@
 
   <!-- الموقع يتثبّت على الشاشة الرئيسية (PWA) -->
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EXODIA" />
@@ -4264,7 +4266,7 @@ html.d3-off .card-tilt { transform: none; }
       <a href="#runway" onclick="Router.navigate('home', {section: 'runway'}); return false;">اللوكات</a>
       <a href="#tryon" onclick="Router.navigate('home', {section: 'tryon'}); return false;">قيسها</a>
       <a href="#bundles" onclick="Router.navigate('home', {section: 'bundles'}); return false;">العروض</a>
-      <a href="#track" onclick="Router.navigate('home', {section: 'track'}); return false;">تتبع شحنتك</a>
+      <a href="./track.html">تتبع شحنتك</a>
       <a href="#fit" onclick="Router.navigate('home', {section: 'fit'}); return false;">اعرف مقاسك</a>
       <a href="#dashboard" onclick="Router.navigate('dashboard'); return false;">حسابي</a>
     </div>
@@ -4869,7 +4871,7 @@ html.d3-off .card-tilt { transform: none; }
           </details>
           <details class="faq-item">
             <summary>أتابع الشحنة إزاي؟</summary>
-            <div class="faq-a">رقم الطلب (زي <strong>EXO-1024</strong>) بيوصلك على واتساب. حطه في قسم <a href="#track" onclick="scrollToSection('track'); return false;">تتبع شحنتك</a> وتشوف حالة الشحنة.</div>
+            <div class="faq-a">رقم الطلب (زي <strong>EXO-1024</strong>) بيوصلك على واتساب. حطه في قسم <a href="./track.html">تتبع شحنتك</a> وتشوف حالة الشحنة.</div>
           </details>
         </div>
       </div>
@@ -5194,7 +5196,7 @@ html.d3-off .card-tilt { transform: none; }
         <span class="label label-dim">SHOP</span>
         <a href="#shop" onclick="scrollToSection('shop'); return false;">المتجر</a>
         <a href="#fit" onclick="scrollToSection('fit'); return false;">اعرف مقاسك</a>
-        <a href="#track" onclick="scrollToSection('track'); return false;">تتبع شحنتك</a>
+        <a href="./track.html">تتبع شحنتك</a>
         <a href="#privacy" onclick="Router.navigate('privacy'); return false;">سياسة الخصوصية</a>
         <a href="#terms" onclick="Router.navigate('terms'); return false;">شروط البيع</a>
       </div>

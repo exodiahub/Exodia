@@ -3,7 +3,7 @@
    الفكرة: كل حاجة بتتحمّل من الشبكة الأول (عشان أي تعديل تنزله يظهر فورًا)،
    ولو مفيش نت بيرجع من الكاش. مفيش أي بيانات عميل بتتخزن هنا.
    ============================================================ */
-const CACHE_NAME = "exodia-hub-v8";
+const CACHE_NAME = "exodia-hub-v9";
 const CORE_ASSETS = [
     "./",
     "./index.html",
@@ -12,7 +12,11 @@ const CORE_ASSETS = [
     "./logo.jpg",
     "./manifest.webmanifest",
     "./img/p1-model.jpg",
-    "./intro.html"
+    "./intro.html",
+    "./track.html",
+    "./icon-192.png",
+    "./icon-512.png",
+    "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
