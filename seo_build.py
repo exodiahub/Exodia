@@ -28,6 +28,7 @@ import sys
 import urllib.request
 
 SITE = "https://exodiahub.github.io/Exodia"
+VERSION = "2"  # v2: بيانات الشحن والاستبدال اللي جوجل بيطلبها
 TODAY = datetime.date.today().isoformat()
 WHATSAPP = "https://wa.me/201102240020"
 CAT_AR = {"jackets": "جواكت", "pants": "بناطيل", "other": "قطع", "hoodies": "هودي"}
@@ -296,14 +297,52 @@ SIZE_CHART = """<h2>جدول المقاسات</h2>
 </tbody></table>"""
 
 
-def product_jsonld(p, img_rel):
-    prod = {
+# أسعار الشحن الحقيقية اللي في المتجر + مدة استبدال المقاس
+SHIPPING_RATES = [
+    ("القاهرة", 50),
+    ("الجيزة", 50),
+    ("الإسكندرية", 65),
+    ("محافظات الوجه البحري", 70),
+    ("محافظات الصعيد", 80),
+]
+FREE_SHIPPING_OVER = 1500
+RETURN_DAYS = 14
+
+
+def shipping_details():
+    """بيانات الشحن لمحركات البحث: سعر كل منطقة زي ما هو في المتجر."""
+    return [{
+        "@type": "OfferShippingDetails",
+        "shippingRate": {"@type": "MonetaryAmount", "value": str(rate), "currency": "EGP"},
+        "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "EG",
+            "addressRegion": region,
+        },
+    } for region, rate in SHIPPING_RATES]
+
+
+def return_policy():
+    """استبدال المقاس خلال 14 يوم."""
+    return {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "EG",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays": RETURN_DAYS,
+        "returnMethod": "https://schema.org/ReturnByMail",
+        "description": "استبدال المقاس خلال %d يوم" % RETURN_DAYS,
+    }
+
+
+def product_node(p):
+    """بيانات القطعة كاملة بالحقول اللي جوجل محتاجها لعرضها كمنتج."""
+    node = {
         "@type": "Product",
         "name": p["title"],
         "sku": "EXO-%03d" % p["id"],
         "mpn": "EXO-%03d" % p["id"],
         "url": page_url(p),
-        "image": [abs_url(img_rel)],
+        "image": [abs_url(ensure_image(p))],
         "description": description_for(p),
         "category": CAT_AR.get(p["cat"], "قطع"),
         "brand": {"@type": "Brand", "name": "EXODIA HUB"},
@@ -317,10 +356,18 @@ def product_jsonld(p, img_rel):
             "itemCondition": "https://schema.org/NewCondition",
             "seller": {"@type": "Organization", "name": "EXODIA HUB", "url": SITE + "/"},
             "areaServed": {"@type": "Country", "name": "EG"},
+            "shippingDetails": shipping_details(),
+            "hasMerchantReturnPolicy": return_policy(),
         },
     }
-    if p["avail"]:
-        prod["size"] = p["avail"]
+    if p["sizes"]:
+        node["size"] = p["sizes"]
+    if "أسود" in p["title"]:
+        node["color"] = "أسود"
+    return node
+
+
+def product_jsonld(p):
     crumbs = {
         "@type": "BreadcrumbList",
         "itemListElement": [
@@ -329,7 +376,7 @@ def product_jsonld(p, img_rel):
             {"@type": "ListItem", "position": 3, "name": p["title"], "item": page_url(p)},
         ],
     }
-    return json.dumps({"@context": "https://schema.org", "@graph": [prod, crumbs]}, ensure_ascii=False, indent=1)
+    return json.dumps({"@context": "https://schema.org", "@graph": [product_node(p), crumbs]}, ensure_ascii=False, indent=1)
 
 
 def product_page(p, products):
@@ -387,7 +434,7 @@ def product_page(p, products):
         '<meta property="product:price:currency" content="EGP">'
         '<meta property="product:availability" content="%s">'
         '<script type="application/ld+json">%s</script>'
-        % (p["price"], "in stock" if p["avail"] else "out of stock", product_jsonld(p, img_rel))
+        % (p["price"], "in stock" if p["avail"] else "out of stock", product_jsonld(p))
     )
     return head_block(title, meta_description(p), page_url(p), img_abs, extra) + body
 
@@ -430,30 +477,7 @@ def sitemap(products):
 
 
 def site_schema(products):
-    graph = []
-    for p in products:
-        graph.append({
-            "@type": "Product",
-            "name": p["title"],
-            "sku": "EXO-%03d" % p["id"],
-            "mpn": "EXO-%03d" % p["id"],
-            "url": page_url(p),
-            "image": [abs_url(ensure_image(p))],
-            "description": description_for(p),
-            "category": CAT_AR.get(p["cat"], "قطع"),
-            "brand": {"@type": "Brand", "name": "EXODIA HUB"},
-            "offers": {
-                "@type": "Offer",
-                "url": page_url(p),
-                "priceCurrency": "EGP",
-                "price": str(p["price"]),
-                "priceValidUntil": "%d-12-31" % (datetime.date.today().year + 1),
-                "availability": "https://schema.org/InStock" if p["avail"] else "https://schema.org/OutOfStock",
-                "itemCondition": "https://schema.org/NewCondition",
-                "seller": {"@type": "Organization", "name": "EXODIA HUB", "url": SITE + "/"},
-                "areaServed": {"@type": "Country", "name": "EG"},
-            },
-        })
+    graph = [product_node(p) for p in products]
     graph.append({
         "@type": "WebSite",
         "url": SITE + "/",
@@ -526,7 +550,7 @@ def main():
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE)
     changed = patch_index(products)
 
-    print("تم:")
+    print("تم (نسخة %s):" % VERSION)
     print("  - %d صفحة منتج في p/" % len(products))
     print("  - p/index.html")
     print("  - sitemap.xml و robots.txt")
