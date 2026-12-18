@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EXODIA HUB | WEAR THE DIFFERENCE</title>
-  <meta name="description" content="EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام والشحن لكل المحافظات." />
+  <meta name="description" content="EXODIA HUB — ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام والشحن لـ 20 محافظة." />
   <meta name="theme-color" content="#050505" />
   <link rel="canonical" href="https://exodiahub.github.io/Exodia/" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EXODIA HUB" />
   <meta property="og:title" content="EXODIA HUB | WEAR THE DIFFERENCE" />
-  <meta property="og:description" content="ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في كل المحافظات." />
+  <meta property="og:description" content="ستريت وير بخامات ثقيلة ومقاسات مضبوطة. الدفع عند الاستلام في 20 محافظة." />
   <meta property="og:image" content="https://exodiahub.github.io/Exodia/og-cover.jpg" />
   <meta property="og:image:secure_url" content="https://exodiahub.github.io/Exodia/og-cover.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -1053,7 +1053,7 @@
    "image": [
     "https://exodiahub.github.io/Exodia/img/p6-db.jpg"
    ],
-   "description": "بنطلون من EXODIA HUB. الدفع عند الاستلام والشحن لكل المحافظات. المقاسات المتاحة: L و 30 و 32 و 34 و 36.",
+   "description": "بنطلون من EXODIA HUB. الدفع عند الاستلام والشحن لـ 20 محافظة. المقاسات المتاحة: L و 30 و 32 و 34 و 36.",
    "category": "بناطيل",
    "brand": {
     "@type": "Brand",
@@ -4330,7 +4330,7 @@ html.d3-off .card-tilt { transform: none; }
           <p class="hero-desc">
             ستريت وير بخامات ثقيلة ومقاسات مضبوطة.
             تختار قطعتك وتكمّل الطلب على واتساب —
-            <strong>الدفع عند الاستلام</strong> في كل المحافظات.
+            <strong>الدفع عند الاستلام</strong> في 20 محافظة.
           </p>
         </div>
       </div>
@@ -4853,7 +4853,7 @@ html.d3-off .card-tilt { transform: none; }
           </details>
           <details class="faq-item">
             <summary>الدفع إزاي؟</summary>
-            <div class="faq-a">الدفع عند الاستلام (كاش) في كل المحافظات — مفيش دفع أونلاين.</div>
+            <div class="faq-a">الدفع عند الاستلام (كاش) في 20 محافظة — مفيش دفع أونلاين.</div>
           </details>
           <details class="faq-item">
             <summary>الشحن بكام؟</summary>
@@ -5983,7 +5983,7 @@ const LiveProof = {
     /* بلاش أسماء وعملاء متخيّلين: نفس الشريط، لكن بمعلومات حقيقية عن المتجر */
     messages: [
         "شحن مجاني على أي طلب فوق 1500 ج.م",
-        "الدفع عند الاستلام متاح لكل المحافظات",
+        "الدفع عند الاستلام متاح في 20 محافظة",
         "مش لاقي مقاسك؟ كلّمنا على واتساب ونظبطه",
         "استبدال المقاس خلال 14 يوم من الاستلام"
     ],
@@ -10919,5 +10919,687 @@ window.__EXO_LOOKS = [{"name":"The City Edit","img":"data:image/webp;base64,UklG
     window.addEventListener('pagehide', fire);
 })();
 </script>
+<!-- ============================================================
+     EXODIA HUB — STORE UPGRADE v1
+     معرض صور بصور مصغّرة · حاسبة مقاس جوه صفحة القطعة · فيديو القطعة
+     عرض مؤقت · شارات (الأكثر مبيعًا / آخر قطعة) · سلة بتفضل محفوظة
+     قسم «وصل حديثًا» · تسجيل مصدر الزيارة (UTM/Referrer)
+     كل اللي بيتغيّر بيتعدّل من كتلة «الإعدادات» اللي تحت وبس.
+     ============================================================ -->
+<style id="exoUpStyle">
+.exo-offer-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 8px;font-size:.76rem;font-weight:800;color:#facc15;line-height:1.8}
+.exo-offer-line .exo-clock{font-family:var(--font-d);direction:ltr;letter-spacing:.06em;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45);border-radius:4px;padding:1px 7px;font-size:.78rem;line-height:1.5}
+.exo-offer-flag{position:absolute;bottom:8px;inset-inline-end:8px;z-index:4;background:#facc15;color:#000;font-weight:900;font-size:.62rem;padding:2px 7px;letter-spacing:.02em;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.exo-badges{position:absolute;top:46px;inset-inline-end:6px;z-index:4;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.exo-badge{font-size:.58rem;font-weight:900;padding:2px 7px;letter-spacing:.02em;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.exo-badge--best{background:#fff;color:#000}
+.exo-badge--last{background:#ef4444;color:#fff}
+.exo-qv-counter{position:absolute;bottom:10px;inset-inline-end:10px;background:rgba(0,0,0,.72);border:1px solid #2a2a2f;color:#fff;font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:20px;direction:ltr;z-index:3}
+.exo-qv-video{margin-top:10px;border:1px solid #242429;border-radius:8px;overflow:hidden;background:#000}
+.exo-qv-video video{display:block;width:100%;max-height:300px;background:#000}
+.exo-qv-video span{display:block;font-size:.7rem;color:#8b8b93;padding:5px 9px;background:#0a0a0b;border-top:1px solid #1c1c1f}
+.exo-fit-inline{margin:2px 0 12px;border:1px solid #242429;border-radius:8px;background:#0a0a0b;overflow:hidden}
+.exo-fit-inline>.exo-fit-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;color:#fff;font:inherit;font-size:.8rem;font-weight:800;padding:10px 12px;cursor:pointer;text-align:start}
+.exo-fit-inline>.exo-fit-toggle b{color:#facc15;font-weight:900}
+.exo-fit-body{padding:0 12px 12px;display:grid;gap:8px}
+.exo-fit-body[hidden]{display:none}
+.exo-fit-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.exo-fit-row label{font-size:.76rem;color:#8b8b93;font-weight:700}
+.exo-fit-row input{width:100px;background:#101012;border:1px solid #242429;border-radius:6px;color:#fff;padding:7px 8px;font:inherit;font-size:.85rem;direction:ltr;text-align:center}
+.exo-fit-go{background:#facc15;color:#000;border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:900;font-size:.8rem;cursor:pointer}
+.exo-fit-out{font-size:.78rem;color:#fff;line-height:1.7;display:none}
+.exo-fit-out.on{display:block}
+.exo-fit-out b{color:#facc15}
+.exo-fit-pick{background:none;border:1px solid #facc15;color:#facc15;border-radius:5px;padding:5px 10px;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;margin-top:6px}
+.exo-new-block{margin:0 0 22px}
+.exo-new-block[hidden]{display:none}
+.exo-new-card{flex:0 0 auto;width:132px;scroll-snap-align:start;border:1px solid var(--border);background:#0a0a0b;text-align:start;padding:0 0 8px;cursor:pointer;transition:border-color .25s ease,transform .3s ease}
+.exo-new-card:hover{border-color:rgba(250,204,21,.5);transform:translateY(-2px)}
+.exo-new-card img{width:100%;height:96px;object-fit:cover;background:#050505}
+.exo-new-card span{display:block;padding:6px 8px 0;font-size:.7rem;font-weight:800;line-height:1.4;color:#e6e6ea}
+.exo-new-card b{display:block;padding:2px 8px 0;font-size:.7rem;color:var(--primary)}
+</style>
+<script>
+/* ============================================================
+   EXODIA HUB — STORE UPGRADE v1
+   ============================================================ */
+(function () {
+    "use strict";
+    if (window.__EXO_UP1__) return;
+    window.__EXO_UP1__ = true;
+
+    /* ==========================================================
+       ① الإعدادات — عدّل من هنا وبس
+       ========================================================== */
+
+    /* ——— (13) العرض المؤقت: قطعة واحدة بخصم وعدّاد وقت ———
+       productId : كود القطعة زي ما هو على الكارت. EXO-001 يعني 1
+       percent   : نسبة الخصم %
+       endsAt    : آخر لحظة في العرض بتوقيت مصر "2026-12-25T22:00:00+02:00"
+       العرض مقفول دلوقتي لحد ما تحدد القطعة ونسبة الخصم.
+       عشان تشغّله: غيّر التلاتة في السطور اللي تحت وبس.
+       سيبها زي ما هي (productId: 0) = مفيش عرض، والأسعار عادية. */
+    var EXO_OFFER = {
+        productId: 0,
+        percent: 0,
+        endsAt: ""
+    };
+
+    /* ——— (11 + 16) صور وفيديو زيادة لكل قطعة (من غير فايربيز) ———
+       المفتاح = كود القطعة.
+       photos : صور بتتضاف بعد صور القطعة الحالية، وبتظهر كصور مصغّرة.
+                ممكن "p1-back.jpg" أو { src: "p1-back.jpg", label: "الخلف" }
+       video  : اسم ملف الفيديو في فولدر الموقع، مثال "videos/1.mp4"
+       مثال جاهز للنسخ:
+         1: { photos: ["p1-back.jpg", "p1-fabric.jpg"], video: "videos/1.mp4" },
+         2: { photos: ["p2-back.jpg"], video: "" } */
+    var EXO_MEDIA = {
+    };
+
+    /* ——— (12) جدول المقاسات اللي حاسبة المقاس بتستخدمه ———
+       نفس أرقام «جدول المقاسات» اللي في الموقع:
+       chest = عرض الصدر سم، length = طول القطعة سم.
+       hMax / wMax = أقصى طول ووزن للمقاس ده. */
+    var EXO_SIZES = [
+        { size: "S",  chest: 54, length: 68, hMax: 165, wMax: 60 },
+        { size: "M",  chest: 57, length: 71, hMax: 174, wMax: 74 },
+        { size: "L",  chest: 60, length: 74, hMax: 182, wMax: 88 },
+        { size: "XL", chest: 63, length: 77, hMax: 999, wMax: 999 }
+    ];
+
+    /* ——— (34) قسم «وصل حديثًا»: كام قطعة تظهر فيه ——— */
+    var EXO_NEW_COUNT = 4;
+
+    /* ——— (29) شارات الكروت: الأكثر مبيعًا / آخر قطعة ———
+       الأكثر مبيعًا: القطعة اللي عليها أعلى عدد مبيعات مسجّل في لوحة الإدارة،
+       وبتظهر بس لو باعت قطعتين على الأقل ومفيش قطعة تانية بنفس الرقم.
+       آخر قطعة: بتظهر لما المخزون المسجّل يبقى قطعة واحدة بالظبط. */
+    var EXO_BADGES = true;
+
+    /* ==========================================================
+       ① نهاية الإعدادات — اللي تحت مش محتاج تلمسه
+       ========================================================== */
+
+    var LS_GOV = "exodia_gov";
+    var LS_SRC = "exodia_src_v1";
+
+    function db() {
+        try { return (typeof ProductsDB !== "undefined" && ProductsDB) ? ProductsDB : []; }
+        catch (e) { return []; }
+    }
+    function findP(id) {
+        var a = db();
+        for (var i = 0; i < a.length; i++) { if (Number(a[i].id) === Number(id)) return a[i]; }
+        return null;
+    }
+    function num(v, d) { v = Number(v); return isFinite(v) ? v : (d || 0); }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function esc2(t) {
+        return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function media(p) { return (p && EXO_MEDIA[String(p.id)]) || {}; }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    /* ---------- العدّاد ---------- */
+    function fmtLeft(ms) {
+        if (ms < 0) ms = 0;
+        var s = Math.floor(ms / 1000),
+            d = Math.floor(s / 86400),
+            h = Math.floor((s % 86400) / 3600),
+            m = Math.floor((s % 3600) / 60),
+            sec = s % 60;
+        if (d > 0) return d + "ي " + pad(h) + ":" + pad(m) + ":" + pad(sec);
+        return pad(h) + ":" + pad(m) + ":" + pad(sec);
+    }
+    function clockText() { return OFFER.endsAt ? fmtLeft(OFFER.endsAt - Date.now()) : ""; }
+
+    /* ---------- (13) العرض المؤقت ---------- */
+    var OFFER = { active: false, endsAt: 0 };
+
+    function applyOffer() {
+        var ends = Date.parse(EXO_OFFER.endsAt || "");
+        if (!isFinite(ends)) ends = 0;
+        var active = num(EXO_OFFER.productId) > 0 && num(EXO_OFFER.percent) > 0 && ends > Date.now();
+        OFFER.active = active;
+        OFFER.endsAt = ends;
+
+        var list = db();
+        for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            if (p.__exoBase === undefined) { p.__exoBase = num(p.price); p.__exoOld = num(p.oldPrice); }
+            var isOffer = active && Number(p.id) === num(EXO_OFFER.productId);
+            if (isOffer) {
+                p.price = Math.round(p.__exoBase * (1 - num(EXO_OFFER.percent) / 100));
+                p.oldPrice = p.__exoBase;
+                p.__exoOffer = true;
+            } else if (p.__exoOffer) {
+                p.price = p.__exoBase;
+                p.oldPrice = p.__exoOld;
+                p.__exoOffer = false;
+            }
+        }
+        syncCart();
+    }
+
+    /* السلة بتاخد سعر القطعة وقت الإضافة — بنحدّثه لو العرض بدأ أو خلص */
+    function syncCart() {
+        try {
+            if (typeof State === "undefined" || !Array.isArray(State.cart) || !State.cart.length) return;
+            var changed = false;
+            State.cart.forEach(function (it) {
+                var p = findP(it.id);
+                if (p && num(it.price) !== num(p.price)) { it.price = num(p.price); changed = true; }
+            });
+            if (changed && typeof Cart !== "undefined" && Cart.save && Cart.updateUI) { Cart.save(); Cart.updateUI(); }
+        } catch (e) {}
+    }
+
+    function rerender() {
+        try { if (typeof Store !== "undefined" && Store.render) Store.render(); } catch (e) {}
+        try { if (typeof QuickView !== "undefined" && QuickView.product && QuickView.render) QuickView.render(); } catch (e) {}
+        try { if (typeof Cart !== "undefined" && Cart.updateUI) Cart.updateUI(); } catch (e) {}
+        try { renderNew(); } catch (e) {}
+    }
+
+    function paintClocks() {
+        var nodes = document.querySelectorAll("[data-exo-clock]");
+        if (!nodes.length) return;
+        var txt = clockText();
+        for (var i = 0; i < nodes.length; i++) nodes[i].textContent = txt;
+    }
+
+    function tick() {
+        if (!OFFER.endsAt) return;
+        if (Date.now() >= OFFER.endsAt) {
+            applyOffer();
+            rerender();
+        }
+        paintClocks();
+    }
+
+    /* ---------- (29) شارات: الأكثر مبيعًا + آخر قطعة ---------- */
+    function stockLeft(p) {
+        if (typeof p.remaining === "number") return p.remaining;
+        var st = p.stock;
+        if (st && typeof st === "object") {
+            var t = 0, any = false;
+            for (var k in st) {
+                if (Object.prototype.hasOwnProperty.call(st, k) && typeof st[k] === "number") { t += st[k]; any = true; }
+            }
+            if (any) return t;
+        }
+        return null;
+    }
+
+    function topSellerId() {
+        if (!EXO_BADGES) return 0;
+        var list = db(), best = null, tie = false;
+        for (var i = 0; i < list.length; i++) {
+            var s = num(list[i].sold);
+            if (s < 2) continue;
+            if (!best || s > best.sold) { best = { id: Number(list[i].id), sold: s }; tie = false; }
+            else if (s === best.sold && Number(list[i].id) !== best.id) tie = true;
+        }
+        return best && !tie ? best.id : 0;
+    }
+
+    function decorateCards() {
+        var offerId = num(EXO_OFFER.productId);
+        var bestId = topSellerId();
+        var cards = document.querySelectorAll(".product-card");
+        for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var pid = Number(card.getAttribute("data-pid"));
+            var imgBox = card.querySelector(".product-image");
+            if (!imgBox) continue;
+
+            /* العرض المؤقت */
+            var isOffer = OFFER.active && pid === offerId;
+            var line = card.querySelector(".exo-offer-line");
+            var flag = card.querySelector(".exo-offer-flag");
+            if (!isOffer) {
+                if (line && line.parentNode) line.parentNode.removeChild(line);
+                if (flag && flag.parentNode) flag.parentNode.removeChild(flag);
+            } else {
+                var info = card.querySelector(".product-info");
+                if (info && !line) {
+                    line = document.createElement("div");
+                    line.className = "exo-offer-line";
+                    line.innerHTML = '<span>العرض ينتهي بعد</span><span class="exo-clock" data-exo-clock>' + clockText() + "</span>";
+                    var price = info.querySelector(".product-price");
+                    if (price && price.parentNode) price.parentNode.insertBefore(line, price.nextSibling);
+                    else info.appendChild(line);
+                }
+                if (!flag) {
+                    flag = document.createElement("span");
+                    flag.className = "exo-offer-flag";
+                    flag.textContent = "خصم " + num(EXO_OFFER.percent) + "%";
+                    imgBox.appendChild(flag);
+                }
+            }
+
+            /* شارات البيع والمخزون */
+            var stack = card.querySelector(".exo-badges");
+            var wantBest = EXO_BADGES && bestId && pid === bestId;
+            var p = findP(pid);
+            var left = p ? stockLeft(p) : null;
+            var wantLast = EXO_BADGES && left === 1;
+            if (!wantBest && !wantLast) {
+                if (stack && stack.parentNode) stack.parentNode.removeChild(stack);
+                continue;
+            }
+            if (!stack) {
+                stack = document.createElement("div");
+                stack.className = "exo-badges";
+                imgBox.appendChild(stack);
+            }
+            stack.innerHTML =
+                (wantBest ? '<span class="exo-badge exo-badge--best">الأكثر مبيعًا</span>' : "") +
+                (wantLast ? '<span class="exo-badge exo-badge--last">آخر قطعة</span>' : "");
+        }
+    }
+
+    /* ---------- صفحة القطعة: سعر قديم + عدّاد + فيديو + حاسبة ---------- */
+    function decoratePrice(panel, p) {
+        var priceEl = panel.querySelector(".qv__price");
+        if (!priceEl) return;
+        var isOffer = OFFER.active && Number(p.id) === num(EXO_OFFER.productId);
+        var line = panel.querySelector(".exo-offer-line");
+
+        if (isOffer && !line) {
+            line = document.createElement("div");
+            line.className = "exo-offer-line";
+            line.innerHTML = '<span>خصم ' + num(EXO_OFFER.percent) + '% — العرض ينتهي بعد</span><span class="exo-clock" data-exo-clock>' + clockText() + "</span>";
+            priceEl.parentNode.insertBefore(line, priceEl.nextSibling);
+        } else if (!isOffer && line) {
+            line.parentNode.removeChild(line);
+        }
+
+        var old = num(p.oldPrice);
+        var now = num(p.price);
+        var strike = priceEl.querySelector(".exo-old-price");
+        if (old > now) {
+            if (!strike) {
+                strike = document.createElement("s");
+                strike.className = "exo-old-price";
+                strike.style.cssText = "opacity:.45;font-size:.4em;margin-inline-start:8px;font-weight:700";
+                priceEl.appendChild(strike);
+            }
+            strike.textContent = old + " ج.م";
+        } else if (strike) {
+            strike.parentNode.removeChild(strike);
+        }
+    }
+
+    function placeCounter(mediaBox, img, counter) {
+        try {
+            var ir = img.getBoundingClientRect(), mr = mediaBox.getBoundingClientRect();
+            if (!ir.height) return;
+            counter.style.bottom = "auto";
+            counter.style.top = Math.max(6, Math.round(ir.bottom - mr.top - 34)) + "px";
+        } catch (e) {}
+    }
+
+    function decorateGallery(panel, p) {
+        var mediaBox = panel.querySelector(".qv__media");
+        var img = panel.querySelector("#qvImg");
+        if (!mediaBox || !img) return;
+        var list = [];
+        try { list = (typeof QuickView !== "undefined" && QuickView.images) ? (QuickView.images() || []) : []; } catch (e) { list = []; }
+        var counter = mediaBox.querySelector(".exo-qv-counter");
+        if (list.length > 1) {
+            if (!counter) {
+                counter = document.createElement("span");
+                counter.className = "exo-qv-counter";
+                mediaBox.appendChild(counter);
+            }
+            counter.textContent = (num(QuickView.imgIndex) + 1) + " / " + list.length;
+            var place = function () { placeCounter(mediaBox, img, counter); };
+            place();
+            if (window.requestAnimationFrame) requestAnimationFrame(place);
+            setTimeout(place, 120);
+            setTimeout(place, 400);
+            if (img.complete === false) img.addEventListener("load", place, { once: true });
+            bindSwipe(img);
+        } else if (counter) {
+            counter.parentNode.removeChild(counter);
+        }
+    }
+
+    function bindSwipe(img) {
+        if (!img || img.__exoSwipe) return;
+        img.__exoSwipe = true;
+        var x0 = 0, y0 = 0, t0 = 0;
+        img.addEventListener("touchstart", function (e) {
+            var t = e.touches && e.touches[0];
+            if (!t) return;
+            x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+        }, { passive: true });
+        img.addEventListener("touchend", function (e) {
+            var t = e.changedTouches && e.changedTouches[0];
+            if (!t) return;
+            var dx = t.clientX - x0, dy = t.clientY - y0;
+            if (Date.now() - t0 > 700) return;
+            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+            var n = 0;
+            try { n = (typeof QuickView !== "undefined" && QuickView.images) ? QuickView.images().length : 0; } catch (err) { n = 0; }
+            if (n < 2) return;
+            QuickView.imgIndex = (num(QuickView.imgIndex) + (dx < 0 ? 1 : -1) + n) % n;
+            QuickView.render();
+        }, { passive: true });
+    }
+
+    function decorateVideo(panel, p) {
+        var mediaBox = panel.querySelector(".qv__media");
+        if (!mediaBox) return;
+        var src = String(p.video || media(p).video || "");
+        var box = mediaBox.querySelector(".exo-qv-video");
+        if (!src) { if (box) box.parentNode.removeChild(box); return; }
+        if (box && box.getAttribute("data-src") === src) return;
+        if (box) box.parentNode.removeChild(box);
+        box = document.createElement("div");
+        box.className = "exo-qv-video";
+        box.setAttribute("data-src", src);
+        var poster = p.img ? ' poster="' + esc2(p.img) + '"' : "";
+        box.innerHTML = '<video src="' + esc2(src) + '"' + poster +
+            ' muted playsinline loop preload="metadata" controls aria-label="فيديو ' + esc2(p.title) + '"></video>' +
+            "<span>فيديو القطعة — من غير صوت</span>";
+        mediaBox.appendChild(box);
+    }
+
+    function recommend(h, w) {
+        var pick = EXO_SIZES[EXO_SIZES.length - 1];
+        for (var i = 0; i < EXO_SIZES.length; i++) {
+            if (h <= EXO_SIZES[i].hMax && w <= EXO_SIZES[i].wMax) { pick = EXO_SIZES[i]; break; }
+        }
+        return pick;
+    }
+
+    function decorateFit(panel, p) {
+        if (panel.querySelector(".exo-fit-inline")) return;
+        var host = panel.querySelector(".qv__sizes");
+        if (!host) return;
+        var sizes = [];
+        try { sizes = window.exoSizesFor ? window.exoSizesFor(p) : []; } catch (e) { sizes = []; }
+        if (sizes.length && /^[0-9]+$/.test(String(sizes[0]))) return;  /* مقاسات أرقام = جدول تاني */
+
+        var wrap = document.createElement("div");
+        wrap.className = "exo-fit-inline";
+        wrap.innerHTML =
+            '<button type="button" class="exo-fit-toggle"><span>مش عارف مقاسك؟</span><b>احسبه في ثانية</b></button>' +
+            '<div class="exo-fit-body" hidden>' +
+                '<div class="exo-fit-row"><label for="exoFitH">طولك (سم)</label><input id="exoFitH" type="number" inputmode="numeric" min="140" max="210" step="1" value="175"></div>' +
+                '<div class="exo-fit-row"><label for="exoFitW">وزنك (كجم)</label><input id="exoFitW" type="number" inputmode="numeric" min="35" max="160" step="1" value="72"></div>' +
+                '<button type="button" class="exo-fit-go">قوللي مقاسي</button>' +
+                '<div class="exo-fit-out"></div>' +
+            "</div>";
+        host.parentNode.insertBefore(wrap, host.nextSibling);
+
+        var body = wrap.querySelector(".exo-fit-body");
+        wrap.querySelector(".exo-fit-toggle").addEventListener("click", function () {
+            body.hidden = !body.hidden;
+            if (!body.hidden) {
+                var hEl = wrap.querySelector("#exoFitH");
+                if (hEl) { try { hEl.focus({ preventScroll: true }); } catch (e) {} }
+            }
+        });
+        wrap.querySelector(".exo-fit-go").addEventListener("click", function () {
+            var h = num(wrap.querySelector("#exoFitH").value, 175);
+            var w = num(wrap.querySelector("#exoFitW").value, 72);
+            var out = wrap.querySelector(".exo-fit-out");
+            if (h < 100 || h > 230 || w < 25 || w > 250) {
+                out.className = "exo-fit-out on";
+                out.innerHTML = "اكتب طولك بالسنتيمتر ووزنك بالكيلو (مثال: 175 و 72).";
+                return;
+            }
+            var pick = recommend(h, w);
+            out.className = "exo-fit-out on";
+            out.innerHTML = "مقاسك المناسب <b>" + esc2(pick.size) + "</b> — عرض الصدر " + pick.chest + " سم، الطول " + pick.length + " سم." +
+                '<br><button type="button" class="exo-fit-pick">اختار ' + esc2(pick.size) + "</button>";
+            out.querySelector(".exo-fit-pick").addEventListener("click", function () {
+                try { QuickView.pickSize(pick.size); } catch (e) {}
+                try { UI.showToast("اتحط مقاس " + pick.size); } catch (e) {}
+            });
+        });
+    }
+
+    /* ---------- (34) وصل حديثًا ---------- */
+    function renderNew() {
+        var block = document.getElementById("exoNewBlock");
+        if (!block) return;
+        var rail = block.querySelector(".exo-new-rail");
+        if (!rail) return;
+        var list = db().slice();
+        if (list.length < 2) { block.hidden = true; return; }
+        list.sort(function (a, b) {
+            var ca = num(a.createdAt), cb = num(b.createdAt);
+            if (ca || cb) return (cb - ca) || (num(b.id) - num(a.id));
+            return num(b.id) - num(a.id);
+        });
+        var n = Math.max(2, num(EXO_NEW_COUNT, 4));
+        var picks = list.slice(0, n);
+        rail.innerHTML = picks.map(function (p) {
+            return '<button type="button" class="exo-new-card" onclick="QuickView.open(' + Number(p.id) + ')">' +
+                '<img src="' + esc2(p.img || "") + '" alt="' + esc2(p.title) + '" loading="lazy">' +
+                "<span>" + esc2(p.title) + "</span>" +
+                "<b>" + num(p.price) + " ج.م</b>" +
+            "</button>";
+        }).join("");
+        block.hidden = false;
+    }
+
+    function injectNewBlock() {
+        if (document.getElementById("exoNewBlock")) return;
+        var shop = document.getElementById("shop");
+        if (!shop) return;
+        var anchor = shop.querySelector(".filters") || shop.querySelector(".wrap");
+        if (!anchor) return;
+        var block = document.createElement("div");
+        block.className = "exo-new-block";
+        block.id = "exoNewBlock";
+        block.hidden = true;
+        block.innerHTML =
+            '<div class="recent-head">' +
+                '<span class="label label-y">وصل حديثًا</span>' +
+                '<span class="label label-dim">NEW IN</span>' +
+            "</div>" +
+            '<div class="recent-rail exo-new-rail"></div>';
+        anchor.parentNode.insertBefore(block, anchor);
+    }
+
+    /* ---------- (32) السلة والمحافظة بيفضلوا محفوظين ---------- */
+    function persistCartUI() {
+        var gov = document.getElementById("orderGov");
+        if (!gov) return;
+        if (!gov.__exoBound) {
+            gov.__exoBound = true;
+            gov.addEventListener("change", function () { lsSet(LS_GOV, gov.value || ""); });
+        }
+        var saved = lsGet(LS_GOV);
+        if (saved && !gov.value) {
+            var has = false;
+            for (var i = 0; i < gov.options.length; i++) { if (gov.options[i].value === saved) has = true; }
+            if (has) {
+                gov.value = saved;
+                try { Cart.updateUI(); } catch (e) {}
+            }
+        }
+    }
+
+    /* ---------- (35) مصدر الزيارة ---------- */
+    var SRC = (function () {
+        var out = { src: "direct", host: "", utm_source: "", utm_medium: "", utm_campaign: "", landing: "" };
+        try {
+            var q = new URLSearchParams(window.location.search);
+            out.utm_source = (q.get("utm_source") || "").toLowerCase();
+            out.utm_medium = (q.get("utm_medium") || "").toLowerCase();
+            out.utm_campaign = (q.get("utm_campaign") || "").toLowerCase();
+            out.landing = window.location.pathname + window.location.search;
+            var ref = document.referrer || "";
+            var host = "";
+            if (ref) { try { host = new URL(ref).hostname.replace(/^www\./, ""); } catch (e) { host = ""; } }
+            out.host = host;
+            out.src = classify(host, out.utm_source, out.utm_medium);
+        } catch (e) {}
+        return out;
+
+        function classify(host, us, um) {
+            var h = (host || "").toLowerCase(), s = (us || "").toLowerCase(), m = (um || "").toLowerCase();
+            if (h && window.location.hostname && h === window.location.hostname.replace(/^www\./, "")) return "internal";
+            if (/instagram|ig\.me|instagr\.am/.test(h) || /instagram|^ig$/.test(s)) return "instagram";
+            if (/facebook|fb\.me|fb\.com/.test(h) || /facebook|^fb$/.test(s)) return "facebook";
+            if (/tiktok/.test(h) || /tiktok/.test(s)) return "tiktok";
+            if (/google\./.test(h) || /google/.test(s)) return "google";
+            if (/bing\.|duckduckgo|yahoo\.|yandex/.test(h) || /bing|duckduckgo|yahoo|yandex/.test(s)) return "search";
+            if (/wa\.me|whatsapp/.test(h) || /whatsapp/.test(s)) return "whatsapp";
+            if (/t\.me|telegram/.test(h) || /telegram/.test(s)) return "telegram";
+            if (/twitter|x\.com/.test(h) || /twitter|^x$/.test(s)) return "twitter";
+            if (s) return s;
+            if (m === "email") return "email";
+            if (h) return h;
+            return "direct";
+        }
+    })();
+
+    function logSource() {
+        try {
+            var prev = null;
+            try { prev = JSON.parse(lsGet(LS_SRC) || "null"); } catch (e) { prev = null; }
+            if (!prev || typeof prev !== "object") prev = { counts: {}, first: SRC, last: SRC };
+            prev.counts = prev.counts || {};
+            prev.counts[SRC.src] = num(prev.counts[SRC.src]) + 1;
+            prev.last = SRC;
+            prev.lastAt = new Date().toISOString();
+            lsSet(LS_SRC, JSON.stringify(prev));
+        } catch (e) {}
+    }
+
+    /* نفس نداء الزيارة الموجود في الموقع، وبنضيف عليه المصدر.
+       لو الـ Worker بيحفظ الحقول دي، هتلاقيها في نفس مجموعة الزيارات. */
+    function patchHit() {
+        if (typeof window.exoHit !== "function" || window.exoHit.__exoPatched) return;
+        var wrapped = function (type, id) {
+            try {
+                fetch("https://falling-dust-798b.exodiahub.workers.dev/api/hit", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    keepalive: true,
+                    body: JSON.stringify({
+                        type: type || "page",
+                        id: id || "",
+                        ref: document.referrer || "",
+                        src: SRC.src,
+                        ref_host: SRC.host,
+                        utm_source: SRC.utm_source,
+                        utm_medium: SRC.utm_medium,
+                        utm_campaign: SRC.utm_campaign,
+                        landing: SRC.landing
+                    })
+                }).catch(function () {});
+            } catch (e) {}
+        };
+        wrapped.__exoPatched = true;
+        window.exoHit = wrapped;
+    }
+
+    /* ---------- ربط الصور الزيادة بالمعرض ---------- */
+    function patchImages() {
+        if (typeof QuickView === "undefined" || !QuickView.images || QuickView.__exoImages) return;
+        var orig = QuickView.images;
+        QuickView.images = function () {
+            var list = orig ? orig.call(this) : [];
+            var p = this.product;
+            var extra = p ? media(p).photos : null;
+            if (Array.isArray(extra)) {
+                for (var i = 0; i < extra.length; i++) {
+                    var item = extra[i];
+                    var src = (typeof item === "string") ? item : (item && item.src);
+                    if (src && list.indexOf(src) === -1) list.push(src);
+                }
+            }
+            return list.filter(Boolean);
+        };
+        QuickView.__exoImages = true;
+    }
+
+    /* ---------- التركيب على الرندر ---------- */
+    function patchRenders() {
+        if (typeof Store !== "undefined" && Store.render && !Store.__exoPatched) {
+            var sr = Store.render;
+            Store.render = function () {
+                var r = sr.apply(this, arguments);
+                try { decorateCards(); } catch (e) {}
+                return r;
+            };
+            Store.__exoPatched = true;
+        }
+        if (typeof QuickView !== "undefined" && QuickView.render && !QuickView.__exoPatched) {
+            var qr = QuickView.render;
+            QuickView.render = function () {
+                var r = qr.apply(this, arguments);
+                try {
+                    var panel = document.querySelector("#quickView .qv__panel");
+                    if (panel && this.product) {
+                        decoratePrice(panel, this.product);
+                        decorateVideo(panel, this.product);
+                        decorateGallery(panel, this.product);
+                        decorateFit(panel, this.product);
+                    }
+                    decorateCards();
+                } catch (e) {}
+                return r;
+            };
+            QuickView.__exoPatched = true;
+        }
+    }
+
+    /* ---------- بعد ما المنتجات تيجي من فايربيز ---------- */
+    function patchLoad() {
+        if (typeof window.exoLoadProducts !== "function" || window.exoLoadProducts.__exoPatched) return;
+        var orig = window.exoLoadProducts;
+        var wrapped = function () {
+            var r = orig.apply(this, arguments);
+            if (r && typeof r.then === "function") {
+                r.then(function () { try { applyOffer(); rerender(); } catch (e) {} });
+            }
+            return r;
+        };
+        wrapped.__exoPatched = true;
+        window.exoLoadProducts = wrapped;
+    }
+
+    /* واجهة صغيرة للفحص من الكونسول */
+    window.EXO_UP = {
+        offer: function () { return { active: OFFER.active, endsAt: OFFER.endsAt, productId: num(EXO_OFFER.productId), percent: num(EXO_OFFER.percent) }; },
+        src: function () { return SRC; },
+        sizes: EXO_SIZES,
+        decorate: function () { try { decorateCards(); } catch (e) { return String(e); } },
+        offerState: function () { try { return { active: OFFER.active, endsAt: OFFER.endsAt }; } catch (e) { return String(e); } }
+    };
+
+    patchImages();
+    patchRenders();
+    patchLoad();
+    patchHit();
+
+    function start() {
+        injectNewBlock();
+        logSource();
+        applyOffer();
+        persistCartUI();
+        rerender();
+        setInterval(tick, 1000);
+        setInterval(persistCartUI, 4000);
+        tick();
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); });
+    } else {
+        setTimeout(start, 0);
+    }
+})();
+</script>
+
 </body>
 </html>
