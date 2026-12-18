@@ -28,7 +28,7 @@ import sys
 import urllib.request
 
 SITE = "https://exodiahub.github.io/Exodia"
-VERSION = "2"  # v2: بيانات الشحن والاستبدال اللي جوجل بيطلبها
+VERSION = "4"  # v4: العميل هو اللي بيدفع شحن الاستبدال
 TODAY = datetime.date.today().isoformat()
 WHATSAPP = "https://wa.me/201102240020"
 CAT_AR = {"jackets": "جواكت", "pants": "بناطيل", "other": "قطع", "hoodies": "هودي"}
@@ -307,10 +307,19 @@ SHIPPING_RATES = [
 ]
 FREE_SHIPPING_OVER = 1500
 RETURN_DAYS = 14
+DELIVERY_MIN_DAYS = 1  # التوصيل من يوم لـ 3 أيام
+DELIVERY_MAX_DAYS = 3
 
 
 def shipping_details():
-    """بيانات الشحن لمحركات البحث: سعر كل منطقة زي ما هو في المتجر."""
+    """بيانات الشحن لمحركات البحث: سعر كل منطقة زي ما هو في المتجر + مدة التوصيل.
+
+    المدة اللي بيقولها صاحب المتجر: من يوم لـ 3 أيام.
+    بنقسمها تحضير (0-1 يوم) + شحن (1-2 يوم) = من يوم لـ 3 أيام.
+    """
+    handling = {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY"}
+    transit = {"@type": "QuantitativeValue", "minValue": 1,
+               "maxValue": max(1, DELIVERY_MAX_DAYS - 1), "unitCode": "DAY"}
     return [{
         "@type": "OfferShippingDetails",
         "shippingRate": {"@type": "MonetaryAmount", "value": str(rate), "currency": "EGP"},
@@ -319,18 +328,33 @@ def shipping_details():
             "addressCountry": "EG",
             "addressRegion": region,
         },
+        "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": dict(handling),
+            "transitTime": dict(transit),
+        },
     } for region, rate in SHIPPING_RATES]
 
 
 def return_policy():
-    """استبدال المقاس خلال 14 يوم."""
+    """استبدال المقاس خلال 14 يوم، والعميل هو اللي بيدفع شحن الاستبدال.
+
+    جوجل عايز رقم واحد لشحن الاستبدال، وسعر الشحن عندنا بيختلف بالمحافظة
+    (50 إلى 80)، فبنحط أرخص سعر وهو 50 ج.م.
+    """
     return {
         "@type": "MerchantReturnPolicy",
         "applicableCountry": "EG",
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
         "merchantReturnDays": RETURN_DAYS,
         "returnMethod": "https://schema.org/ReturnByMail",
-        "description": "استبدال المقاس خلال %d يوم" % RETURN_DAYS,
+        "returnFees": "https://schema.org/ReturnShippingFees",
+        "returnShippingFeesAmount": {
+            "@type": "MonetaryAmount",
+            "value": str(SHIPPING_RATES[0][1]),
+            "currency": "EGP",
+        },
+        "description": "استبدال المقاس خلال %d يوم، وشحن الاستبدال على العميل" % RETURN_DAYS,
     }
 
 
