@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#050505" />
+<title>الشحن والتوصيل | EXODIA HUB</title>
+<meta name="description" content="أسعار الشحن في EXODIA HUB لكل محافظة، ميعاد التوصيل 1-3 أيام عمل، الدفع عند الاستلام، والاستبدال خلال 14 يوم. المحافظات اللي بنوصلها واللي مش بنوصلها." />
+<link rel="canonical" href="https://exodiahub.github.io/Exodia/shipping.html" />
+<meta property="og:title" content="الشحن والتوصيل | EXODIA HUB" />
+<meta property="og:description" content="أسعار الشحن لكل محافظة، التوصيل في 1-3 أيام عمل، الدفع عند الاستلام، والاستبدال خلال 14 يوم." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://exodiahub.github.io/Exodia/shipping.html" />
+<meta property="og:image" content="https://exodiahub.github.io/Exodia/Exodiahub1.png" />
+<link rel="icon" href="./logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;800;900&display=swap" />
+<style>
+  :root{
+    --bg:#050505; --card:#0a0a0b; --soft:#101012; --line:#1c1c1f;
+    --y:#facc15; --white:#fff; --muted:#8b8b93; --dim:#d0d0d6;
+    --red:#f87171;
+    --font-d:'Anton','Archivo Narrow','Arial Narrow',Impact,sans-serif;
+    --font-b:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{
+    background:var(--bg); color:var(--white); font-family:var(--font-b);
+    min-height:100vh; -webkit-text-size-adjust:100%; line-height:1.7;
+    background-image:radial-gradient(120% 55% at 50% -10%, rgba(250,204,21,.10), transparent 62%);
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:100%;max-width:720px;margin:0 auto;padding:0 16px 40px}
+
+  header.top{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
+    background:rgba(5,5,5,.88);backdrop-filter:blur(10px);
+  }
+  .brand{font-family:var(--font-d);font-size:1.25rem;letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+  .brand i{width:7px;height:7px;background:var(--y);display:inline-block;border-radius:50%}
+  .back{font-size:.8rem;font-weight:800;color:var(--muted);border:1px solid var(--line);padding:7px 12px;white-space:nowrap}
+  .back:active,.back:hover{color:var(--white);border-color:var(--y)}
+
+  .kicker{font-family:var(--font-d);font-size:.72rem;letter-spacing:.28em;color:var(--y);margin:26px 0 6px}
+  h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;font-weight:900}
+  .sub{margin:0 0 18px;color:var(--muted);font-size:.88rem;line-height:1.75}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .chip{
+    border:1px solid var(--line);background:var(--soft);padding:8px 11px;
+    font-size:.74rem;font-weight:800;color:var(--dim);display:flex;align-items:center;gap:7px;
+  }
+  .chip b{color:var(--y);font-weight:900}
+
+  h2{font-size:1.08rem;font-weight:900;margin:30px 0 6px;display:flex;align-items:center;gap:9px;line-height:1.5}
+  h2::before{content:"";width:4px;height:17px;background:var(--y);display:inline-block;flex:0 0 auto}
+  .lead{margin:0 0 14px;font-size:.85rem;color:#c3c3cb;line-height:1.9}
+
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+  .tier{border:1px solid var(--line);background:var(--card);padding:12px 10px;text-align:center}
+  .tier span{display:block;font-size:.72rem;color:var(--muted);font-weight:700;margin-bottom:6px;line-height:1.5}
+  .tier b{display:block;font-family:var(--font-d);font-size:1.35rem;color:var(--y);letter-spacing:.02em;line-height:1.1}
+  .tier small{display:block;font-size:.68rem;color:#6b6b73;margin-top:4px}
+
+  .card{border:1px solid var(--line);background:var(--card);padding:0;margin:0 0 6px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  thead th{
+    text-align:start;font-size:.7rem;letter-spacing:.06em;color:var(--muted);
+    font-weight:800;padding:11px 14px;border-bottom:1px solid var(--line);background:#060607;
+  }
+  thead th:last-child{text-align:center;width:40%}
+  @media (min-width:520px){ thead th:last-child{width:28%} }
+  tbody td{padding:11px 14px;border-bottom:1px solid #131316;color:var(--dim);font-weight:700}
+  tbody tr:last-child td{border-bottom:0}
+  tbody td:last-child{text-align:center;color:var(--y);font-weight:900;white-space:nowrap;direction:ltr}
+  tbody tr:active{background:#0e0e10}
+
+  .note{
+    margin:12px 0 0;padding:12px 13px;border:1px solid rgba(250,204,21,.35);
+    background:rgba(250,204,21,.06);font-size:.79rem;color:var(--dim);line-height:1.85;
+  }
+  .note b{color:var(--y)}
+
+  .steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+  .steps li{
+    display:flex;gap:11px;border:1px solid var(--line);background:var(--card);padding:12px 13px;
+    font-size:.83rem;color:#c3c3cb;line-height:1.8;
+  }
+  .steps li .n{
+    flex:0 0 auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+    background:var(--y);color:#000;font-weight:900;font-size:.76rem;margin-top:2px;
+  }
+  .steps li b{color:var(--white)}
+
+  .stop{
+    margin:0;padding:16px 15px;border:1px solid rgba(248,113,113,.45);
+    background:rgba(248,113,113,.07);
+  }
+  .stop .stop-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .stop .stop-head svg{width:18px;height:18px;flex:0 0 auto;stroke:var(--red);fill:none;stroke-width:2}
+  .stop .stop-head strong{color:var(--red);font-size:.95rem;font-weight:900}
+  .stop p{margin:0 0 10px;font-size:.83rem;color:#c3c3cb;line-height:1.85}
+  .stop p:last-child{margin-bottom:0}
+  .gov-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+  .gov-list li{
+    border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#fca5a5;
+    font-size:.78rem;font-weight:800;padding:5px 10px;
+  }
+
+  .rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+  .rules li{
+    position:relative;padding:0 22px 0 0;font-size:.83rem;color:#c3c3cb;line-height:1.9;
+  }
+  .rules li::before{
+    content:"";position:absolute;right:4px;top:11px;width:6px;height:6px;
+    background:var(--y);transform:rotate(45deg);
+  }
+  .rules li b{color:var(--white)}
+  a.inl{color:var(--y);font-weight:800;border-bottom:1px solid rgba(250,204,21,.4)}
+
+  .wa{
+    display:block;text-align:center;margin-top:26px;padding:14px;border:1px solid var(--y);
+    color:var(--y);font-weight:900;font-size:.88rem;background:rgba(250,204,21,.05);
+  }
+  .wa:active{background:rgba(250,204,21,.14)}
+
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+  .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:0 0 12px}
+  .foot-links a{font-size:.76rem;color:var(--muted);font-weight:700}
+  .foot-links a:active,.foot-links a:hover{color:var(--y)}
+  .foot-mark{font-family:var(--font-d);font-size:1.05rem;letter-spacing:.06em;color:#3a3a40;margin:0 0 8px}
+  footer small{display:block;font-size:.68rem;color:#5c5c64;letter-spacing:.04em;line-height:1.9}
+
+  @media (max-width:400px){
+    h1{font-size:1.6rem}
+    .tiers{grid-template-columns:1fr;gap:7px}
+    .tier{display:flex;align-items:center;justify-content:space-between;text-align:start;padding:11px 13px}
+    .tier span{margin:0}
+    .tier small{display:none}
+    table{font-size:.8rem}
+    thead th,tbody td{padding:10px 11px}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .tier,.card,.stop{transition:border-color .3s ease}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><i></i>EXODIA HUB</a>
+  <a class="back" href="./">المتجر</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">SHIPPING &amp; RETURNS</p>
+  <h1>الشحن والاسترجاع</h1>
+  <p class="sub">كل حاجة عن التوصيل: بنوصل فين، الشحن بكام، بياخد قد إيه، وإزاي تستبدل خلال 14 يوم.</p>
+
+  <div class="chips">
+    <span class="chip">التوصيل <b>1-3 أيام عمل</b></span>
+    <span class="chip"><b>الدفع عند الاستلام</b></span>
+    <span class="chip">شحن مجاني من <b>1500 ج.م</b></span>
+  </div>
+
+  <h2>الشحن بكام؟</h2>
+  <p class="lead">الشحن بيتحسب حسب المحافظة، والإجمالي بيظهر في السلة قبل ما تبعت الطلب. الأسعار دي هي نفسها اللي في فورم الطلب بالظبط.</p>
+
+  <div class="tiers">
+    <div class="tier"><span>القاهرة والجيزة</span><b>50</b><small>ج.م</small></div>
+    <div class="tier"><span>الإسكندرية</span><b>65</b><small>ج.م</small></div>
+    <div class="tier"><span>باقي المحافظات (17)</span><b>70</b><small>ج.م</small></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <caption>سعر الشحن لكل محافظة من المحافظات اللي بنوصلها</caption>
+      <thead>
+        <tr><th scope="col">المحافظة</th><th scope="col">سعر الشحن</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>القاهرة</td><td>50 ج.م</td></tr>
+        <tr><td>الجيزة</td><td>50 ج.م</td></tr>
+        <tr><td>الإسكندرية</td><td>65 ج.م</td></tr>
+        <tr><td>القليوبية</td><td>70 ج.م</td></tr>
+        <tr><td>الشرقية</td><td>70 ج.م</td></tr>
+        <tr><td>الدقهلية</td><td>70 ج.م</td></tr>
+        <tr><td>الغربية</td><td>70 ج.م</td></tr>
+        <tr><td>المنوفية</td><td>70 ج.م</td></tr>
+        <tr><td>البحيرة</td><td>70 ج.م</td></tr>
+        <tr><td>كفر الشيخ</td><td>70 ج.م</td></tr>
+        <tr><td>دمياط</td><td>70 ج.م</td></tr>
+        <tr><td>بورسعيد</td><td>70 ج.م</td></tr>
+        <tr><td>الإسماعيلية</td><td>70 ج.م</td></tr>
+        <tr><td>السويس</td><td>70 ج.م</td></tr>
+        <tr><td>شمال سيناء</td><td>70 ج.م</td></tr>
+        <tr><td>جنوب سيناء</td><td>70 ج.م</td></tr>
+        <tr><td>مطروح</td><td>70 ج.م</td></tr>
+        <tr><td>الفيوم</td><td>70 ج.م</td></tr>
+        <tr><td>بني سويف</td><td>70 ج.م</td></tr>
+        <tr><td>المنيا</td><td>70 ج.م</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">الطلبات من <b>1500 ج.م</b> وطالع شحنها <b>مجاني</b> على كل المحافظات اللي بنوصلها.</p>
+
+  <h2>التوصيل بياخد قد إيه؟</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><div>بتبعت الطلب من الموقع، وبنتفق معاك على واتساب ونأكد التوفير والميعاد.</div></li>
+    <li><span class="n">2</span><div>بعد التأكيد الشحنة بتتسلم لشركة الشحن، والتوصيل بياخد <b>1-3 أيام عمل</b>.</div></li>
+    <li><span class="n">3</span><div>رقم الطلب (زي <b><bdi>EXO-1024</bdi></b>) بيوصلك على واتساب، وتقدر تتابع حالته من <a class="inl" href="./track.html">صفحة تتبع شحنتك</a>.</div></li>
+  </ol>
+
+  <h2>الدفع عند الاستلام</h2>
+  <p class="lead">بتدفع للمندوب كاش وقت ما الشحنة توصلك. الموقع نفسه مش بياخد بيانات كارت ومش بيحصّل فلوس. تفاصيل طرق الدفع كلها موجودة في صفحة <b>شروط البيع</b> اللي في فوتر المتجر.</p>
+
+  <h2>المحافظات اللي مش بنوصلها</h2>
+  <div class="stop">
+    <div class="stop-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>
+      <strong>دلوقتي بنوصل لـ20 محافظة بس</strong>
+    </div>
+    <p>المحافظات دي مش متغطية عندنا حالياً:</p>
+    <ul class="gov-list">
+      <li>أسيوط</li>
+      <li>سوهاج</li>
+      <li>أسوان</li>
+      <li>الأقصر</li>
+      <li>قنا</li>
+      <li>البحر الأحمر</li>
+      <li>الوادي الجديد</li>
+    </ul>
+    <p>لو محافظتك في القايمة دي، <b>متكمّلش أوردر من الموقع</b>. فورم الطلب فيه الـ20 محافظة اللي بنوصلها بس، فمش هتلاقي محافظتك فيه. كلّمنا على واتساب الأول ولو لقينا طريقة توصيل هنرد عليك.</p>
+  </div>
+
+  <h2>الاستبدال والاسترجاع</h2>
+  <p class="lead">عايزين القطعة تليق عليك. لو المقاس مش مظبوط، تقدر تستبدل خلال <b>14 يوم</b> من الاستلام.</p>
+  <ul class="rules">
+    <li><b>14 يوم</b> من يوم الاستلام، والمقاس المطلوب لازم يكون متوفر.</li>
+    <li>القطعة تكون <b>متنضّفة ومش مستعملة</b> والعلامة (التاج) موجودة.</li>
+    <li><b>شحن الاستبدال أو الإرجاع على العميل.</b></li>
+    <li>لو القطعة فيها <b>عيب تصنيع</b>، كلّمنا على واتساب في أول <b>48 ساعة</b> من الاستلام مع صورة للعيب، وهنستبدلها أو نرجّع فلوسك.</li>
+    <li>تقدر تلغي الطلب في أي وقت قبل ما الشحنة تخرج للتوصيل، برسالة أو مكالمة على واتساب.</li>
+  </ul>
+
+  <a class="wa" href="https://wa.me/201102240020?text=%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%B4%D8%AD%D9%86" target="_blank" rel="noopener">عندك سؤال عن الشحن؟ كلّمنا على واتساب</a>
+
+  <footer>
+    <div class="foot-links">
+      <a href="./">المتجر</a>
+      <a href="./track.html">تتبع شحنتك</a>
+    </div>
+    <div class="foot-mark" dir="ltr">EXODIA HUB</div>
+    <small>EXODIA HUB · جميع الحقوق محفوظة</small>
+  </footer>
+</main>
+
+</body>
+</html>

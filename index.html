@@ -6884,6 +6884,7 @@ html { scroll-padding-top: 110px; }
       <a href="#tryon" onclick="Router.navigate('home', {section: 'tryon'}); return false;">قيسها</a>
       <a href="#bundles" onclick="Router.navigate('home', {section: 'bundles'}); return false;">العروض</a>
       <a href="./track.html">تتبع شحنتك</a>
+      <a href="./shipping.html">الشحن والتوصيل</a>
       <a href="#fit" onclick="Router.navigate('home', {section: 'fit'}); return false;">اعرف مقاسك</a>
       <a href="#dashboard" onclick="Router.navigate('dashboard'); return false;">حسابي</a>
     </div>
@@ -7601,7 +7602,7 @@ html { scroll-padding-top: 110px; }
         <li><strong>الدفع عند الاستلام (كاش):</strong> بتدفع للمندوب وقت استلام الشحنة.</li>
         <li><strong>فودافون كاش:</strong> بتحوّل المبلغ على محفظة <strong>01023432388</strong>، وبتبعت صورة التحويل على واتساب مع الطلب.</li>
       </ul>
-      <p>الموقع نفسه مش بياخد بيانات كارت ومش بيحصّل فلوس. أي دفع بالكارت بيتم بلينك دفع من المتجر على واتساب.</p>
+      <p>الموقع نفسه مش بياخد بيانات كارت ومش بيحصّل فلوس. مفيش دفع بالكارت دلوقتي. الدفع عند الاستلام أو فودافون كاش.</p>
 
       <h2>الشحن</h2>
       <ul>
@@ -11010,19 +11011,15 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
         instapay: {
             label: "إنستاباي",
             icon: "#i-bolt",
+            /* إنستاباي مخفي لحد ما يبقى فيه حساب: اكتب الحساب تحت وغيّر enabled لـ true */
             enabled: false,
-            handle: "ضع حساب إنستاباي هنا (IPA أو رقم الموبايل)"
+            handle: ""
         },
         vodafone: {
             label: "فودافون كاش",
             icon: "#i-bolt",
             enabled: true,
             wallet: "01023432388"
-        },
-        card: {
-            label: "كارت (بطاقة)",
-            icon: "#i-check",
-            enabled: true
         }
     };
     /* ⬆⬆⬆ مفيش أي حاجة تانية محتاجة تعديل ⬆⬆⬆ */
@@ -11033,7 +11030,9 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             var box = $("#payMethods");
             if (!box) return;
             var self = this;
-            box.innerHTML = Object.keys(PAYMENT_CONFIG).map(function (k) {
+            box.innerHTML = Object.keys(PAYMENT_CONFIG).filter(function (k) {
+                return PAYMENT_CONFIG[k].enabled;
+            }).map(function (k) {
                 var c = PAYMENT_CONFIG[k];
                 return '<button type="button" class="pay-chip' + (c.enabled ? "" : " is-off") + '" role="radio" aria-checked="false" data-pay="' + k + '">' +
                     '<svg class="ic" aria-hidden="true"><use href="' + c.icon + '"/></svg>' + c.label + "</button>";
@@ -11071,9 +11070,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
                     '<button type="button" class="pay-copy" onclick="ExoPay.copy(\'' + k + '\')">كوبي</button></div>' +
                     '<span class="pay-note">بعد التحويل ابعت صورة التحويل على واتساب مع الطلب.</span>';
             } else {
-                box.innerHTML = 'الدفع بالكارت بيتم بلينك دفع من المتجر. ' +
-                    '<strong>الموقع مش بياخد بيانات كارت</strong> ومش بيحصّل فلوس. ' +
-                    'اختار «الدفع عند الاستلام» أو كلّمنا على واتساب ونجهزلك لينك الدفع.';
+                box.innerHTML = 'اختار «الدفع عند الاستلام» أو «فودافون كاش». مفيش دفع بالكارت على الموقع.';
             }
             box.hidden = false;
         },
@@ -11106,7 +11103,7 @@ window.addEventListener("load", () => setTimeout(hidePreloader, 100));
             if (this.key === "cod") return "الدفع عند الاستلام (كاش)";
             if (this.key === "instapay") return "إنستاباي — التحويل على " + (c.handle || "") + (c.enabled ? "" : " (لسه مش مفعّل)");
             if (this.key === "vodafone") return "فودافون كاش — التحويل على " + (c.wallet || "") + (c.enabled ? "" : " (لسه مش مفعّل)");
-            return "كارت — محتاج لينك دفع من المتجر";
+            return "الدفع عند الاستلام (كاش)";
         }
     };
     window.ExoPay = ExoPay;
@@ -14334,7 +14331,7 @@ window.EXO_COLORS = {};
             'استبدال أو استرجاع خلال 14 يوم',
             'كود WELCOME10 — خصم 10% على أول طلب'
         ],
-        pay: ['Visa', 'Mastercard', 'Meeza', 'فودافون كاش', 'InstaPay', 'فاليو'],
+        pay: ['الدفع عند الاستلام', 'فودافون كاش'],
         dispatchDays: 1,
         minDays: 2,
         maxDays: 3,
